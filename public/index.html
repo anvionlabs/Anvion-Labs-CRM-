@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zepaste CRM — Executive Fleet & Event Automation</title>
+  <link rel="icon" type="image/png" href="/zepaste-logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            zepgreen: {
+              50: '#f3f9ed',
+              100: '#e4f2d6',
+              200: '#c9e5b0',
+              300: '#a5d480',
+              400: '#84c454',
+              500: '#6cb33f',
+              600: '#589a2e',
+              700: '#457b23',
+              800: '#38611f',
+              900: '#2f511c'
+            },
+            zeporange: {
+              50: '#fff8ed',
+              100: '#ffefd4',
+              200: '#ffdca8',
+              400: '#f7a64d',
+              500: '#f28c28',
+              600: '#d97316'
+            }
+          },
+          boxShadow: {
+            'card': '0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.05)',
+            'card-hover': '0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 12px 24px -6px rgba(15, 23, 42, 0.08)',
+            'glow-green': '0 4px 14px 0 rgba(108, 179, 63, 0.35)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .brand-gradient {
+      background: linear-gradient(135deg, #6cb33f 0%, #4e8c27 100%);
+    }
+
+    .hero-mesh {
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(at 88% 12%, rgba(108, 179, 63, 0.24) 0px, transparent 50%),
+        radial-gradient(at 15% 85%, rgba(242, 140, 40, 0.14) 0px, transparent 45%),
+        radial-gradient(at 50% 50%, rgba(30, 41, 59, 0.6) 0px, transparent 70%);
+    }
+
+    .sidebar-rail {
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #6cb33f; }
+
+    .dark-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .dark-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    .dark-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .dark-scrollbar::-webkit-scrollbar-thumb:hover { background: #6cb33f; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .progress-shimmer {
+      background: linear-gradient(90deg, #589a2e 0%, #84c454 50%, #589a2e 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2s infinite linear;
+    }
+
+    .kanban-drop-active {
+      background-color: rgba(108, 179, 63, 0.08);
+      border-color: #6cb33f !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-zepgreen-200 selection:text-zepgreen-900">
+
+  <!-- MOBILE TOP BAR -->
+  <div class="lg:hidden bg-slate-950 text-white border-b border-slate-800 px-4 h-14 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center gap-2.5">
+      <img src="/zepaste-logo.png" alt="Zepaste Electric" class="h-6 w-auto object-contain">
+      <span class="text-[10px] font-bold tracking-wider uppercase text-zepgreen-400">CRM</span>
+    </div>
+    <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </div>
+
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <!-- LEFT SIDEBAR NAVIGATION -->
+  <aside id="left-sidebar" class="hidden lg:flex fixed lg:sticky top-0 left-0 h-screen w-68 lg:w-[268px] sidebar-rail text-slate-300 border-r border-slate-800/80 flex-col justify-between shrink-0 z-40 transition-transform">
+    <div class="p-5 space-y-5 overflow-y-auto dark-scrollbar">
+      <!-- Brand Logo Card -->
+      <div class="pb-4 border-b border-slate-800/90 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <img src="/zepaste-logo.png" alt="Zepaste Electric" class="h-8 w-auto object-contain">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zepgreen-500/15 text-zepgreen-400 border border-zepgreen-500/30 tracking-wider">PRO CRM</span>
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold text-slate-300 tracking-wide">Fleet & Event Command</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Weddings • Executive • VIP Mobility</p>
+        </div>
+      </div>
+
+      <!-- Vertical CRM Navigation -->
+      <div class="space-y-1">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Overview</p>
+        <nav class="space-y-1">
+          <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all flex items-center justify-between bg-zepgreen-500 text-white shadow-glow-green">
+            <span class="flex items-center gap-3">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Dashboard</span>
+            </span>
+          </button>
+
+          <button onclick="switchTab('pipeline')" id="tab-btn-pipeline" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="kanban" class="w-4 h-4"></i>
+              <span>Leads & Pipeline</span>
+            </span>
+            <span id="leads-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+          </button>
+
+          <button onclick="switchTab('accounts')" id="tab-btn-accounts" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="building-2" class="w-4 h-4"></i>
+              <span>Accounts</span>
+            </span>
+            <span id="accounts-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+          </button>
+
+          <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="calendar-days" class="w-4 h-4"></i>
+              <span>Event Schedule</span>
+            </span>
+          </button>
+        </nav>
+
+        <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Automation & Tasks</p>
+        <nav class="space-y-1">
+          <button onclick="switchTab('proposals')" id="tab-btn-proposals" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Proposals & Outreach</span>
+            </span>
+            <span id="active-pulse" class="hidden w-2 h-2 rounded-full bg-zeporange-500 animate-pulse"></span>
+          </button>
+
+          <button onclick="switchTab('tasks')" id="tab-btn-tasks" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+              <span>Follow-up Tasks</span>
+            </span>
+            <span id="tasks-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+          </button>
+        </nav>
+
+        <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">System</p>
+        <nav class="space-y-1">
+          <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+              <span>Integrations</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Bottom Quick Action Card -->
+    <div class="p-4 m-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-xs font-semibold text-white">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-zepgreen-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-zepgreen-500"></span>
+          </span>
+          <span>Omnichannel Ready</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-400">WA + SMTP</span>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">Upload CSV/Excel lead lists to dispatch fleet quotes & follow-ups.</p>
+      <button onclick="switchTab('proposals')" class="w-full py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-1.5">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Launch Campaign</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTAINER -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- STICKY TOP UTILITY HEADER -->
+    <header class="sticky top-14 lg:top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="min-w-0">
+        <h2 id="header-page-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Executive Command Center</h2>
+        <p id="header-page-subtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Revenue curves, fleet pipeline velocity & client intelligence</p>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="relative hidden md:block">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+          <input type="text" id="global-quick-search" placeholder="Search leads, companies..." onkeydown="if(event.key==='Enter') jumpToLeadSearch(this.value)" class="bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-56 transition">
+        </div>
+
+        <button onclick="refreshAllData(); showToast('CRM data synced', 'info')" title="Refresh CRM Data" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+
+        <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Add Lead</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+      <!-- ======================================================== -->
+      <!-- TAB 1: ORGANIZED CRM DASHBOARD & REVENUE CURVES -->
+      <!-- ======================================================== -->
+      <div id="tab-dashboard" class="tab-content tab-animate space-y-6">
+
+        <!-- Executive Hero Banner -->
+        <div class="hero-mesh rounded-3xl p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+            <div class="space-y-1.5 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-zepgreen-300 backdrop-blur-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-zepgreen-400"></span>
+                <span>Zepaste Luxury & EV Fleet OS</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                Revenue Intelligence & Fleet Pipeline
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Monitor booked fleet revenue curves, track high-value wedding & corporate inquiries, and automate omnichannel follow-ups.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button onclick="switchTab('pipeline')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs transition flex items-center gap-2 backdrop-blur-sm">
+                <i data-lucide="kanban" class="w-4 h-4 text-zeporange-400"></i>
+                <span>Pipeline Board</span>
+              </button>
+              <button onclick="switchTab('proposals')" class="px-4 py-2.5 rounded-xl brand-gradient text-white font-bold text-xs sm:text-sm shadow-glow-green hover:opacity-95 transition flex items-center gap-2">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Import & Dispatch</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary KPI Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div onclick="switchTab('pipeline')" class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Captured Leads</span>
+              <div class="w-9 h-9 rounded-xl bg-zeporange-50 text-zeporange-600 flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpi-leads" class="text-2xl font-extrabold text-slate-900 mt-3 tabular-nums tracking-tight">0 / 0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Contacts / Companies</p>
+          </div>
+
+          <div onclick="switchTab('proposals')" class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Proposals Sent</span>
+              <div class="w-9 h-9 rounded-xl bg-zepgreen-50 text-zepgreen-600 flex items-center justify-center">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpi-proposals" class="text-2xl font-extrabold text-slate-900 mt-3 tabular-nums tracking-tight">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Email & WhatsApp quotes</p>
+          </div>
+
+          <div onclick="switchTab('tasks')" class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Auto Follow-ups</span>
+              <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                <i data-lucide="repeat" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpi-followups" class="text-2xl font-extrabold text-slate-900 mt-3 tabular-nums tracking-tight">0</p>
+            <p id="kpi-followups-sub" class="text-[11px] text-slate-500 mt-1 truncate">Sent & pending tasks</p>
+          </div>
+
+          <div onclick="switchTab('pipeline')" class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Active Pipeline</span>
+              <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpi-pipeline" class="text-2xl font-extrabold text-slate-900 mt-3 tabular-nums tracking-tight">₹0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Open fleet inquiries</p>
+          </div>
+
+          <div onclick="switchTab('pipeline')" class="group bg-gradient-to-br from-zepgreen-50/80 via-white to-white border border-zepgreen-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-400 transition-all cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zepgreen-800">Confirmed Bookings</span>
+              <div class="w-9 h-9 rounded-xl bg-zepgreen-500 text-white shadow-sm flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpi-booked" class="text-2xl font-extrabold text-zepgreen-700 mt-3 tabular-nums tracking-tight">₹0</p>
+            <p id="kpi-conversion" class="text-[11px] font-semibold text-zepgreen-700 mt-1">0% win rate</p>
+          </div>
+        </div>
+
+        <!-- ROW 3: SMOOTH REVENUE CURVES (8 COLS) + CATEGORY DONUT (4 COLS) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <!-- Smooth Bezier Revenue & Pipeline Curve Card -->
+          <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="trending-up" class="w-5 h-5 text-zepgreen-600"></i>
+                  <span>Revenue & Pipeline Growth Curves</span>
+                </h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Smooth trajectory of active fleet pipeline vs. confirmed bookings</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
+                  <button onclick="setCurveMetric('revenue')" id="curve-metric-revenue" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">Revenue (₹)</button>
+                  <button onclick="setCurveMetric('volume')" id="curve-metric-volume" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Leads & Proposals</button>
+                </div>
+                <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
+                  <button onclick="setCurveRange('monthly')" id="curve-range-monthly" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">6 Months</button>
+                  <button onclick="setCurveRange('daily')" id="curve-range-daily" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">7 Days</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-5">
+                <span class="flex items-center gap-2 font-semibold text-slate-700">
+                  <span class="w-3 h-3 rounded-full bg-zepgreen-500 ring-4 ring-zepgreen-100"></span>
+                  <span id="curve-legend-primary">Confirmed Revenue</span>
+                </span>
+                <span class="flex items-center gap-2 font-semibold text-slate-700">
+                  <span class="w-3 h-3 rounded-full bg-sky-500 ring-4 ring-sky-100"></span>
+                  <span id="curve-legend-secondary">Active Pipeline</span>
+                </span>
+              </div>
+              <span class="text-[11px] text-slate-400">Hover points for exact breakdown</span>
+            </div>
+
+            <!-- Interactive SVG Curve Container -->
+            <div id="revenue-curve-container" class="relative w-full h-64 select-none"></div>
+          </div>
+
+          <!-- Revenue Mix Donut & Category Breakdown -->
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="pie-chart" class="w-5 h-5 text-zeporange-500"></i>
+                  <span>Revenue by Vertical</span>
+                </h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Category share across fleet inquiries</p>
+              </div>
+            </div>
+
+            <div id="analytics-donut-wrap" class="flex items-center justify-center py-2"></div>
+            <div id="analytics-events" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1"></div>
+          </div>
+
+        </div>
+
+        <!-- ROW 4: PIPELINE FUNNEL (4 COLS) + PRIORITY DEALS (4 COLS) + TIMELINE (4 COLS) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <!-- Pipeline Funnel -->
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4 text-zepgreen-600"></i>
+                  <span>Pipeline Funnel</span>
+                </h2>
+                <p class="text-[11px] text-slate-500">Deals & value by stage</p>
+              </div>
+              <button onclick="switchTab('pipeline')" class="text-[11px] font-semibold text-zepgreen-700 hover:underline">Open Board →</button>
+            </div>
+            <div id="analytics-stages" class="space-y-3"></div>
+          </div>
+
+          <!-- Priority High-Value Deals -->
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="flame" class="w-4 h-4 text-zeporange-500"></i>
+                  <span>Priority High-Value Deals</span>
+                </h2>
+                <p class="text-[11px] text-slate-500">Top active opportunities</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zeporange-50 text-zeporange-600 border border-zeporange-200">Top 6</span>
+            </div>
+            <div id="dashboard-top-deals" class="space-y-2.5 overflow-y-auto max-h-80 custom-scrollbar pr-1"></div>
+          </div>
+
+          <!-- Recent Communication Timeline -->
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-sky-600"></i>
+                  <span>Communication Timeline</span>
+                </h2>
+                <p class="text-[11px] text-slate-500">Click any item to open thread</p>
+              </div>
+              <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">Live</span>
+            </div>
+            <div id="dashboard-timeline" class="space-y-2.5 overflow-y-auto max-h-80 custom-scrollbar pr-1">
+              <p class="text-xs text-slate-400 italic">Loading recent activity...</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 2: LEADS, COMPANIES & SALES PIPELINE -->
+      <!-- ======================================================== -->
+      <div id="tab-pipeline" class="tab-content tab-animate hidden space-y-5">
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
+              <button onclick="setPipelineView('kanban')" id="view-btn-kanban" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5">
+                <i data-lucide="columns-3" class="w-3.5 h-3.5 text-zepgreen-600"></i>
+                <span>Drag & Drop Board</span>
+              </button>
+              <button onclick="setPipelineView('table')" id="view-btn-table" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                <span>Table</span>
+              </button>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+              <span class="font-semibold text-slate-900" id="pipeline-summary-count">0 deals</span>
+              <span class="text-slate-300">•</span>
+              <span class="font-mono font-bold text-zepgreen-700" id="pipeline-summary-value">₹0</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input type="text" id="lead-search" placeholder="Search client, company, phone..." oninput="renderPipelineAndTable()" class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-56 transition">
+            </div>
+            <select id="lead-filter-event" onchange="renderPipelineAndTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-zepgreen-500">
+              <option value="all">All Event Types</option>
+              <option value="Wedding">Wedding</option>
+              <option value="Corporate Travel">Corporate Travel</option>
+              <option value="Corporate Event">Corporate Event</option>
+              <option value="Other Event">Other Event</option>
+            </select>
+            <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Lead</span>
+            </button>
+            <button onclick="exportLeadsCSV()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bulk Action Bar (visible when table checkboxes selected) -->
+        <div id="bulk-action-bar" class="hidden bg-slate-900 text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded-md bg-zepgreen-500 text-white font-bold" id="bulk-selected-count">0</span>
+            <span class="font-medium">leads selected</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="bulk-stage-select" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none">
+              <option value="New Inquiry">New Inquiry</option>
+              <option value="Proposal Sent">Proposal Sent</option>
+              <option value="Follow-up 1">Follow-up 1</option>
+              <option value="Follow-up 2">Follow-up 2</option>
+              <option value="Negotiation">Negotiation</option>
+              <option value="Booked / Won">Booked / Won</option>
+            </select>
+            <button onclick="applyBulkStage()" class="px-3.5 py-1.5 rounded-xl bg-zepgreen-500 hover:bg-zepgreen-600 text-white text-xs font-bold transition">Update Stage</button>
+            <button onclick="clearBulkSelection()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">Clear</button>
+          </div>
+        </div>
+
+        <!-- Kanban Pipeline View -->
+        <div id="pipeline-kanban-view" class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3.5 overflow-x-auto pb-2"></div>
+
+        <!-- Table View -->
+        <div id="pipeline-table-view" class="hidden bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden">
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50/90 text-slate-500 border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="py-3.5 px-4 w-8">
+                    <input type="checkbox" id="select-all-leads" onchange="toggleAllLeadsSelection(this.checked)" class="w-3.5 h-3.5 accent-zepgreen-600 rounded cursor-pointer">
+                  </th>
+                  <th class="py-3.5 px-4 font-bold">Lead & Company</th>
+                  <th class="py-3.5 px-4 font-bold">Event & Fleet</th>
+                  <th class="py-3.5 px-4 font-bold">Email & Contact</th>
+                  <th class="py-3.5 px-4 font-bold">Est. Value</th>
+                  <th class="py-3.5 px-4 font-bold">Outreach</th>
+                  <th class="py-3.5 px-4 font-bold">Pipeline Stage</th>
+                  <th class="py-3.5 px-4 font-bold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leads-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB: ACCOUNTS / COMPANIES DIRECTORY -->
+      <!-- ======================================================== -->
+      <div id="tab-accounts" class="tab-content tab-animate hidden space-y-5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Client Accounts & Organizations</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Aggregated view of corporate clients, wedding planners, and event agencies</p>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="account-search" oninput="renderAccounts()" placeholder="Filter accounts..." class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500 w-56">
+          </div>
+        </div>
+
+        <div id="accounts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB: EVENT & FLEET DEPLOYMENT SCHEDULE -->
+      <!-- ======================================================== -->
+      <div id="tab-calendar" class="tab-content tab-animate hidden space-y-5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Fleet & Event Deployment Schedule</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Track confirmed bookings, upcoming event dates, and fleet vehicle allocations</p>
+          </div>
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
+            <button onclick="setCalendarFilter('all')" id="cal-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs">All Scheduled</button>
+            <button onclick="setCalendarFilter('booked')" id="cal-filter-booked" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Booked / Won</button>
+            <button onclick="setCalendarFilter('negotiation')" id="cal-filter-negotiation" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Negotiation</button>
+          </div>
+        </div>
+
+        <div id="calendar-events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 3: PROPOSALS & AUTOMATED FOLLOW-UP SYSTEM -->
+      <!-- ======================================================== -->
+      <div id="tab-proposals" class="tab-content tab-animate hidden space-y-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <!-- Step 1: CSV / Excel Upload -->
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-lg brand-gradient text-white text-xs flex items-center justify-center font-bold shadow-sm">1</span>
+                  <span>Upload Lead List</span>
+                </h2>
+                <span class="text-[10px] font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">.CSV / .XLSX</span>
+              </div>
+
+              <div id="dropzone" class="border-2 border-dashed border-slate-300 hover:border-zepgreen-500 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50/70 hover:bg-zepgreen-50/40 group">
+                <input type="file" id="file-input" accept=".csv, .xlsx, .xls" class="hidden" onchange="handleFileSelect(event)">
+                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 group-hover:border-zepgreen-300 group-hover:scale-105 text-slate-500 group-hover:text-zepgreen-600 flex items-center justify-center mx-auto mb-3 shadow-sm transition-all">
+                  <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-800">Drag & drop CSV or Excel file</p>
+                <p class="text-[11px] text-slate-500 mt-1">Auto-extracts Email, WhatsApp & Fleet specs</p>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 mt-3.5">
+                <a href="/sample-leads.csv" download class="text-xs font-medium text-slate-500 hover:text-zepgreen-600 flex items-center gap-1 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Sample CSV</span>
+                </a>
+                <button onclick="loadDemoLeads()" class="px-3 py-1.5 rounded-xl bg-zepgreen-50 hover:bg-zepgreen-100 border border-zepgreen-200 text-xs font-semibold text-zepgreen-700 transition">
+                  Load Demo Event Leads
+                </button>
+              </div>
+
+              <!-- File Status -->
+              <div id="file-status-card" class="hidden mt-4 p-3.5 rounded-xl bg-zepgreen-50/70 border border-zepgreen-200">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-lg bg-zepgreen-500 text-white flex items-center justify-center shrink-0">
+                      <i data-lucide="check" class="w-4 h-4"></i>
+                    </div>
+                    <div class="truncate">
+                      <p id="file-name" class="text-xs font-bold text-slate-900 truncate">leads.csv</p>
+                      <p id="file-count" class="text-[11px] text-slate-600">0 contacts extracted</p>
+                    </div>
+                  </div>
+                  <button onclick="resetFile()" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg hover:bg-white transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="flex items-center gap-3 mt-2.5 pt-2.5 border-t border-zepgreen-200/70 text-[11px]">
+                  <span class="text-zepgreen-700 font-semibold" id="badge-wa-count">0 WhatsApp</span>
+                  <span class="text-slate-300">•</span>
+                  <span class="text-sky-600 font-semibold" id="badge-email-count">0 Email</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Automation Controls -->
+            <div class="pt-4 border-t border-slate-100 space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Delivery Channels</label>
+                <select id="channel-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
+                  <option value="both">Both WhatsApp & Email</option>
+                  <option value="whatsapp">WhatsApp Only</option>
+                  <option value="email">Email Only</option>
+                </select>
+              </div>
+
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-zepgreen-300 transition">
+                <div>
+                  <span class="text-xs font-semibold text-slate-900 block">Automated Proposal Follow-ups</span>
+                  <span class="text-[11px] text-slate-500">Sends Follow-up #1 (WA) & #2 (Email)</span>
+                </div>
+                <input type="checkbox" id="toggle-followups" checked class="w-4 h-4 accent-zepgreen-600 rounded cursor-pointer">
+              </label>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-slate-600 font-medium">Dispatch Safety Delay</span>
+                  <span id="throttle-label" class="font-mono text-zepgreen-700 font-bold">2s / lead</span>
+                </div>
+                <input type="range" id="throttle-range" min="1" max="10" value="2" class="w-full accent-zepgreen-600 cursor-pointer" oninput="document.getElementById('throttle-label').innerText = this.value + 's / lead'">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Proposal & Follow-up Templates -->
+          <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-4 border-b border-slate-100">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-lg brand-gradient text-white text-xs flex items-center justify-center font-bold shadow-sm">2</span>
+                  <span>Proposal & Follow-up Sequence</span>
+                </h2>
+                <select id="preset-selector" onchange="loadPreset(this.value)" class="bg-zepgreen-50 border border-zepgreen-200 text-zepgreen-800 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none">
+                  <option value="wedding">Wedding Luxury & EV Fleet Proposal</option>
+                  <option value="corporate">Corporate Travel & Executive Mobility</option>
+                  <option value="events">VIP Events, Conferences & Delegations</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-semibold text-zepgreen-700 flex items-center gap-1.5">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span>Initial Proposal (WhatsApp)</span>
+                  </label>
+                  <textarea id="template-wa" rows="4" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-xs font-semibold text-zeporange-600 flex items-center gap-1.5">
+                    <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                    <span>Automated Follow-up #1 (WhatsApp)</span>
+                  </label>
+                  <textarea id="template-fu1-wa" rows="4" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
+                </div>
+              </div>
+
+              <div class="mt-4 space-y-2">
+                <label class="text-xs font-semibold text-sky-600 flex items-center gap-1.5">
+                  <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                  <span>Initial Proposal Email Subject & Body</span>
+                </label>
+                <input type="text" id="template-email-subject" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition">
+                <textarea id="template-email-body" rows="4" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
+              </div>
+
+              <div class="mt-3.5 space-y-1.5">
+                <label class="text-xs font-semibold text-slate-700">Automated Follow-up #2 (Email)</label>
+                <textarea id="template-fu2-email" rows="2" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                <span>Tokens:</span>
+                <button type="button" onclick="copyToken('{{first_name}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{first_name}}</button>
+                <button type="button" onclick="copyToken('{{company}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{company}}</button>
+                <button type="button" onclick="copyToken('{{event_type}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{event_type}}</button>
+                <button type="button" onclick="copyToken('{{vehicle}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{vehicle}}</button>
+                <button type="button" onclick="copyToken('{{value}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{value}}</button>
+              </div>
+              <button id="btn-start-automation" onclick="startOutreachAutomation()" disabled class="px-5 py-2.5 rounded-xl brand-gradient text-white font-bold text-xs sm:text-sm shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed shrink-0">
+                <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                <span>Send Proposals & Start Follow-ups</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Execution Monitor -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="terminal" class="w-5 h-5 text-zepgreen-600"></i>
+                <span>Live Proposal & Follow-up Monitor</span>
+              </h2>
+              <span id="monitor-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">IDLE</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-pause" onclick="pauseCampaign()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">Pause</button>
+              <button id="btn-resume" onclick="resumeCampaign()" class="hidden px-3 py-1.5 rounded-xl bg-zepgreen-600 hover:bg-zepgreen-700 text-xs font-semibold text-white transition">Resume</button>
+              <button id="btn-stop" onclick="stopCampaign()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 border border-rose-200 transition">Stop</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
+              <span class="text-[11px] font-semibold text-slate-500">Progress</span>
+              <p class="text-lg font-extrabold text-slate-900 font-mono mt-0.5"><span id="monitor-percent">0%</span> <span id="monitor-ratio" class="text-xs font-medium text-slate-500">(0/0)</span></p>
+            </div>
+            <div class="bg-zepgreen-50/70 border border-zepgreen-200 rounded-xl p-3.5">
+              <span class="text-[11px] font-semibold text-zepgreen-700">Proposals Sent</span>
+              <p id="monitor-proposals" class="text-lg font-extrabold text-zepgreen-800 font-mono mt-0.5">0</p>
+            </div>
+            <div class="bg-zeporange-50/70 border border-zeporange-200/80 rounded-xl p-3.5">
+              <span class="text-[11px] font-semibold text-zeporange-600">Follow-ups Sent</span>
+              <p id="monitor-followups" class="text-lg font-extrabold text-zeporange-600 font-mono mt-0.5">0</p>
+            </div>
+            <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5">
+              <span class="text-[11px] font-semibold text-sky-700">WhatsApp / Email</span>
+              <p class="text-lg font-extrabold text-sky-900 font-mono mt-0.5"><span id="monitor-sent-wa">0</span> / <span id="monitor-sent-email">0</span></p>
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div id="monitor-progress-bar" class="brand-gradient h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-inner">
+            <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                <span class="ml-2 text-[11px] font-mono text-slate-400">zepaste-dispatch-stream</span>
+              </div>
+              <span class="text-[10px] font-mono text-slate-500">live stdout</span>
+            </div>
+            <div id="terminal-logs" class="text-slate-200 p-4 h-52 overflow-y-auto dark-scrollbar font-mono text-xs space-y-1.5">
+              <div class="text-slate-400 italic">Ready. Upload a CSV or Excel file above and click "Send Proposals & Start Follow-ups".</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Proposals Management Registry -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Proposals Sent Registry</h2>
+              <p class="text-[11px] text-slate-500">Track proposal acceptance & automated follow-ups</p>
+            </div>
+            <span id="proposals-registry-count" class="text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full">0 proposals</span>
+          </div>
+          <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="py-3.5 px-4 font-bold">Proposal ID</th>
+                  <th class="py-3.5 px-4 font-bold">Client & Company</th>
+                  <th class="py-3.5 px-4 font-bold">Fleet Proposal</th>
+                  <th class="py-3.5 px-4 font-bold">Value</th>
+                  <th class="py-3.5 px-4 font-bold">Follow-ups</th>
+                  <th class="py-3.5 px-4 font-bold">Status</th>
+                </tr>
+              </thead>
+              <tbody id="proposals-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 4: FOLLOW-UP TASK MANAGEMENT -->
+      <!-- ======================================================== -->
+      <div id="tab-tasks" class="tab-content tab-animate hidden space-y-6">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Follow-up Task Management</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Track scheduled follow-up calls, WhatsApp check-ins, and proposal confirmations.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
+                <button onclick="setTaskFilter('all')" id="task-filter-all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs">All</button>
+                <button onclick="setTaskFilter('pending')" id="task-filter-pending" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900">Pending</button>
+                <button onclick="setTaskFilter('completed')" id="task-filter-completed" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900">Done</button>
+              </div>
+              <input type="text" id="new-task-title" onkeydown="if(event.key==='Enter') addTask()" placeholder="New follow-up task..." class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 w-48 focus:outline-none focus:border-zepgreen-500">
+              <input type="date" id="new-task-due" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-zepgreen-500">
+              <select id="new-task-priority" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-zepgreen-500">
+                <option value="High">High Priority</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <button onclick="addTask()" class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Add Task</button>
+            </div>
+          </div>
+
+          <div id="tasks-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 5: EMAIL & WHATSAPP INTEGRATIONS -->
+      <!-- ======================================================== -->
+      <div id="tab-settings" class="tab-content tab-animate hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- WhatsApp Settings -->
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-zepgreen-50 text-zepgreen-600 flex items-center justify-center">
+                  <i data-lucide="message-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900">WhatsApp Integration</h2>
+                  <p class="text-[11px] text-slate-500">Meta Cloud API, Twilio, or Simulation</p>
+                </div>
+              </div>
+              <span class="text-[11px] bg-zepgreen-50 text-zepgreen-700 px-2.5 py-0.5 rounded-full border border-zepgreen-200 font-semibold">WhatsApp</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Provider Mode</label>
+              <select id="cfg-wa-provider" onchange="toggleWhatsAppConfigFields()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
+                <option value="simulation">Demo Simulation Mode (Zero-Config)</option>
+                <option value="meta_cloud">Meta WhatsApp Cloud API</option>
+                <option value="twilio">Twilio WhatsApp</option>
+              </select>
+            </div>
+
+            <div id="meta-fields" class="hidden space-y-3">
+              <input type="text" id="cfg-meta-phone-id" placeholder="Meta Phone Number ID" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="password" id="cfg-meta-token" placeholder="Permanent System Access Token" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+            </div>
+
+            <div id="twilio-fields" class="hidden space-y-3">
+              <input type="text" id="cfg-twilio-sid" placeholder="Twilio Account SID" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="password" id="cfg-twilio-token" placeholder="Twilio Auth Token" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="text" id="cfg-twilio-from" placeholder="Twilio From (+14155238886)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+              <input type="text" id="test-wa-phone" placeholder="Test number (+9198...)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono">
+              <button onclick="sendTestWhatsApp()" class="px-4 py-2 bg-zepgreen-600 hover:bg-zepgreen-700 rounded-xl text-xs font-semibold text-white transition">Send Test</button>
+            </div>
+          </div>
+
+          <!-- Email Settings -->
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="mail" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900">Email (SMTP) Integration</h2>
+                  <p class="text-[11px] text-slate-500">Automated proposal & follow-up delivery</p>
+                </div>
+              </div>
+              <span class="text-[11px] bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-full border border-sky-200 font-semibold">SMTP</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <input type="text" id="cfg-smtp-host" placeholder="SMTP Host (e.g. smtp.gmail.com)" class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="number" id="cfg-smtp-port" placeholder="587" value="587" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <input type="text" id="cfg-smtp-user" placeholder="SMTP Username" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="password" id="cfg-smtp-pass" placeholder="SMTP Password / App Password" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <input type="text" id="cfg-from-email" placeholder="bookings@zepaste.com" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="text" id="cfg-from-name" placeholder="Zepaste Fleet Concierge" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800">
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+              <input type="email" id="test-email-address" placeholder="Test recipient email" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono">
+              <button onclick="sendTestEmail()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 rounded-xl text-xs font-semibold text-white transition">Send Test</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="saveConfig()" class="px-6 py-2.5 rounded-xl brand-gradient text-white font-bold text-sm shadow-glow-green hover:opacity-95 transition">Save Integration Settings</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ENHANCED LEAD DETAIL & 1-ON-1 COMMUNICATION DRAWER -->
+  <div id="lead-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs" onclick="closeLeadDrawer()"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-xl bg-white border-l border-slate-200 p-6 flex flex-col shadow-2xl">
+      <!-- Drawer Header -->
+      <div class="flex items-start justify-between border-b border-slate-100 pb-4 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="drawer-avatar" class="w-11 h-11 rounded-2xl brand-gradient text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">ZC</div>
+          <div class="min-w-0">
+            <h3 id="drawer-name" class="text-base font-bold text-slate-900 truncate">Client Name</h3>
+            <p id="drawer-company" class="text-xs text-slate-500 truncate">Company • Event Type</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openEditCurrentLead()" title="Edit Lead" class="p-2 rounded-lg text-slate-500 hover:text-zepgreen-700 hover:bg-zepgreen-50 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+          <button onclick="deleteCurrentLead()" title="Delete Lead" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          <button onclick="closeLeadDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+
+      <!-- Lead Quick Controls -->
+      <div class="py-3.5 space-y-3 border-b border-slate-100 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-0.5">Email</span>
+            <span id="drawer-email" class="text-sky-600 font-mono break-all font-medium">-</span>
+          </div>
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-0.5">Phone / WhatsApp</span>
+            <span id="drawer-phone" class="text-zepgreen-700 font-mono font-medium">-</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Pipeline Stage</label>
+            <select id="drawer-stage-select" onchange="updateLeadStage(currentDrawerLeadId, this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+              <option value="New Inquiry">New Inquiry</option>
+              <option value="Proposal Sent">Proposal Sent</option>
+              <option value="Follow-up 1">Follow-up 1</option>
+              <option value="Follow-up 2">Follow-up 2</option>
+              <option value="Negotiation">Negotiation</option>
+              <option value="Booked / Won">Booked / Won</option>
+              <option value="Lost">Lost</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Deal Priority</label>
+            <select id="drawer-priority-select" onchange="updateLeadPriority(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+              <option value="High">🔥 High Priority</option>
+              <option value="Medium">⚡ Medium</option>
+              <option value="Low">❄️ Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+          <div class="min-w-0">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Fleet & Event Date</span>
+            <span id="drawer-vehicle" class="text-slate-900 font-semibold truncate block">-</span>
+          </div>
+          <a id="drawer-wa-btn" href="#" target="_blank" class="px-3 py-1.5 rounded-xl bg-zepgreen-600 hover:bg-zepgreen-700 text-white font-semibold flex items-center gap-1.5 shadow-sm shrink-0 transition">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            <span>Open WA</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Drawer Sub-Tabs -->
+      <div class="flex items-center gap-1.5 py-2.5 border-b border-slate-100">
+        <button onclick="setDrawerTab('timeline')" id="dtab-btn-timeline" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Timeline</button>
+        <button onclick="setDrawerTab('send')" id="dtab-btn-send" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">1-on-1 Quick Send</button>
+        <button onclick="setDrawerTab('task')" id="dtab-btn-task" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Schedule Task</button>
+      </div>
+
+      <!-- Drawer Tab 1: Timeline -->
+      <div id="dtab-timeline" class="flex-1 flex flex-col min-h-0">
+        <div id="drawer-timeline" class="flex-1 overflow-y-auto custom-scrollbar py-4 space-y-3"></div>
+        <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+          <input type="text" id="drawer-note-input" onkeydown="if(event.key==='Enter') addLeadNote()" placeholder="Add a call note or follow-up update..." class="flex-1 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <button onclick="addLeadNote()" class="px-4 py-2.5 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Add Note</button>
+        </div>
+      </div>
+
+      <!-- Drawer Tab 2: 1-on-1 Quick Send -->
+      <div id="dtab-send" class="hidden flex-1 py-4 space-y-3 overflow-y-auto custom-scrollbar text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <select id="drawer-send-channel" onchange="document.getElementById('drawer-send-subject-wrap').classList.toggle('hidden', this.value !== 'email')" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
+            <option value="whatsapp">WhatsApp Direct</option>
+            <option value="email">Email Direct</option>
+          </select>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="drawer-send-proposal" class="accent-zepgreen-600">
+            <span class="font-medium text-slate-700">Log as Proposal</span>
+          </label>
+        </div>
+        <div id="drawer-send-subject-wrap" class="hidden">
+          <input type="text" id="drawer-send-subject" placeholder="Email Subject..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+        </div>
+        <textarea id="drawer-send-message" rows="6" placeholder="Write a personalized message or fleet quote..." class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:border-zepgreen-500"></textarea>
+        <button onclick="sendDirectLeadMessage()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>Send Instant Message</span>
+        </button>
+      </div>
+
+      <!-- Drawer Tab 3: Schedule Task -->
+      <div id="dtab-task" class="hidden flex-1 py-4 space-y-3 text-xs">
+        <input type="text" id="drawer-task-title" placeholder="Follow-up action (e.g. Confirm bridal car color)..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800">
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="date" id="drawer-task-date" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+          <select id="drawer-task-channel" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Email">Email</option>
+            <option value="Phone Call">Phone Call</option>
+          </select>
+        </div>
+        <button onclick="createLeadTask()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">Create Follow-up Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT LEAD MODAL -->
+  <div id="add-lead-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs" onclick="closeAddLeadModal()"></div>
+    <div class="relative bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="lead-modal-title" class="text-base font-bold text-slate-900">Add New Lead & Company</h3>
+        <button onclick="closeAddLeadModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="text" id="new-lead-name" placeholder="Contact Name *" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="text" id="new-lead-company" placeholder="Company / Planner Name" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="email" id="new-lead-email" placeholder="Email Address" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="text" id="new-lead-phone" placeholder="WhatsApp / Phone" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <select id="new-lead-event" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <option value="Wedding">Wedding</option>
+            <option value="Corporate Travel">Corporate Travel</option>
+            <option value="Corporate Event">Corporate Event</option>
+            <option value="Other Event">Other Event</option>
+          </select>
+          <input type="number" id="new-lead-value" placeholder="Est. Value (INR)" value="250000" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="text" id="new-lead-city" placeholder="City (e.g. Delhi NCR)" value="Delhi NCR" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="text" id="new-lead-vehicle" placeholder="Fleet Requirement (e.g. 10 EV Sedans)" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="date" id="new-lead-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button onclick="closeAddLeadModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition">Cancel</button>
+        <button onclick="saveNewLead()" id="lead-modal-save-btn" class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Save Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-800 flex items-center gap-3">
+      <i id="toast-icon" data-lucide="info" class="w-4 h-4 text-zepgreen-400"></i>
+      <span id="toast-message" class="text-xs font-medium">Message</span>
+    </div>
+  </div>
+
+  <script>
+    const STAGES = ['New Inquiry', 'Proposal Sent', 'Follow-up 1', 'Follow-up 2', 'Negotiation', 'Booked / Won'];
+
+    const STAGE_META = {
+      'New Inquiry': { dot: 'bg-slate-400' },
+      'Proposal Sent': { dot: 'bg-sky-500' },
+      'Follow-up 1': { dot: 'bg-amber-500' },
+      'Follow-up 2': { dot: 'bg-zeporange-500' },
+      'Negotiation': { dot: 'bg-violet-500' },
+      'Booked / Won': { dot: 'bg-zepgreen-500' }
+    };
+
+    const PAGE_HEADERS = {
+      dashboard: { title: 'Executive Command Center', subtitle: 'Revenue curves, fleet pipeline velocity & client intelligence' },
+      pipeline: { title: 'Leads & Sales Pipeline', subtitle: 'Drag & drop deals across stages or manage contacts in bulk' },
+      accounts: { title: 'Client Accounts & Organizations', subtitle: 'Company-level pipeline value, contacts & won fleet bookings' },
+      calendar: { title: 'Fleet & Event Deployment Schedule', subtitle: 'Upcoming wedding, corporate & VIP mobility dispatches' },
+      proposals: { title: 'Proposals & Follow-up Automation', subtitle: 'Extract spreadsheets and orchestrate multi-channel Email & WhatsApp quotes' },
+      tasks: { title: 'Follow-up Task Management', subtitle: 'Track automated nudges, executive callbacks & booking confirmations' },
+      settings: { title: 'Channel Integrations', subtitle: 'Configure WhatsApp Cloud API, Twilio & SMTP email delivery' }
+    };
+
+    const PRESETS = {
+      wedding: {
+        title: 'Wedding Luxury & EV Fleet Proposal',
+        wa: "Warm greetings {{first_name}} from Zepaste Concierge. We have curated a bespoke {{vehicle}} convoy proposal for {{company}}'s upcoming {{event_type}} on {{event_date}} in {{city}} (Est. {{value}}). Every vehicle includes uniformed chauffeurs, pristine presentation, and a dedicated on-ground coordinator. Shall we reserve your preferred fleet allocation?",
+        fu1Wa: "Hello {{first_name}}, following up on Zepaste's wedding fleet proposal for {{company}}. Peak {{city}} wedding dates are booking rapidly — would you like us to hold the {{vehicle}} allocation with complimentary bridal car styling?",
+        subject: "Bespoke Wedding Fleet Proposal — {{vehicle}} | Zepaste x {{company}}",
+        body: "Dear {{first_name}},\n\nThank you for considering Zepaste Electric & Luxury Mobility for {{company}}'s upcoming {{event_type}} in {{city}} on {{event_date}}.\n\nWe are delighted to present your curated fleet proposal:\n• Fleet Allocation: {{vehicle}}\n• Concierge Standard: Uniformed Chauffeurs, Punctual Dispatch & Dedicated Event Marshal\n• Estimated Investment: {{value}}\n\nSimply reply to this email or connect with us on WhatsApp to lock in your fleet reservation.\n\nWarm regards,\nZepaste Wedding & Event Concierge",
+        fu2Email: "Dear {{first_name}},\n\nCircling back on our wedding fleet proposal for {{company}}. Please let us know if you would like to refine the vehicle count or schedule a brief call to finalize your {{event_date}} guest transfer itinerary.\n\nWarm regards,\nZepaste Wedding & Event Concierge"
+      },
+      corporate: {
+        title: 'Corporate Travel & Executive EV Mobility Proposal',
+        wa: "Hello {{first_name}}, Zepaste Executive Mobility Desk here. We have shared our {{vehicle}} corporate travel proposal for {{company}} ({{value}}), featuring zero-emission EV & luxury sedans, consolidated GST billing, and 24/7 CXO & airport dispatch. Would you like to schedule a 5-minute pilot review?",
+        fu1Wa: "Hi {{first_name}}, checking in from Zepaste regarding the corporate mobility proposal for {{company}}. We would be pleased to arrange a complimentary executive EV test ride for your admin team in {{city}} this week.",
+        subject: "Executive Mobility & Corporate Fleet Proposal — Zepaste x {{company}}",
+        body: "Dear {{first_name}},\n\nZepaste partners with forward-thinking enterprises across {{city}} to deliver seamless executive travel, airport transfers, and sustainable employee commutes.\n\nProposal Highlights for {{company}}:\n• Fleet Scope: {{vehicle}}\n• Enterprise Billing: Consolidated Monthly GST Invoicing & Dedicated Account Manager\n• Estimated Retainer: {{value}}\n\nWe would welcome the opportunity to arrange a pilot week for {{company}}.\n\nBest regards,\nZepaste Corporate Mobility Desk",
+        fu2Email: "Dear {{first_name}},\n\nFollowing up on our corporate travel proposal for {{company}}. We are happy to share our service-level benchmarks and enterprise client references at your convenience.\n\nBest regards,\nZepaste Corporate Mobility Desk"
+      },
+      events: {
+        title: 'VIP Event & Delegation Transport Proposal',
+        wa: "Hello {{first_name}}, Zepaste Event Logistics Desk here. We have prepared a tailored {{vehicle}} transport plan for {{company}}'s {{event_type}} on {{event_date}} ({{value}}), complete with an on-site fleet marshal and real-time VIP dispatch. Ready to review?",
+        fu1Wa: "Hi {{first_name}}, quick follow-up on the VIP event fleet proposal for {{company}}. We can hold the {{vehicle}} allocation for 48 hours — let us know if you need any route or shuttle timing adjustments.",
+        subject: "VIP Event Transport & Fleet Proposal — {{company}} ({{event_date}})",
+        body: "Dear {{first_name}},\n\nPlease find our tailored mobility proposal for {{company}}'s upcoming {{event_type}} in {{city}}.\n\n• Fleet Plan: {{vehicle}}\n• On-Site Command: Dedicated Fleet Marshal & 24/7 Control Room\n• Package Estimate: {{value}}\n\nLet us know if we may lock in the dispatch schedule for your guests and delegates.\n\nWarm regards,\nZepaste Event Logistics Desk",
+        fu2Email: "Dear {{first_name}},\n\nChecking in on our event fleet proposal for {{event_date}}. Please let us know if your team needs updated vehicle counts or airport shuttle schedules.\n\nWarm regards,\nZepaste Event Logistics Desk"
+      }
+    };
+
+    let allLeads = [];
+    let allProposals = [];
+    let allTasks = [];
+    let extractedLeads = [];
+    let selectedLeadIds = new Set();
+    let currentDrawerLeadId = null;
+    let editingLeadId = null;
+    let currentTaskFilter = 'all';
+    let currentCalendarFilter = 'all';
+    let dashboardCache = null;
+    let curveRange = 'monthly';
+    let curveMetric = 'revenue';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadPreset('wedding');
+      refreshAllData();
+      setInterval(pollCampaignStatus, 2000);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLeadDrawer();
+        closeAddLeadModal();
+      }
+    });
+
+    function getInitials(name) {
+      return (name || 'Z').trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('') || 'Z';
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('left-sidebar');
+      const bd = document.getElementById('mobile-sidebar-backdrop');
+      sb.classList.toggle('hidden');
+      sb.classList.toggle('flex');
+      bd.classList.toggle('hidden');
+    }
+
+    function jumpToLeadSearch(q) {
+      document.getElementById('lead-search').value = q;
+      switchTab('pipeline');
+      renderPipelineAndTable();
+    }
+
+    async function refreshAllData() {
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchConfig()]);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('bg-zepgreen-500', 'text-white', 'font-semibold', 'shadow-glow-green');
+        btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-white/5');
+      });
+
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('tab-animate');
+        void target.offsetWidth;
+        target.classList.add('tab-animate');
+      }
+
+      const btn = document.getElementById(`tab-btn-${tabId}`);
+      if (btn) {
+        btn.classList.add('bg-zepgreen-500', 'text-white', 'font-semibold', 'shadow-glow-green');
+        btn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-white/5');
+      }
+
+      const meta = PAGE_HEADERS[tabId] || PAGE_HEADERS.dashboard;
+      document.getElementById('header-page-title').innerText = meta.title;
+      document.getElementById('header-page-subtitle').innerText = meta.subtitle;
+
+      if (window.innerWidth < 1024) {
+        const sb = document.getElementById('left-sidebar');
+        if (!sb.classList.contains('hidden')) toggleMobileSidebar();
+      }
+
+      if (tabId === 'dashboard') fetchDashboard();
+      if (tabId === 'pipeline') fetchLeads();
+      if (tabId === 'accounts') renderAccounts();
+      if (tabId === 'calendar') renderCalendar();
+      if (tabId === 'proposals') fetchProposals();
+      if (tabId === 'tasks') fetchTasks();
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // SMOOTH BEZIER REVENUE CURVE ENGINE
+    // ==========================================
+    function setCurveRange(r) {
+      curveRange = r;
+      ['monthly', 'daily'].forEach(k => {
+        document.getElementById(`curve-range-${k}`).className = k === r
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+      renderRevenueCurve();
+    }
+
+    function setCurveMetric(m) {
+      curveMetric = m;
+      ['revenue', 'volume'].forEach(k => {
+        document.getElementById(`curve-metric-${k}`).className = k === m
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+      document.getElementById('curve-legend-primary').innerText = m === 'revenue' ? 'Confirmed Revenue' : 'Proposals Sent';
+      document.getElementById('curve-legend-secondary').innerText = m === 'revenue' ? 'Active Pipeline' : 'New Leads';
+      renderRevenueCurve();
+    }
+
+    function buildSmoothPath(points) {
+      if (!points.length) return '';
+      if (points.length === 1) return `M ${points[0].x},${points[0].y}`;
+      let d = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i === 0 ? i : i - 1];
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function renderRevenueCurve() {
+      const container = document.getElementById('revenue-curve-container');
+      if (!dashboardCache || !dashboardCache.revenueCurve) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">Loading curve...</div>`;
+        return;
+      }
+
+      const series = dashboardCache.revenueCurve[curveRange] || [];
+      if (!series.length) return;
+
+      const W = 720, H = 230;
+      const padL = 56, padR = 20, padT = 18, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const primaryVals = series.map(s => curveMetric === 'revenue' ? s.booked : s.proposals);
+      const secondaryVals = series.map(s => curveMetric === 'revenue' ? s.pipeline : s.leads);
+      const maxVal = Math.max(10, ...primaryVals, ...secondaryVals);
+
+      const getX = (i) => padL + (series.length === 1 ? plotW / 2 : (i / (series.length - 1)) * plotW);
+      const getY = (v) => padT + plotH - (v / maxVal) * plotH;
+
+      const ptsPrimary = series.map((s, i) => ({ x: getX(i), y: getY(primaryVals[i]), val: primaryVals[i], raw: s }));
+      const ptsSecondary = series.map((s, i) => ({ x: getX(i), y: getY(secondaryVals[i]), val: secondaryVals[i], raw: s }));
+
+      const linePrimary = buildSmoothPath(ptsPrimary);
+      const lineSecondary = buildSmoothPath(ptsSecondary);
+      const areaPrimary = `${linePrimary} L ${ptsPrimary[ptsPrimary.length - 1].x.toFixed(1)},${padT + plotH} L ${ptsPrimary[0].x.toFixed(1)},${padT + plotH} Z`;
+      const areaSecondary = `${lineSecondary} L ${ptsSecondary[ptsSecondary.length - 1].x.toFixed(1)},${padT + plotH} L ${ptsSecondary[0].x.toFixed(1)},${padT + plotH} Z`;
+
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(f => {
+        const val = Math.round(maxVal * f);
+        const y = getY(val);
+        const label = curveMetric === 'revenue'
+          ? (val >= 100000 ? `₹${(val / 100000).toFixed(1)}L` : (val >= 1000 ? `₹${Math.round(val / 1000)}K` : `₹${val}`))
+          : val;
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" class="fill-slate-400 text-[10px] font-mono">${label}</text>
+        `;
+      }).join('');
+
+      const xLabels = series.map((s, i) => `
+        <text x="${getX(i)}" y="${H - 10}" text-anchor="middle" class="fill-slate-500 text-[10px] font-semibold">${s.label}</text>
+      `).join('');
+
+      const nodes = series.map((s, i) => {
+        const x = getX(i);
+        const colW = plotW / Math.max(1, series.length);
+        return `
+          <g class="curve-hover-group cursor-pointer" onmouseenter="showCurveTooltip(${i}, ${x})" onmouseleave="hideCurveTooltip()">
+            <line id="curve-guide-${i}" x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1" class="opacity-0 transition-opacity"/>
+            <circle cx="${x}" cy="${ptsSecondary[i].y}" r="4" fill="#0ea5e9" stroke="#ffffff" stroke-width="2" class="transition-transform"/>
+            <circle cx="${x}" cy="${ptsPrimary[i].y}" r="4.5" fill="#6cb33f" stroke="#ffffff" stroke-width="2" class="transition-transform"/>
+            <rect x="${x - colW / 2}" y="${padT}" width="${colW}" height="${plotH}" fill="transparent"/>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="grad-zepgreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6cb33f" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#6cb33f" stop-opacity="0.01"/>
+            </linearGradient>
+            <linearGradient id="grad-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          ${yTicks}
+          <path d="${areaSecondary}" fill="url(#grad-sky)"/>
+          <path d="${lineSecondary}" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="${areaPrimary}" fill="url(#grad-zepgreen)"/>
+          <path d="${linePrimary}" fill="none" stroke="#6cb33f" stroke-width="3" stroke-linecap="round"/>
+          ${xLabels}
+          ${nodes}
+        </svg>
+        <div id="curve-tooltip" class="hidden pointer-events-none absolute top-2 bg-slate-900/95 text-white px-3.5 py-2.5 rounded-xl shadow-xl border border-slate-700 text-[11px] space-y-1 z-10 min-w-[165px]"></div>
+      `;
+    }
+
+    function showCurveTooltip(index, svgX) {
+      const series = dashboardCache?.revenueCurve?.[curveRange] || [];
+      const item = series[index];
+      if (!item) return;
+      document.getElementById(`curve-guide-${index}`)?.classList.remove('opacity-0');
+      const tip = document.getElementById('curve-tooltip');
+      if (!tip) return;
+
+      const pctX = Math.min(72, Math.max(8, (svgX / 720) * 100));
+      tip.style.left = `${pctX}%`;
+      tip.innerHTML = `
+        <div class="font-bold text-slate-200 border-b border-slate-700 pb-1">${item.label}${item.date ? ' • ' + item.date : ''}</div>
+        <div class="flex justify-between gap-4"><span class="text-zepgreen-400">Confirmed:</span><span class="font-mono font-bold">₹${Number(item.booked).toLocaleString('en-IN')}</span></div>
+        <div class="flex justify-between gap-4"><span class="text-sky-400">Pipeline:</span><span class="font-mono font-bold">₹${Number(item.pipeline).toLocaleString('en-IN')}</span></div>
+        <div class="flex justify-between gap-4 text-slate-400"><span>Leads / Prop:</span><span class="font-mono">${item.leads} / ${item.proposals}</span></div>
+      `;
+      tip.classList.remove('hidden');
+    }
+
+    function hideCurveTooltip() {
+      document.querySelectorAll('[id^="curve-guide-"]').forEach(el => el.classList.add('opacity-0'));
+      document.getElementById('curve-tooltip')?.classList.add('hidden');
+    }
+
+    // DASHBOARD & ANALYTICS
+    async function fetchDashboard() {
+      const res = await fetch('/api/dashboard');
+      const data = await res.json();
+      dashboardCache = data;
+
+      const k = data.kpis;
+      document.getElementById('kpi-proposals').innerText = k.totalProposalsSent;
+      document.getElementById('kpi-followups').innerText = k.totalFollowUps;
+      document.getElementById('kpi-followups-sub').innerText = `${k.totalFollowUps} sent • ${k.pendingTasks} pending`;
+      document.getElementById('kpi-leads').innerText = `${k.totalLeads} / ${k.totalCompanies}`;
+      document.getElementById('accounts-count-badge').innerText = k.totalCompanies;
+      document.getElementById('kpi-pipeline').innerText = `₹${Number(k.pipelineValue).toLocaleString('en-IN')}`;
+      document.getElementById('kpi-booked').innerText = `₹${Number(k.bookedRevenue).toLocaleString('en-IN')}`;
+      document.getElementById('kpi-conversion').innerText = `${k.conversionRate}% win rate (${k.bookedCount} won)`;
+
+      renderRevenueCurve();
+
+      const maxStage = Math.max(1, ...data.stageBreakdown.map(s => s.count));
+      document.getElementById('analytics-stages').innerHTML = data.stageBreakdown.map(s => {
+        const meta = STAGE_META[s.stage] || { dot: 'bg-slate-400' };
+        const pct = Math.round((s.count / maxStage) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${meta.dot}"></span>
+                <span>${s.stage}</span>
+              </span>
+              <span class="tabular-nums font-bold text-slate-800">${s.count} <span class="text-slate-400 font-normal">(₹${Number(s.value).toLocaleString('en-IN')})</span></span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+              <div class="brand-gradient h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // SVG Donut Chart + Category Breakdown
+      const palette = ['#6cb33f', '#f28c28', '#0ea5e9', '#8b5cf6', '#64748b'];
+      const totalEventVal = data.eventBreakdown.reduce((acc, e) => acc + (Number(e.value) || 0), 0);
+      const donutWrap = document.getElementById('analytics-donut-wrap');
+
+      if (!data.eventBreakdown.length || totalEventVal === 0) {
+        donutWrap.innerHTML = `<div class="text-xs text-slate-400 italic py-4">No revenue data yet</div>`;
+      } else {
+        const r = 38;
+        const c = 2 * Math.PI * r;
+        let offset = 0;
+        const segments = data.eventBreakdown.map((e, i) => {
+          const val = Number(e.value) || 0;
+          const dash = (val / totalEventVal) * c;
+          const color = palette[i % palette.length];
+          const seg = `<circle cx="50" cy="50" r="${r}" fill="transparent" stroke="${color}" stroke-width="12" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-offset}" stroke-linecap="butt"></circle>`;
+          offset += dash;
+          return seg;
+        }).join('');
+
+        donutWrap.innerHTML = `
+          <div class="relative w-32 h-32 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">${segments}</svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pipeline</span>
+              <span class="text-xs font-extrabold text-slate-900 tabular-nums">₹${(totalEventVal / 100000).toFixed(1)}L</span>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('analytics-events').innerHTML = data.eventBreakdown.map((e, i) => {
+        const color = palette[i % palette.length];
+        return `
+          <div class="flex items-center justify-between text-xs p-2 rounded-xl bg-slate-50/80 border border-slate-100">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${color}"></span>
+              <span class="font-semibold text-slate-700 truncate">${e.type}</span>
+              <span class="text-[10px] text-slate-400 font-mono">(${e.count})</span>
+            </div>
+            <span class="tabular-nums font-bold text-slate-900 shrink-0">₹${Number(e.value).toLocaleString('en-IN')}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Priority High-Value Deals
+      const topEl = document.getElementById('dashboard-top-deals');
+      const topDeals = data.topDeals || [];
+      topEl.innerHTML = topDeals.length ? topDeals.map(d => `
+        <div onclick="openLeadDrawer('${d.id}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-zepgreen-50 text-zepgreen-700 font-bold text-xs flex items-center justify-center shrink-0">${getInitials(d.name)}</div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">${d.name}</p>
+              <p class="text-[11px] text-slate-500 truncate">${d.company || 'Private'} • ${d.crmStatus}</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-xs font-mono font-bold text-zepgreen-700">₹${Number(d.estimatedValue).toLocaleString('en-IN')}</p>
+            <p class="text-[10px] text-slate-400">${d.eventType || 'Event'}</p>
+          </div>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-400 italic">No active deals yet.</p>`;
+
+      const tlEl = document.getElementById('dashboard-timeline');
+      if (!data.recentTimeline.length) {
+        tlEl.innerHTML = `<p class="text-xs text-slate-400 italic">No communication events yet.</p>`;
+      } else {
+        tlEl.innerHTML = data.recentTimeline.map(item => {
+          const ch = (item.channel || '').toLowerCase();
+          const chBadge = ch.includes('whatsapp')
+            ? 'bg-zepgreen-50 text-zepgreen-700 border-zepgreen-200'
+            : (ch.includes('email') ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+          return `
+            <div onclick="openLeadDrawer('${item.leadId}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-slate-900 truncate">${item.leadName}</span>
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold shrink-0 ${chBadge}">${item.channel}</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800 truncate">${item.title}</p>
+              <p class="text-[11px] text-slate-500 line-clamp-2">${item.detail}</p>
+            </div>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // LEADS & PIPELINE (WITH DRAG & DROP + BULK SELECT)
+    async function fetchLeads() {
+      const res = await fetch('/api/leads');
+      const data = await res.json();
+      allLeads = data.leads || [];
+      document.getElementById('leads-count-badge').innerText = allLeads.length;
+      renderPipelineAndTable();
+    }
+
+    function setPipelineView(view) {
+      document.getElementById('pipeline-kanban-view').classList.toggle('hidden', view !== 'kanban');
+      document.getElementById('pipeline-table-view').classList.toggle('hidden', view !== 'table');
+      document.getElementById('view-btn-kanban').className = view === 'kanban'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+      document.getElementById('view-btn-table').className = view === 'table'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+      lucide.createIcons();
+    }
+
+    function getFilteredLeads() {
+      const q = (document.getElementById('lead-search').value || '').toLowerCase();
+      const ev = document.getElementById('lead-filter-event').value;
+      return allLeads.filter(l => {
+        const matchQ = (l.name || '').toLowerCase().includes(q) ||
+                       (l.company || '').toLowerCase().includes(q) ||
+                       (l.email || '').toLowerCase().includes(q) ||
+                       (l.phone || '').includes(q);
+        const matchEv = ev === 'all' || (l.eventType || '').toLowerCase() === ev.toLowerCase();
+        return matchQ && matchEv;
+      });
+    }
+
+    function onKanbanDragStart(e, leadId) {
+      e.dataTransfer.setData('text/plain', leadId);
+    }
+
+    function onKanbanDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('kanban-drop-active');
+    }
+
+    function onKanbanDragLeave(e) {
+      e.currentTarget.classList.remove('kanban-drop-active');
+    }
+
+    async function onKanbanDrop(e, targetStage) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('kanban-drop-active');
+      const leadId = e.dataTransfer.getData('text/plain');
+      if (leadId) {
+        await updateLeadStage(leadId, targetStage);
+      }
+    }
+
+    function renderPipelineAndTable() {
+      const filtered = getFilteredLeads();
+      const totalVal = filtered.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+      document.getElementById('pipeline-summary-count').innerText = `${filtered.length} deals`;
+      document.getElementById('pipeline-summary-value').innerText = `₹${totalVal.toLocaleString('en-IN')}`;
+
+      const kanban = document.getElementById('pipeline-kanban-view');
+      kanban.innerHTML = STAGES.map(stage => {
+        const items = filtered.filter(l => l.crmStatus === stage);
+        const stageVal = items.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+        const meta = STAGE_META[stage] || { dot: 'bg-slate-400' };
+        return `
+          <div ondragover="onKanbanDragOver(event)" ondragleave="onKanbanDragLeave(event)" ondrop="onKanbanDrop(event, '${stage}')" class="bg-slate-100/90 border border-slate-200/80 rounded-2xl p-3 flex flex-col min-h-[400px] transition-colors">
+            <div class="pb-2.5 mb-2.5 border-b border-slate-200/80 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${meta.dot}"></span>
+                  <span>${stage}</span>
+                </span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200 font-mono font-bold">${items.length}</span>
+              </div>
+              <p class="text-[10px] font-mono font-semibold text-slate-500">₹${stageVal.toLocaleString('en-IN')}</p>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${items.map(l => `
+                <div draggable="true" ondragstart="onKanbanDragStart(event, '${l.id}')" onclick="openLeadDrawer('${l.id}')" class="group p-3 rounded-xl bg-white border border-slate-200/90 hover:border-zepgreen-400 shadow-xs hover:shadow-card cursor-grab active:cursor-grabbing transition-all space-y-2">
+                  <div class="flex items-start justify-between gap-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-6 h-6 rounded-lg bg-slate-100 group-hover:bg-zepgreen-50 text-slate-700 group-hover:text-zepgreen-700 text-[10px] font-bold flex items-center justify-center shrink-0 transition">${getInitials(l.name)}</span>
+                      <span class="text-xs font-bold text-slate-900 truncate">${l.name}</span>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate">${l.company || 'Private Client'}</p>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] px-2 py-0.5 rounded-md bg-zepgreen-50 text-zepgreen-700 font-semibold truncate">${l.eventType || 'Event'}</span>
+                    <span class="text-xs text-slate-900 font-mono font-bold">₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1.5 border-t border-slate-100">
+                    <span>Prop: <strong class="text-slate-700">${l.proposalsSent || 0}</strong></span>
+                    <span>FU: <strong class="text-zeporange-600">${l.followUpsSent || 0}</strong></span>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-[11px] text-slate-400 italic text-center py-10">Drop deals here</p>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const tbody = document.getElementById('leads-table-body');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 italic">No leads match your filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(l => `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3.5 px-4">
+              <input type="checkbox" ${selectedLeadIds.has(l.id) ? 'checked' : ''} onchange="toggleLeadSelection('${l.id}', this.checked)" class="w-3.5 h-3.5 accent-zepgreen-600 rounded cursor-pointer">
+            </td>
+            <td class="py-3.5 px-4 cursor-pointer" onclick="openLeadDrawer('${l.id}')">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-zepgreen-50 text-zepgreen-700 font-bold text-xs flex items-center justify-center shrink-0">${getInitials(l.name)}</div>
+                <div>
+                  <div class="font-bold text-slate-900 hover:text-zepgreen-600 transition">${l.name}</div>
+                  <div class="text-[11px] text-slate-500">${l.company || 'Private'} • ${l.city || 'Delhi NCR'}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 text-[11px] font-semibold">${l.eventType || 'Event'}</span>
+              <div class="text-[11px] text-slate-500 mt-1">${l.vehicleInterest || 'Luxury & EV Fleet'}</div>
+            </td>
+            <td class="py-3.5 px-4 font-mono text-[11px]">
+              <div class="text-zepgreen-700 font-medium">${l.phone || 'No Phone'}</div>
+              <div class="text-sky-600">${l.email || 'No Email'}</div>
+            </td>
+            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">
+              ₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')}
+            </td>
+            <td class="py-3.5 px-4 font-mono text-[11px]">
+              <span class="text-slate-800 font-semibold">${l.proposalsSent || 0} Sent</span> / <span class="text-zeporange-600 font-semibold">${l.followUpsSent || 0} FU</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <select onchange="updateLeadStage('${l.id}', this.value)" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+                ${STAGES.map(s => `<option value="${s}" ${l.crmStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="openLeadDrawer('${l.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">Open</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+      updateBulkBar();
+      lucide.createIcons();
+    }
+
+    function toggleLeadSelection(id, checked) {
+      if (checked) selectedLeadIds.add(id);
+      else selectedLeadIds.delete(id);
+      updateBulkBar();
+    }
+
+    function toggleAllLeadsSelection(checked) {
+      const filtered = getFilteredLeads();
+      if (checked) filtered.forEach(l => selectedLeadIds.add(l.id));
+      else selectedLeadIds.clear();
+      renderPipelineAndTable();
+    }
+
+    function clearBulkSelection() {
+      selectedLeadIds.clear();
+      const sa = document.getElementById('select-all-leads');
+      if (sa) sa.checked = false;
+      renderPipelineAndTable();
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulk-action-bar');
+      document.getElementById('bulk-selected-count').innerText = selectedLeadIds.size;
+      bar.classList.toggle('hidden', selectedLeadIds.size === 0);
+    }
+
+    async function applyBulkStage() {
+      const crmStatus = document.getElementById('bulk-stage-select').value;
+      const leadIds = Array.from(selectedLeadIds);
+      if (!leadIds.length) return;
+      await fetch('/api/leads/bulk-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadIds, crmStatus })
+      });
+      selectedLeadIds.clear();
+      showToast(`Updated ${leadIds.length} leads to ${crmStatus}`, 'success');
+      refreshAllData();
+    }
+
+    async function updateLeadStage(leadId, crmStatus) {
+      await fetch('/api/leads/update-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadId, crmStatus })
+      });
+      showToast(`Stage updated to ${crmStatus}`, 'success');
+      refreshAllData();
+    }
+
+    // ACCOUNTS DIRECTORY
+    function renderAccounts() {
+      const q = (document.getElementById('account-search')?.value || '').toLowerCase();
+      const map = {};
+      allLeads.forEach(l => {
+        const comp = (l.company || 'Private Client').trim();
+        if (!map[comp]) {
+          map[comp] = { company: comp, count: 0, pipeline: 0, won: 0, cities: new Set(), leads: [] };
+        }
+        map[comp].count++;
+        map[comp].pipeline += Number(l.estimatedValue) || 0;
+        if (l.crmStatus === 'Booked / Won') map[comp].won += Number(l.estimatedValue) || 0;
+        if (l.city) map[comp].cities.add(l.city);
+        map[comp].leads.push(l);
+      });
+
+      const list = Object.values(map)
+        .filter(a => a.company.toLowerCase().includes(q))
+        .sort((a, b) => b.pipeline - a.pipeline);
+
+      const grid = document.getElementById('accounts-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-slate-400 italic">No client accounts found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(a => `
+        <div onclick="jumpToLeadSearch('${a.company.replace(/'/g, "\\'")}')" class="bg-white border border-slate-200/90 hover:border-zepgreen-400 rounded-2xl p-5 shadow-card hover:shadow-card-hover transition-all cursor-pointer space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">${getInitials(a.company)}</div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-slate-900 truncate">${a.company}</h3>
+                <p class="text-[11px] text-slate-500 truncate">${Array.from(a.cities).join(', ') || 'Delhi NCR'}</p>
+              </div>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 font-semibold shrink-0">${a.count} leads</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div>
+              <span class="text-[10px] text-slate-400 block">Total Pipeline</span>
+              <span class="font-mono font-bold text-slate-900">₹${a.pipeline.toLocaleString('en-IN')}</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 block">Won Revenue</span>
+              <span class="font-mono font-bold text-zepgreen-700">₹${a.won.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // EVENT & FLEET SCHEDULE
+    function setCalendarFilter(f) {
+      currentCalendarFilter = f;
+      ['all', 'booked', 'negotiation'].forEach(k => {
+        document.getElementById(`cal-filter-${k}`).className = k === f
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+      });
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const items = allLeads.filter(l => {
+        if (currentCalendarFilter === 'booked') return l.crmStatus === 'Booked / Won';
+        if (currentCalendarFilter === 'negotiation') return l.crmStatus === 'Negotiation';
+        return l.eventDate || l.crmStatus === 'Booked / Won' || l.crmStatus === 'Negotiation';
+      }).sort((a, b) => (a.eventDate || '9999').localeCompare(b.eventDate || '9999'));
+
+      const grid = document.getElementById('calendar-events-grid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-slate-400 italic">No scheduled fleet events yet. Add an Event Date to any lead or move deals to Negotiation / Booked.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(l => `
+        <div onclick="openLeadDrawer('${l.id}')" class="bg-white border border-slate-200/90 hover:border-zepgreen-400 rounded-2xl p-5 shadow-card hover:shadow-card-hover transition-all cursor-pointer space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white">${l.eventDate || 'Date TBD'}</span>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${l.crmStatus === 'Booked / Won' ? 'bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200' : 'bg-violet-50 text-violet-700 border border-violet-200'}">${l.crmStatus}</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 truncate">${l.name}</h3>
+            <p class="text-xs text-slate-500 truncate">${l.company || 'Private'} • ${l.city || 'Delhi NCR'}</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs flex items-center justify-between">
+            <span class="text-slate-700 font-medium truncate">${l.vehicleInterest || 'Luxury & EV Fleet'}</span>
+            <span class="font-mono font-bold text-zepgreen-700 shrink-0">₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // LEAD DRAWER & 1-ON-1 ACTIONS
+    function setDrawerTab(tab) {
+      ['timeline', 'send', 'task'].forEach(t => {
+        document.getElementById(`dtab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`dtab-btn-${t}`).className = t === tab
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+      });
+    }
+
+    function openLeadDrawer(leadId) {
+      const lead = allLeads.find(l => l.id === leadId);
+      if (!lead) return;
+      currentDrawerLeadId = leadId;
+      setDrawerTab('timeline');
+
+      document.getElementById('drawer-avatar').innerText = getInitials(lead.name);
+      document.getElementById('drawer-name').innerText = lead.name;
+      document.getElementById('drawer-company').innerText = `${lead.company || 'Private'} • ${lead.eventType || 'Event'} (₹${Number(lead.estimatedValue || 0).toLocaleString('en-IN')})`;
+      document.getElementById('drawer-email').innerText = lead.email || 'No email';
+      document.getElementById('drawer-phone').innerText = lead.phone || 'No phone';
+      document.getElementById('drawer-vehicle').innerText = `${lead.vehicleInterest || 'Luxury & EV Fleet'}${lead.eventDate ? ' • ' + lead.eventDate : ''}`;
+      document.getElementById('drawer-stage-select').value = lead.crmStatus || 'New Inquiry';
+      document.getElementById('drawer-priority-select').value = lead.priority || 'Medium';
+      document.getElementById('drawer-wa-btn').href = lead.phone
+        ? `https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello ' + (lead.firstName || lead.name) + ', following up from Zepaste Fleet Concierge.')}`
+        : '#';
+
+      const tl = document.getElementById('drawer-timeline');
+      const items = lead.timeline || [];
+      tl.innerHTML = items.length ? items.map(t => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <span class="font-bold text-zepgreen-700">${t.channel}</span>
+            <span class="text-slate-400 font-mono text-[10px]">${new Date(t.timestamp).toLocaleString()}</span>
+          </div>
+          <p class="text-xs font-bold text-slate-900">${t.title}</p>
+          <p class="text-[11px] text-slate-600">${t.detail}</p>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400 italic">No communication history yet.</p>';
+
+      document.getElementById('lead-drawer').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeLeadDrawer() {
+      document.getElementById('lead-drawer').classList.add('hidden');
+      currentDrawerLeadId = null;
+    }
+
+    async function updateLeadPriority(priority) {
+      if (!currentDrawerLeadId) return;
+      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priority })
+      });
+      showToast(`Priority set to ${priority}`, 'success');
+      refreshAllData();
+    }
+
+    async function sendDirectLeadMessage() {
+      if (!currentDrawerLeadId) return;
+      const channel = document.getElementById('drawer-send-channel').value;
+      const subject = document.getElementById('drawer-send-subject').value.trim();
+      const message = document.getElementById('drawer-send-message').value.trim();
+      const isProposal = document.getElementById('drawer-send-proposal').checked;
+      if (!message) return showToast('Enter a message to send', 'error');
+
+      const res = await fetch(`/api/leads/${currentDrawerLeadId}/send-message`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channel, subject, message, isProposal })
+      });
+      const d = await res.json();
+      if (!res.ok) return showToast(d.error || 'Failed to send', 'error');
+
+      document.getElementById('drawer-send-message').value = '';
+      await refreshAllData();
+      openLeadDrawer(currentDrawerLeadId);
+      showToast(`${channel === 'whatsapp' ? 'WhatsApp' : 'Email'} sent & logged!`, 'success');
+    }
+
+    async function createLeadTask() {
+      if (!currentDrawerLeadId) return;
+      const lead = allLeads.find(l => l.id === currentDrawerLeadId);
+      const title = document.getElementById('drawer-task-title').value.trim();
+      const dueDate = document.getElementById('drawer-task-date').value;
+      const channel = document.getElementById('drawer-task-channel').value;
+      if (!title) return showToast('Enter task title', 'error');
+
+      await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          leadId: lead.id,
+          leadName: lead.name,
+          company: lead.company,
+          title,
+          dueDate,
+          channel,
+          priority: 'High'
+        })
+      });
+      document.getElementById('drawer-task-title').value = '';
+      await fetchTasks();
+      showToast('Follow-up task scheduled!', 'success');
+      setDrawerTab('timeline');
+    }
+
+    async function addLeadNote() {
+      const input = document.getElementById('drawer-note-input');
+      const text = input.value.trim();
+      if (!text || !currentDrawerLeadId) return;
+      await fetch(`/api/leads/${currentDrawerLeadId}/note`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      input.value = '';
+      await fetchLeads();
+      openLeadDrawer(currentDrawerLeadId);
+      showToast('Note added to communication timeline', 'success');
+    }
+
+    async function deleteCurrentLead() {
+      if (!currentDrawerLeadId) return;
+      if (!confirm('Delete this lead permanently from Zepaste CRM?')) return;
+      await fetch(`/api/leads/${currentDrawerLeadId}`, { method: 'DELETE' });
+      closeLeadDrawer();
+      showToast('Lead deleted', 'info');
+      refreshAllData();
+    }
+
+    function openAddLeadModal() {
+      editingLeadId = null;
+      document.getElementById('lead-modal-title').innerText = 'Add New Lead & Company';
+      document.getElementById('lead-modal-save-btn').innerText = 'Save Lead';
+      ['new-lead-name', 'new-lead-company', 'new-lead-email', 'new-lead-phone', 'new-lead-vehicle', 'new-lead-date'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('new-lead-value').value = '250000';
+      document.getElementById('new-lead-city').value = 'Delhi NCR';
+      document.getElementById('add-lead-modal').classList.remove('hidden');
+    }
+
+    function openEditCurrentLead() {
+      const lead = allLeads.find(l => l.id === currentDrawerLeadId);
+      if (!lead) return;
+      editingLeadId = lead.id;
+      document.getElementById('lead-modal-title').innerText = 'Edit Lead Profile';
+      document.getElementById('lead-modal-save-btn').innerText = 'Update Lead';
+      document.getElementById('new-lead-name').value = lead.name || '';
+      document.getElementById('new-lead-company').value = lead.company || '';
+      document.getElementById('new-lead-email').value = lead.email || '';
+      document.getElementById('new-lead-phone').value = lead.phone || '';
+      document.getElementById('new-lead-event').value = lead.eventType || 'Wedding';
+      document.getElementById('new-lead-value').value = lead.estimatedValue || 250000;
+      document.getElementById('new-lead-city').value = lead.city || 'Delhi NCR';
+      document.getElementById('new-lead-vehicle').value = lead.vehicleInterest || '';
+      document.getElementById('new-lead-date').value = lead.eventDate || '';
+      document.getElementById('add-lead-modal').classList.remove('hidden');
+    }
+
+    function closeAddLeadModal() { document.getElementById('add-lead-modal').classList.add('hidden'); }
+
+    async function saveNewLead() {
+      const payload = {
+        name: document.getElementById('new-lead-name').value.trim(),
+        company: document.getElementById('new-lead-company').value.trim(),
+        email: document.getElementById('new-lead-email').value.trim(),
+        phone: document.getElementById('new-lead-phone').value.trim(),
+        eventType: document.getElementById('new-lead-event').value,
+        estimatedValue: document.getElementById('new-lead-value').value,
+        city: document.getElementById('new-lead-city').value.trim(),
+        vehicleInterest: document.getElementById('new-lead-vehicle').value.trim(),
+        eventDate: document.getElementById('new-lead-date').value
+      };
+
+      const url = editingLeadId ? `/api/leads/${editingLeadId}` : '/api/leads';
+      const method = editingLeadId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error, 'error');
+      closeAddLeadModal();
+      showToast(editingLeadId ? 'Lead updated!' : 'Lead added to Zepaste CRM', 'success');
+      await refreshAllData();
+      if (editingLeadId && currentDrawerLeadId === editingLeadId) openLeadDrawer(editingLeadId);
+    }
+
+    function copyToken(token) {
+      navigator.clipboard?.writeText(token);
+      showToast(`Copied ${token}`, 'info');
+    }
+
+    // PROPOSALS & CSV/EXCEL AUTOMATION
+    function loadPreset(key) {
+      const p = PRESETS[key] || PRESETS.wedding;
+      document.getElementById('template-wa').value = p.wa;
+      document.getElementById('template-fu1-wa').value = p.fu1Wa;
+      document.getElementById('template-email-subject').value = p.subject;
+      document.getElementById('template-email-body').value = p.body;
+      document.getElementById('template-fu2-email').value = p.fu2Email;
+    }
+
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('click', () => document.getElementById('file-input').click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-zepgreen-500', 'bg-zepgreen-50/50'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-zepgreen-500', 'bg-zepgreen-50/50'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-zepgreen-500', 'bg-zepgreen-50/50');
+      if (e.dataTransfer.files.length) uploadFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFileSelect(e) {
+      if (e.target.files.length) uploadFile(e.target.files[0]);
+    }
+
+    async function uploadFile(file) {
+      showToast('Extracting emails & contact numbers...', 'info');
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+        extractedLeads = data.leads || [];
+        document.getElementById('file-status-card').classList.remove('hidden');
+        document.getElementById('file-name').innerText = file.name;
+        document.getElementById('file-count').innerText = `${extractedLeads.length} contacts extracted`;
+        document.getElementById('badge-wa-count').innerText = `${data.stats.withPhone} Contact Numbers`;
+        document.getElementById('badge-email-count').innerText = `${data.stats.withEmail} Emails`;
+        document.getElementById('btn-start-automation').removeAttribute('disabled');
+        showToast(`Extracted ${extractedLeads.length} leads into CRM!`, 'success');
+        refreshAllData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function loadDemoLeads() {
+      fetch('/sample-leads.csv')
+        .then(r => r.blob())
+        .then(blob => uploadFile(new File([blob], 'zepaste-sample-leads.csv', { type: 'text/csv' })))
+        .catch(err => showToast(err.message, 'error'));
+    }
+
+    function resetFile() {
+      extractedLeads = [];
+      document.getElementById('file-input').value = '';
+      document.getElementById('file-status-card').classList.add('hidden');
+      document.getElementById('btn-start-automation').setAttribute('disabled', 'true');
+    }
+
+    async function startOutreachAutomation() {
+      if (!extractedLeads.length) return showToast('Upload a CSV/Excel file first.', 'error');
+      const presetKey = document.getElementById('preset-selector').value;
+      const payload = {
+        campaignName: PRESETS[presetKey].title,
+        channels: document.getElementById('channel-select').value,
+        throttleSec: parseInt(document.getElementById('throttle-range').value, 10),
+        includeFollowUps: document.getElementById('toggle-followups').checked,
+        leads: extractedLeads,
+        templates: {
+          proposalTitle: PRESETS[presetKey].title,
+          whatsapp: document.getElementById('template-wa').value,
+          followUp1Wa: document.getElementById('template-fu1-wa').value,
+          emailSubject: document.getElementById('template-email-subject').value,
+          emailBody: document.getElementById('template-email-body').value,
+          followUp2Email: document.getElementById('template-fu2-email').value
+        }
+      };
+
+      const res = await fetch('/api/campaign/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error, 'error');
+      showToast('Proposal & Follow-up Automation started!', 'success');
+    }
+
+    async function pollCampaignStatus() {
+      try {
+        const res = await fetch('/api/campaign/status');
+        const d = await res.json();
+        const pill = document.getElementById('monitor-status-pill');
+        pill.innerText = d.status.toUpperCase();
+        pill.className = d.status === 'running'
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 animate-pulse'
+          : (d.status === 'completed'
+            ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200');
+
+        document.getElementById('monitor-percent').innerText = `${d.progressPercent}%`;
+        document.getElementById('monitor-ratio').innerText = `(${d.processed}/${d.total})`;
+        document.getElementById('monitor-proposals').innerText = d.proposalsSent;
+        document.getElementById('monitor-followups').innerText = d.followUpsSent;
+        document.getElementById('monitor-sent-wa').innerText = d.sentWhatsApp;
+        document.getElementById('monitor-sent-email').innerText = d.sentEmail;
+
+        const bar = document.getElementById('monitor-progress-bar');
+        bar.style.width = `${d.progressPercent}%`;
+        bar.classList.toggle('progress-shimmer', d.status === 'running');
+
+        document.getElementById('active-pulse').classList.toggle('hidden', d.status !== 'running');
+        document.getElementById('btn-pause').classList.toggle('hidden', d.status === 'paused');
+        document.getElementById('btn-resume').classList.toggle('hidden', d.status !== 'paused');
+
+        if (d.logs && d.logs.length) {
+          document.getElementById('terminal-logs').innerHTML = d.logs.map(l => {
+            const c = l.type === 'success' ? 'text-emerald-400' : (l.type === 'error' ? 'text-rose-400' : (l.type === 'warn' ? 'text-amber-300' : 'text-slate-300'));
+            return `<div class="${c}"><span class="text-slate-500">[${l.time}]</span> ${l.message}</div>`;
+          }).join('');
+        }
+        if (d.status === 'running' || d.status === 'completed') {
+          fetchProposals();
+          fetchDashboard();
+        }
+      } catch (e) {}
+    }
+
+    async function pauseCampaign() { await fetch('/api/campaign/pause', { method: 'POST' }); pollCampaignStatus(); }
+    async function resumeCampaign() { await fetch('/api/campaign/resume', { method: 'POST' }); pollCampaignStatus(); }
+    async function stopCampaign() { await fetch('/api/campaign/stop', { method: 'POST' }); pollCampaignStatus(); }
+
+    async function fetchProposals() {
+      const res = await fetch('/api/proposals');
+      const data = await res.json();
+      allProposals = data.proposals || [];
+      document.getElementById('proposals-registry-count').innerText = `${allProposals.length} proposals sent`;
+      document.getElementById('proposals-table-body').innerHTML = allProposals.length
+        ? allProposals.map(p => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 font-mono text-zepgreen-700 font-bold">#${p.id}</td>
+            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">${p.leadName}</div><div class="text-[11px] text-slate-500">${p.company}</div></td>
+            <td class="py-3.5 px-4 text-slate-700">${p.title}</td>
+            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹${Number(p.amount || 0).toLocaleString('en-IN')}</td>
+            <td class="py-3.5 px-4 font-mono text-zeporange-600 font-bold">${p.followUpsCount || 0}</td>
+            <td class="py-3.5 px-4">
+              <select onchange="updateProposalStatus('${p.id}', this.value)" class="bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 rounded-full px-2.5 py-0.5 text-[11px] font-semibold focus:outline-none">
+                ${['Sent', 'Viewed', 'Accepted', 'Declined'].map(st => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="6" class="py-8 text-center text-slate-400 italic">No proposals dispatched yet.</td></tr>`;
+    }
+
+    async function updateProposalStatus(id, status) {
+      await fetch(`/api/proposals/${id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      showToast(`Proposal #${id} marked ${status}`, 'success');
+    }
+
+    // FOLLOW-UP TASKS
+    function setTaskFilter(filter) {
+      currentTaskFilter = filter;
+      ['all', 'pending', 'completed'].forEach(f => {
+        const el = document.getElementById(`task-filter-${f}`);
+        if (el) {
+          el.className = f === filter
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900';
+        }
+      });
+      renderTasks();
+    }
+
+    async function fetchTasks() {
+      const res = await fetch('/api/tasks');
+      const data = await res.json();
+      allTasks = data.tasks || [];
+      document.getElementById('tasks-count-badge').innerText = allTasks.filter(t => !t.completed).length;
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const filtered = allTasks.filter(t => {
+        if (currentTaskFilter === 'pending') return !t.completed;
+        if (currentTaskFilter === 'completed') return t.completed;
+        return true;
+      });
+
+      const listEl = document.getElementById('tasks-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400 italic">No tasks in this view.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => `
+        <div class="p-4 rounded-xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-zepgreen-300 transition flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4 h-4 accent-zepgreen-600 cursor-pointer rounded shrink-0">
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate ${t.completed ? 'line-through text-slate-400' : 'text-slate-900'}">${t.title}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${t.leadName} (${t.company || 'Client'}) • Due: <span class="font-medium text-slate-700">${t.dueDate}</span> • ${t.channel}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${t.priority === 'High' ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">${t.priority || 'Medium'}</span>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${t.automated ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-white text-slate-600 border border-slate-200'}">${t.automated ? 'Auto' : 'Manual'}</span>
+            <button onclick="deleteTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function addTask() {
+      const input = document.getElementById('new-task-title');
+      if (!input.value.trim()) return;
+      await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: input.value.trim(),
+          dueDate: document.getElementById('new-task-due').value || undefined,
+          priority: document.getElementById('new-task-priority').value
+        })
+      });
+      input.value = '';
+      fetchTasks();
+      showToast('Follow-up task added', 'success');
+    }
+
+    async function toggleTask(id) {
+      await fetch(`/api/tasks/${id}/toggle`, { method: 'POST' });
+      fetchTasks();
+    }
+
+    async function deleteTask(id) {
+      await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      fetchTasks();
+      showToast('Task removed', 'info');
+    }
+
+    // CSV EXPORT
+    function exportLeadsCSV() {
+      if (!allLeads.length) return showToast('No leads to export', 'error');
+      const headers = ['Name', 'Company', 'EventType', 'Vehicle', 'Email', 'Phone', 'Stage', 'EstimatedValue', 'ProposalsSent', 'FollowUpsSent'];
+      const rows = allLeads.map(l => [
+        `"${l.name || ''}"`, `"${l.company || ''}"`, `"${l.eventType || ''}"`, `"${l.vehicleInterest || ''}"`,
+        `"${l.email || ''}"`, `"${l.phone || ''}"`, `"${l.crmStatus || ''}"`, l.estimatedValue || 0, l.proposalsSent || 0, l.followUpsSent || 0
+      ]);
+      const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = encodeURI(csv);
+      a.download = `zepaste_crm_leads_${Date.now()}.csv`;
+      a.click();
+    }
+
+    // SETTINGS
+    async function fetchConfig() {
+      const res = await fetch('/api/config');
+      const cfg = await res.json();
+      document.getElementById('cfg-wa-provider').value = cfg.whatsappProvider || 'simulation';
+      document.getElementById('cfg-meta-phone-id').value = cfg.metaPhoneNumberId || '';
+      document.getElementById('cfg-twilio-sid').value = cfg.twilioAccountSid || '';
+      document.getElementById('cfg-twilio-from').value = cfg.twilioFrom || '';
+      document.getElementById('cfg-smtp-host').value = cfg.smtpHost || '';
+      document.getElementById('cfg-smtp-port').value = cfg.smtpPort || 587;
+      document.getElementById('cfg-smtp-user').value = cfg.smtpUser || '';
+      document.getElementById('cfg-from-email').value = cfg.fromEmail || '';
+      document.getElementById('cfg-from-name').value = cfg.fromName || '';
+      toggleWhatsAppConfigFields();
+    }
+
+    function toggleWhatsAppConfigFields() {
+      const prov = document.getElementById('cfg-wa-provider').value;
+      document.getElementById('meta-fields').classList.toggle('hidden', prov !== 'meta_cloud');
+      document.getElementById('twilio-fields').classList.toggle('hidden', prov !== 'twilio');
+    }
+
+    async function saveConfig() {
+      const payload = {
+        whatsappProvider: document.getElementById('cfg-wa-provider').value,
+        metaPhoneNumberId: document.getElementById('cfg-meta-phone-id').value,
+        metaAccessToken: document.getElementById('cfg-meta-token').value || undefined,
+        twilioAccountSid: document.getElementById('cfg-twilio-sid').value,
+        twilioAuthToken: document.getElementById('cfg-twilio-token').value || undefined,
+        twilioFrom: document.getElementById('cfg-twilio-from').value,
+        smtpHost: document.getElementById('cfg-smtp-host').value,
+        smtpPort: parseInt(document.getElementById('cfg-smtp-port').value, 10),
+        smtpUser: document.getElementById('cfg-smtp-user').value,
+        smtpPass: document.getElementById('cfg-smtp-pass').value || undefined,
+        fromEmail: document.getElementById('cfg-from-email').value,
+        fromName: document.getElementById('cfg-from-name').value
+      };
+      await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      showToast('Integration settings saved!', 'success');
+    }
+
+    async function sendTestWhatsApp() {
+      const phone = document.getElementById('test-wa-phone').value;
+      if (!phone) return showToast('Enter a test phone number', 'error');
+      const res = await fetch('/api/test/whatsapp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) });
+      const d = await res.json();
+      showToast(res.ok ? 'WhatsApp test message delivered!' : d.error, res.ok ? 'success' : 'error');
+    }
+
+    async function sendTestEmail() {
+      const email = document.getElementById('test-email-address').value;
+      if (!email) return showToast('Enter a test email address', 'error');
+      const res = await fetch('/api/test/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      const d = await res.json();
+      showToast(res.ok ? 'Test email sent!' : d.error, res.ok ? 'success' : 'error');
+    }
+
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = msg;
+      const icon = document.getElementById('toast-icon');
+      icon.setAttribute('data-lucide', type === 'success' ? 'check-circle' : (type === 'error' ? 'alert-circle' : 'info'));
+      icon.className = `w-4 h-4 ${type === 'success' ? 'text-zepgreen-400' : (type === 'error' ? 'text-rose-400' : 'text-sky-400')}`;
+      lucide.createIcons();
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3500);
+    }
+  </script>
+</body>
+</html>

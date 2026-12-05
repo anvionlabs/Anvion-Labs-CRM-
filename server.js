@@ -1,0 +1,1101 @@
+const express = require('express');
+const cors = require('cors');
+const multer = require('multer');
+const xlsx = require('xlsx');
+const nodemailer = require('nodemailer');
+const fs = require('fs');
+const path = require('path');
+const https = require('https');
+require('dotenv').config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json({ limit: '20mb' }));
+app.use(express.urlencoded({ extended: true, limit: '20mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+const DATA_DIR = path.join(__dirname, 'data');
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
+const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
+const PROPOSALS_FILE = path.join(DATA_DIR, 'proposals.json');
+const TASKS_FILE = path.join(DATA_DIR, 'tasks.json');
+const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `zepaste-leads-${Date.now()}${ext}`);
+  }
+});
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 }
+});
+
+function readJSON(file, fallback = []) {
+  try {
+    if (fs.existsSync(file)) {
+      return JSON.parse(fs.readFileSync(file, 'utf8'));
+    }
+  } catch (err) {
+    console.error(`Error reading ${file}:`, err.message);
+  }
+  return fallback;
+}
+
+function writeJSON(file, data) {
+  try {
+    fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8');
+  } catch (err) {
+    console.error(`Error writing ${file}:`, err.message);
+  }
+}
+
+const defaultConfig = {
+  whatsappProvider: 'simulation', // 'simulation' | 'meta_cloud' | 'twilio'
+  metaPhoneNumberId: process.env.META_PHONE_NUMBER_ID || '',
+  metaAccessToken: process.env.META_ACCESS_TOKEN || '',
+  twilioAccountSid: process.env.TWILIO_ACCOUNT_SID || '',
+  twilioAuthToken: process.env.TWILIO_AUTH_TOKEN || '',
+  twilioFrom: process.env.TWILIO_FROM || '',
+  smtpHost: process.env.SMTP_HOST || '',
+  smtpPort: process.env.SMTP_PORT || 587,
+  smtpSecure: process.env.SMTP_SECURE === 'true',
+  smtpUser: process.env.SMTP_USER || '',
+  smtpPass: process.env.SMTP_PASS || '',
+  fromEmail: process.env.FROM_EMAIL || 'bookings@zepaste.com',
+  fromName: process.env.FROM_NAME || 'Zepaste Fleet & Event Concierge'
+};
+
+function getConfig() {
+  const saved = readJSON(CONFIG_FILE, {});
+  return { ...defaultConfig, ...saved };
+}
+
+let activeCampaign = {
+  status: 'idle', // 'idle' | 'running' | 'paused' | 'completed' | 'stopped'
+  campaignName: '',
+  channels: 'both',
+  throttleSec: 3,
+  includeFollowUps: true,
+  total: 0,
+  processed: 0,
+  proposalsSent: 0,
+  followUpsSent: 0,
+  sentWhatsApp: 0,
+  sentEmail: 0,
+  failed: 0,
+  currentIndex: 0,
+  logs: [],
+  leads: [],
+  templates: {
+    proposalTitle: '',
+    whatsapp: '',
+    emailSubject: '',
+    emailBody: '',
+    followUp1Wa: '',
+    followUp2Email: ''
+  }
+};
+
+function addLog(message, type = 'info') {
+  const entry = {
+    time: new Date().toLocaleTimeString(),
+    message,
+    type
+  };
+  activeCampaign.logs.unshift(entry);
+  if (activeCampaign.logs.length > 200) activeCampaign.logs.pop();
+  console.log(`[${entry.time}] [${type.toUpperCase()}] ${message}`);
+}
+
+function normalizePhone(val) {
+  if (!val) return '';
+  let str = String(val).trim();
+  let cleaned = str.replace(/[^\d+]/g, '');
+  if (cleaned && !cleaned.startsWith('+')) {
+    cleaned = cleaned.length === 10 ? '+91' + cleaned : '+' + cleaned;
+  }
+  return cleaned;
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function renderTemplate(template, lead) {
+  if (!template) return '';
+  const valFormatted = lead.estimatedValue
+    ? `INR ${Number(lead.estimatedValue).toLocaleString('en-IN')}`
+    : 'Custom Fleet Quote';
+  return template
+    .replace(/\{\{\s*name\s*\}\}/gi, lead.name || 'Valued Client')
+    .replace(/\{\{\s*first_name\s*\}\}/gi, lead.firstName || 'Valued Client')
+    .replace(/\{\{\s*last_name\s*\}\}/gi, lead.lastName || '')
+    .replace(/\{\{\s*company\s*\}\}/gi, lead.company || 'your organization')
+    .replace(/\{\{\s*event_type\s*\}\}/gi, lead.eventType || 'Event & Travel')
+    .replace(/\{\{\s*vehicle\s*\}\}/gi, lead.vehicleInterest || 'Luxury & EV Fleet')
+    .replace(/\{\{\s*event_date\s*\}\}/gi, lead.eventDate || 'Upcoming Date')
+    .replace(/\{\{\s*city\s*\}\}/gi, lead.city || 'Delhi NCR')
+    .replace(/\{\{\s*value\s*\}\}/gi, valFormatted)
+    .replace(/\{\{\s*email\s*\}\}/gi, lead.email || '')
+    .replace(/\{\{\s*phone\s*\}\}/gi, lead.phone || '');
+}
+
+async function dispatchWhatsApp(lead, message, config) {
+  if (!lead.phone) throw new Error('No contact number provided');
+
+  if (config.whatsappProvider === 'simulation' || (!config.metaAccessToken && !config.twilioAccountSid)) {
+    await sleep(180);
+    return { success: true, mode: 'simulation', id: `sim_wa_${Date.now()}` };
+  }
+
+  if (config.whatsappProvider === 'meta_cloud' && config.metaPhoneNumberId && config.metaAccessToken) {
+    const cleanNumber = lead.phone.replace('+', '');
+    const url = `https://graph.facebook.com/v19.0/${config.metaPhoneNumberId}/messages`;
+    const payload = JSON.stringify({
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: cleanNumber,
+      type: 'text',
+      text: { preview_url: false, body: message }
+    });
+
+    return new Promise((resolve, reject) => {
+      const parsedUrl = new URL(url);
+      const req = https.request({
+        hostname: parsedUrl.hostname,
+        path: parsedUrl.pathname,
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${config.metaAccessToken}`,
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(payload)
+        }
+      }, (res) => {
+        let body = '';
+        res.on('data', chunk => body += chunk);
+        res.on('end', () => {
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            resolve({ success: true, response: JSON.parse(body) });
+          } else {
+            reject(new Error(`Meta API Error ${res.statusCode}: ${body}`));
+          }
+        });
+      });
+      req.on('error', reject);
+      req.write(payload);
+      req.end();
+    });
+  }
+
+  if (config.whatsappProvider === 'twilio' && config.twilioAccountSid && config.twilioAuthToken) {
+    const auth = Buffer.from(`${config.twilioAccountSid}:${config.twilioAuthToken}`).toString('base64');
+    const toParam = lead.phone.startsWith('whatsapp:') ? lead.phone : `whatsapp:${lead.phone}`;
+    const fromParam = config.twilioFrom.startsWith('whatsapp:') ? config.twilioFrom : `whatsapp:${config.twilioFrom}`;
+    const postData = new URLSearchParams({ To: toParam, From: fromParam, Body: message }).toString();
+    const url = `https://api.twilio.com/2010-04-01/Accounts/${config.twilioAccountSid}/Messages.json`;
+
+    return new Promise((resolve, reject) => {
+      const parsedUrl = new URL(url);
+      const req = https.request({
+        hostname: parsedUrl.hostname,
+        path: parsedUrl.pathname,
+        method: 'POST',
+        headers: {
+          'Authorization': `Basic ${auth}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Length': Buffer.byteLength(postData)
+        }
+      }, (res) => {
+        let body = '';
+        res.on('data', chunk => body += chunk);
+        res.on('end', () => {
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            resolve({ success: true, response: JSON.parse(body) });
+          } else {
+            reject(new Error(`Twilio Error ${res.statusCode}: ${body}`));
+          }
+        });
+      });
+      req.on('error', reject);
+      req.write(postData);
+      req.end();
+    });
+  }
+
+  throw new Error('Unsupported or incomplete WhatsApp provider configuration');
+}
+
+async function dispatchEmail(lead, subject, bodyText, config) {
+  if (!lead.email) throw new Error('No email address provided');
+
+  if (!config.smtpHost || config.smtpHost === 'simulation') {
+    await sleep(180);
+    return { success: true, mode: 'simulation', id: `sim_mail_${Date.now()}` };
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: config.smtpHost,
+    port: parseInt(config.smtpPort, 10) || 587,
+    secure: config.smtpSecure || false,
+    auth: { user: config.smtpUser, pass: config.smtpPass }
+  });
+
+  const info = await transporter.sendMail({
+    from: `"${config.fromName}" <${config.fromEmail}>`,
+    to: lead.email,
+    subject,
+    text: bodyText,
+    html: bodyText.replace(/\n/g, '<br>')
+  });
+  return { success: true, messageId: info.messageId };
+}
+
+function appendTimeline(lead, entry) {
+  if (!Array.isArray(lead.timeline)) lead.timeline = [];
+  lead.timeline.unshift({
+    id: `tl_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+    timestamp: new Date().toISOString(),
+    ...entry
+  });
+}
+
+async function processCampaignQueue() {
+  if (activeCampaign.status !== 'running') return;
+  const config = getConfig();
+
+  while (activeCampaign.currentIndex < activeCampaign.leads.length) {
+    if (activeCampaign.status !== 'running') break;
+
+    const lead = activeCampaign.leads[activeCampaign.currentIndex];
+    const itemNum = activeCampaign.currentIndex + 1;
+    const total = activeCampaign.leads.length;
+
+    addLog(`[${itemNum}/${total}] Sending Proposal to ${lead.name} (${lead.company}) — ${lead.eventType || 'Event Fleet'}`, 'info');
+
+    let waSuccess = false;
+    let emailSuccess = false;
+
+    // 1. Send Initial Proposal via WhatsApp
+    if (activeCampaign.channels === 'both' || activeCampaign.channels === 'whatsapp') {
+      if (lead.phone) {
+        try {
+          const waMsg = renderTemplate(activeCampaign.templates.whatsapp, lead);
+          await dispatchWhatsApp(lead, waMsg, config);
+          waSuccess = true;
+          activeCampaign.sentWhatsApp++;
+          lead.whatsappStatus = 'Delivered';
+          addLog(`  -> WhatsApp Proposal delivered to ${lead.phone}`, 'success');
+        } catch (err) {
+          lead.whatsappStatus = 'Failed';
+          addLog(`  -> WhatsApp failed for ${lead.phone}: ${err.message}`, 'error');
+        }
+      } else {
+        lead.whatsappStatus = 'Skipped (No Phone)';
+        addLog(`  -> Skipped WhatsApp: Missing phone number`, 'warn');
+      }
+    }
+
+    // 2. Send Initial Proposal via Email
+    if (activeCampaign.channels === 'both' || activeCampaign.channels === 'email') {
+      if (lead.email) {
+        try {
+          const subject = renderTemplate(activeCampaign.templates.emailSubject, lead);
+          const body = renderTemplate(activeCampaign.templates.emailBody, lead);
+          await dispatchEmail(lead, subject, body, config);
+          emailSuccess = true;
+          activeCampaign.sentEmail++;
+          lead.emailStatus = 'Sent';
+          addLog(`  -> Email Proposal sent to ${lead.email}`, 'success');
+        } catch (err) {
+          lead.emailStatus = 'Failed';
+          addLog(`  -> Email failed for ${lead.email}: ${err.message}`, 'error');
+        }
+      } else {
+        lead.emailStatus = 'Skipped (No Email)';
+        addLog(`  -> Skipped Email: Missing email address`, 'warn');
+      }
+    }
+
+    const proposalId = `ZP-${Math.floor(105 + Math.random() * 890)}`;
+    const channelLabel = waSuccess && emailSuccess ? 'Email & WhatsApp' : (waSuccess ? 'WhatsApp' : (emailSuccess ? 'Email' : 'None'));
+
+    if (waSuccess || emailSuccess) {
+      activeCampaign.proposalsSent++;
+      lead.proposalsSent = (lead.proposalsSent || 0) + 1;
+      lead.crmStatus = 'Proposal Sent';
+      lead.lastContacted = new Date().toISOString();
+
+      appendTimeline(lead, {
+        type: 'proposal',
+        channel: channelLabel,
+        title: `Proposal #${proposalId} Sent`,
+        detail: `${activeCampaign.templates.proposalTitle || 'Fleet Proposal'} dispatched to ${lead.email || lead.phone}.`
+      });
+
+      // Record proposal in proposals.json
+      const proposals = readJSON(PROPOSALS_FILE, []);
+      let followUpCount = 0;
+
+      // 3. Automated Follow-up Sequence (if enabled)
+      if (activeCampaign.includeFollowUps) {
+        await sleep(300);
+        if (activeCampaign.status === 'running') {
+          if (lead.phone && (activeCampaign.channels === 'both' || activeCampaign.channels === 'whatsapp') && activeCampaign.templates.followUp1Wa) {
+            try {
+              const fu1 = renderTemplate(activeCampaign.templates.followUp1Wa, lead);
+              await dispatchWhatsApp(lead, fu1, config);
+              activeCampaign.sentWhatsApp++;
+              activeCampaign.followUpsSent++;
+              followUpCount++;
+              lead.followUpsSent = (lead.followUpsSent || 0) + 1;
+              lead.crmStatus = 'Follow-up 1';
+              appendTimeline(lead, {
+                type: 'followup',
+                channel: 'WhatsApp',
+                title: `Automated Follow-up #1 Sent`,
+                detail: `Follow-up reminder delivered via WhatsApp to ${lead.phone}.`
+              });
+              addLog(`  -> Automated Follow-up #1 (WhatsApp) sent to ${lead.phone}`, 'success');
+            } catch (err) {
+              addLog(`  -> Follow-up #1 failed: ${err.message}`, 'warn');
+            }
+          }
+
+          if (lead.email && (activeCampaign.channels === 'both' || activeCampaign.channels === 'email') && activeCampaign.templates.followUp2Email) {
+            try {
+              const fu2 = renderTemplate(activeCampaign.templates.followUp2Email, lead);
+              await dispatchEmail(lead, `Re: ${renderTemplate(activeCampaign.templates.emailSubject, lead)}`, fu2, config);
+              activeCampaign.sentEmail++;
+              activeCampaign.followUpsSent++;
+              followUpCount++;
+              lead.followUpsSent = (lead.followUpsSent || 0) + 1;
+              lead.crmStatus = 'Follow-up 2';
+              appendTimeline(lead, {
+                type: 'followup',
+                channel: 'Email',
+                title: `Automated Follow-up #2 Sent`,
+                detail: `Follow-up email sent to ${lead.email}.`
+              });
+              addLog(`  -> Automated Follow-up #2 (Email) sent to ${lead.email}`, 'success');
+            } catch (err) {
+              addLog(`  -> Follow-up #2 failed: ${err.message}`, 'warn');
+            }
+          }
+        }
+      }
+
+      proposals.unshift({
+        id: proposalId,
+        leadId: lead.id,
+        leadName: lead.name,
+        company: lead.company,
+        title: activeCampaign.templates.proposalTitle || `${lead.eventType} Fleet Proposal`,
+        eventType: lead.eventType || 'Event',
+        amount: Number(lead.estimatedValue) || 250000,
+        channel: channelLabel,
+        status: followUpCount > 0 ? 'Follow-up Sent' : 'Sent',
+        followUpsCount: followUpCount,
+        sentAt: new Date().toISOString()
+      });
+      writeJSON(PROPOSALS_FILE, proposals);
+
+      // Schedule next manual check-in task in tasks.json
+      const tasks = readJSON(TASKS_FILE, []);
+      tasks.unshift({
+        id: `task_${Date.now()}_${Math.floor(Math.random() * 100)}`,
+        leadId: lead.id,
+        leadName: lead.name,
+        company: lead.company,
+        title: `Confirm fleet availability & booking deposit for ${lead.eventType || 'event'}`,
+        dueDate: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0],
+        channel: channelLabel,
+        priority: 'High',
+        completed: false,
+        automated: true
+      });
+      writeJSON(TASKS_FILE, tasks);
+    } else {
+      activeCampaign.failed++;
+    }
+
+    activeCampaign.processed++;
+    activeCampaign.currentIndex++;
+
+    // Persist lead updates
+    const allLeads = readJSON(LEADS_FILE, []);
+    const idx = allLeads.findIndex(l => l.id === lead.id);
+    if (idx >= 0) {
+      allLeads[idx] = { ...allLeads[idx], ...lead };
+    } else {
+      allLeads.unshift(lead);
+    }
+    writeJSON(LEADS_FILE, allLeads);
+
+    if (activeCampaign.currentIndex < activeCampaign.leads.length && activeCampaign.status === 'running') {
+      const delay = (parseInt(activeCampaign.throttleSec, 10) || 3) * 1000;
+      addLog(`Waiting ${activeCampaign.throttleSec}s safety delay before next contact...`, 'info');
+      await sleep(delay);
+    }
+  }
+
+  if (activeCampaign.currentIndex >= activeCampaign.leads.length) {
+    activeCampaign.status = 'completed';
+    addLog(`Automation complete! Proposals Sent: ${activeCampaign.proposalsSent}, Automated Follow-ups Sent: ${activeCampaign.followUpsSent}.`, 'success');
+  }
+}
+
+// ----------------------------------------------------
+// API ROUTES
+// ----------------------------------------------------
+
+// Dashboard & Sales Analytics
+app.get('/api/dashboard', (req, res) => {
+  const leads = readJSON(LEADS_FILE, []);
+  const proposals = readJSON(PROPOSALS_FILE, []);
+  const tasks = readJSON(TASKS_FILE, []);
+
+  const companies = new Set(leads.map(l => (l.company || '').trim()).filter(Boolean));
+  const totalProposalsSent = proposals.length;
+  const totalFollowUps = leads.reduce((sum, l) => sum + (l.followUpsSent || 0), 0);
+  const bookedLeads = leads.filter(l => l.crmStatus === 'Booked / Won');
+  const bookedRevenue = bookedLeads.reduce((sum, l) => sum + (Number(l.estimatedValue) || 0), 0);
+  const pipelineValue = leads
+    .filter(l => l.crmStatus !== 'Lost')
+    .reduce((sum, l) => sum + (Number(l.estimatedValue) || 0), 0);
+  const conversionRate = leads.length ? Math.round((bookedLeads.length / leads.length) * 100) : 0;
+
+  // Stage breakdown
+  const stages = ['New Inquiry', 'Proposal Sent', 'Follow-up 1', 'Follow-up 2', 'Negotiation', 'Booked / Won', 'Lost'];
+  const stageBreakdown = stages.map(stage => ({
+    stage,
+    count: leads.filter(l => l.crmStatus === stage).length,
+    value: leads.filter(l => l.crmStatus === stage).reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0)
+  }));
+
+  // Event type breakdown
+  const eventMap = {};
+  leads.forEach(l => {
+    const type = l.eventType || 'Other Event';
+    if (!eventMap[type]) eventMap[type] = { type, count: 0, value: 0 };
+    eventMap[type].count++;
+    eventMap[type].value += Number(l.estimatedValue) || 0;
+  });
+
+  // Recent communication timeline across all leads
+  const recentTimeline = [];
+  leads.forEach(l => {
+    (l.timeline || []).forEach(item => {
+      recentTimeline.push({
+        ...item,
+        leadId: l.id,
+        leadName: l.name,
+        company: l.company
+      });
+    });
+  });
+  recentTimeline.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+  // Revenue & Pipeline Curves (Last 6 Months + Last 7 Days)
+  const now = new Date();
+  const monthlyCurve = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const yr = d.getFullYear();
+    const mo = d.getMonth();
+    const label = d.toLocaleDateString('en-US', { month: 'short' });
+    const monthLeads = leads.filter(l => {
+      const ld = new Date(l.createdAt || l.lastContacted || now);
+      return ld.getFullYear() === yr && ld.getMonth() === mo;
+    });
+    const booked = monthLeads
+      .filter(l => l.crmStatus === 'Booked / Won')
+      .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+    const pipeline = monthLeads
+      .filter(l => l.crmStatus !== 'Lost')
+      .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+    const monthProposals = proposals.filter(p => {
+      const pd = new Date(p.sentAt || now);
+      return pd.getFullYear() === yr && pd.getMonth() === mo;
+    }).length;
+    monthlyCurve.push({
+      label,
+      booked,
+      pipeline,
+      leads: monthLeads.length,
+      proposals: monthProposals
+    });
+  }
+
+  const dailyCurve = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const dayKey = d.toISOString().split('T')[0];
+    const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const dayLeads = leads.filter(l => {
+      const ld = (l.createdAt || '').split('T')[0];
+      return ld === dayKey;
+    });
+    const booked = dayLeads
+      .filter(l => l.crmStatus === 'Booked / Won')
+      .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+    const pipeline = dayLeads
+      .filter(l => l.crmStatus !== 'Lost')
+      .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+    const dayProposals = proposals.filter(p => (p.sentAt || '').split('T')[0] === dayKey).length;
+    dailyCurve.push({
+      label,
+      date: dayKey,
+      booked,
+      pipeline,
+      leads: dayLeads.length,
+      proposals: dayProposals
+    });
+  }
+
+  // Top priority open deals
+  const topDeals = leads
+    .filter(l => l.crmStatus !== 'Lost')
+    .sort((a, b) => (Number(b.estimatedValue) || 0) - (Number(a.estimatedValue) || 0))
+    .slice(0, 6)
+    .map(l => ({
+      id: l.id,
+      name: l.name,
+      company: l.company,
+      eventType: l.eventType,
+      estimatedValue: Number(l.estimatedValue) || 0,
+      crmStatus: l.crmStatus,
+      priority: l.priority || 'Medium',
+      city: l.city || 'Delhi NCR'
+    }));
+
+  res.json({
+    kpis: {
+      totalLeads: leads.length,
+      totalCompanies: companies.size,
+      totalProposalsSent,
+      totalFollowUps,
+      bookedCount: bookedLeads.length,
+      bookedRevenue,
+      pipelineValue,
+      conversionRate,
+      pendingTasks: tasks.filter(t => !t.completed).length
+    },
+    stageBreakdown,
+    eventBreakdown: Object.values(eventMap),
+    revenueCurve: {
+      monthly: monthlyCurve,
+      daily: dailyCurve
+    },
+    topDeals,
+    recentTimeline: recentTimeline.slice(0, 12)
+  });
+});
+
+// CSV / Excel Upload
+app.post('/api/upload', upload.single('file'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'Please select a CSV or Excel file to upload.' });
+    }
+
+    const workbook = xlsx.readFile(req.file.path);
+    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rawRows = xlsx.utils.sheet_to_json(worksheet, { defval: '' });
+
+    if (!rawRows || rawRows.length === 0) {
+      return res.status(400).json({ error: 'The uploaded spreadsheet appears to be empty.' });
+    }
+
+    const extractedLeads = rawRows.map((row, index) => {
+      const keys = Object.keys(row);
+      const findVal = (patterns) => {
+        for (const pattern of patterns) {
+          const matchKey = keys.find(k => k.trim().toLowerCase() === pattern.toLowerCase());
+          if (matchKey && row[matchKey] !== undefined && row[matchKey] !== '') {
+            return String(row[matchKey]).trim();
+          }
+        }
+        return '';
+      };
+
+      const fullName = findVal(['name', 'full name', 'fullname', 'contact name', 'contact', 'client']);
+      let firstName = findVal(['firstname', 'first name', 'first']);
+      let lastName = findVal(['lastname', 'last name', 'last']);
+      if (!firstName && fullName) {
+        const parts = fullName.split(' ');
+        firstName = parts[0];
+        lastName = parts.slice(1).join(' ');
+      }
+
+      const email = findVal(['email', 'e-mail', 'mail', 'email address']).toLowerCase();
+      const rawPhone = findVal(['phone', 'whatsapp', 'mobile', 'cell', 'phone number', 'contact number', 'tel']);
+      const phone = normalizePhone(rawPhone);
+      const company = findVal(['company', 'organization', 'firm', 'planner', 'agency']) || 'Private Client';
+      const eventType = findVal(['eventtype', 'event type', 'event', 'category', 'service', 'occasion']) || 'Wedding';
+      const vehicleInterest = findVal(['vehicleinterest', 'vehicle interest', 'vehicle', 'car', 'fleet', 'cars']) || 'Luxury & EV Fleet';
+      const eventDate = findVal(['eventdate', 'event date', 'date']) || '';
+      const estValRaw = findVal(['estimatedvalue', 'estimated value', 'value', 'budget', 'amount']);
+      const estimatedValue = parseInt(String(estValRaw).replace(/[^\d]/g, ''), 10) || 250000;
+      const city = findVal(['city', 'location', 'region']) || 'Delhi NCR';
+
+      return {
+        id: `lead_${Date.now()}_${index}`,
+        name: fullName || (firstName ? `${firstName} ${lastName}`.trim() : 'Valued Client'),
+        firstName: firstName || 'Valued Client',
+        lastName: lastName || '',
+        email,
+        phone,
+        company,
+        eventType,
+        vehicleInterest,
+        eventDate,
+        estimatedValue,
+        city,
+        crmStatus: 'New Inquiry',
+        proposalsSent: 0,
+        followUpsSent: 0,
+        whatsappStatus: phone ? 'Ready' : 'No Phone',
+        emailStatus: email ? 'Ready' : 'No Email',
+        notes: '',
+        timeline: [{
+          id: `tl_imp_${Date.now()}_${index}`,
+          type: 'lead',
+          channel: 'CSV / Excel Import',
+          title: 'Lead Extracted from Spreadsheet',
+          detail: `Extracted Email (${email || 'N/A'}) and Contact (${phone || 'N/A'}) for ${eventType}.`,
+          timestamp: new Date().toISOString()
+        }],
+        createdAt: new Date().toISOString()
+      };
+    }).filter(lead => lead.email || lead.phone);
+
+    const existingLeads = readJSON(LEADS_FILE, []);
+    const merged = [...existingLeads];
+    extractedLeads.forEach(newLead => {
+      const idx = merged.findIndex(m => (newLead.email && m.email === newLead.email) || (newLead.phone && m.phone === newLead.phone));
+      if (idx === -1) {
+        merged.unshift(newLead);
+      } else {
+        // Keep existing ID & timeline if already in CRM
+        newLead.id = merged[idx].id;
+        newLead.timeline = merged[idx].timeline || newLead.timeline;
+        newLead.proposalsSent = merged[idx].proposalsSent || 0;
+        newLead.followUpsSent = merged[idx].followUpsSent || 0;
+      }
+    });
+    writeJSON(LEADS_FILE, merged);
+
+    res.json({
+      success: true,
+      filename: req.file.originalname,
+      stats: {
+        totalUploaded: rawRows.length,
+        validContacts: extractedLeads.length,
+        withPhone: extractedLeads.filter(l => l.phone).length,
+        withEmail: extractedLeads.filter(l => l.email).length
+      },
+      leads: extractedLeads
+    });
+  } catch (err) {
+    console.error('Upload parsing error:', err);
+    res.status(500).json({ error: `Failed to parse file: ${err.message}` });
+  }
+});
+
+// Campaign Start / Controls
+app.post('/api/campaign/start', (req, res) => {
+  const { campaignName, channels, throttleSec, includeFollowUps, leads, templates } = req.body;
+  if (!leads || leads.length === 0) {
+    return res.status(400).json({ error: 'No leads provided. Please upload a CSV/Excel file first.' });
+  }
+
+  activeCampaign = {
+    status: 'running',
+    campaignName: campaignName || 'Zepaste Proposal & Follow-up Automation',
+    channels: channels || 'both',
+    throttleSec: Math.max(1, parseInt(throttleSec, 10) || 3),
+    includeFollowUps: includeFollowUps !== false,
+    total: leads.length,
+    processed: 0,
+    proposalsSent: 0,
+    followUpsSent: 0,
+    sentWhatsApp: 0,
+    sentEmail: 0,
+    failed: 0,
+    currentIndex: 0,
+    logs: [],
+    leads,
+    templates: templates || {}
+  };
+
+  addLog(`Started "${activeCampaign.campaignName}" for ${leads.length} leads (${activeCampaign.channels.toUpperCase()}).`, 'info');
+  processCampaignQueue();
+  res.json({ success: true, campaign: activeCampaign });
+});
+
+app.get('/api/campaign/status', (req, res) => {
+  res.json({
+    status: activeCampaign.status,
+    campaignName: activeCampaign.campaignName,
+    channels: activeCampaign.channels,
+    total: activeCampaign.total,
+    processed: activeCampaign.processed,
+    proposalsSent: activeCampaign.proposalsSent,
+    followUpsSent: activeCampaign.followUpsSent,
+    sentWhatsApp: activeCampaign.sentWhatsApp,
+    sentEmail: activeCampaign.sentEmail,
+    failed: activeCampaign.failed,
+    progressPercent: activeCampaign.total ? Math.round((activeCampaign.processed / activeCampaign.total) * 100) : 0,
+    logs: activeCampaign.logs.slice(0, 60)
+  });
+});
+
+app.post('/api/campaign/pause', (req, res) => {
+  if (activeCampaign.status === 'running') {
+    activeCampaign.status = 'paused';
+    addLog('Automation paused by operator.', 'warn');
+  }
+  res.json({ success: true, status: activeCampaign.status });
+});
+
+app.post('/api/campaign/resume', (req, res) => {
+  if (activeCampaign.status === 'paused') {
+    activeCampaign.status = 'running';
+    addLog('Automation resumed.', 'info');
+    processCampaignQueue();
+  }
+  res.json({ success: true, status: activeCampaign.status });
+});
+
+app.post('/api/campaign/stop', (req, res) => {
+  activeCampaign.status = 'stopped';
+  addLog('Automation stopped by operator.', 'warn');
+  res.json({ success: true, status: activeCampaign.status });
+});
+
+// Leads & Companies CRUD
+app.get('/api/leads', (req, res) => {
+  res.json({ leads: readJSON(LEADS_FILE, []) });
+});
+
+app.post('/api/leads', (req, res) => {
+  const { name, company, email, phone, eventType, vehicleInterest, eventDate, estimatedValue, city } = req.body;
+  if (!name || (!email && !phone)) {
+    return res.status(400).json({ error: 'Name and at least an email or phone number are required.' });
+  }
+  const leads = readJSON(LEADS_FILE, []);
+  const newLead = {
+    id: `lead_${Date.now()}`,
+    name,
+    firstName: name.split(' ')[0],
+    lastName: name.split(' ').slice(1).join(' '),
+    email: (email || '').toLowerCase(),
+    phone: normalizePhone(phone),
+    company: company || 'Private Client',
+    eventType: eventType || 'Wedding',
+    vehicleInterest: vehicleInterest || 'Luxury & EV Fleet',
+    eventDate: eventDate || '',
+    estimatedValue: parseInt(estimatedValue, 10) || 250000,
+    city: city || 'Delhi NCR',
+    crmStatus: 'New Inquiry',
+    proposalsSent: 0,
+    followUpsSent: 0,
+    whatsappStatus: phone ? 'Ready' : 'No Phone',
+    emailStatus: email ? 'Ready' : 'No Email',
+    notes: '',
+    timeline: [{
+      id: `tl_${Date.now()}`,
+      type: 'lead',
+      channel: 'Manual Entry',
+      title: 'Lead Created',
+      detail: `Added to Zepaste CRM for ${eventType || 'Wedding'}.`,
+      timestamp: new Date().toISOString()
+    }],
+    createdAt: new Date().toISOString()
+  };
+  leads.unshift(newLead);
+  writeJSON(LEADS_FILE, leads);
+  res.json({ success: true, lead: newLead });
+});
+
+app.post('/api/leads/update-status', (req, res) => {
+  const { leadId, crmStatus, notes } = req.body;
+  const leads = readJSON(LEADS_FILE, []);
+  const lead = leads.find(l => l.id === leadId);
+  if (!lead) return res.status(404).json({ error: 'Lead not found' });
+
+  if (crmStatus && crmStatus !== lead.crmStatus) {
+    lead.crmStatus = crmStatus;
+    appendTimeline(lead, {
+      type: 'status',
+      channel: 'Pipeline',
+      title: `Stage Changed to ${crmStatus}`,
+      detail: `Deal stage updated in sales pipeline.`
+    });
+  }
+  if (notes !== undefined) lead.notes = notes;
+  lead.updatedAt = new Date().toISOString();
+
+  writeJSON(LEADS_FILE, leads);
+  res.json({ success: true, lead });
+});
+
+app.post('/api/leads/:id/note', (req, res) => {
+  const { text } = req.body;
+  const leads = readJSON(LEADS_FILE, []);
+  const lead = leads.find(l => l.id === req.params.id);
+  if (!lead) return res.status(404).json({ error: 'Lead not found' });
+  if (text) {
+    appendTimeline(lead, {
+      type: 'note',
+      channel: 'Internal Note',
+      title: 'Team Note Added',
+      detail: text
+    });
+    writeJSON(LEADS_FILE, leads);
+  }
+  res.json({ success: true, lead });
+});
+
+app.delete('/api/leads/clear', (req, res) => {
+  writeJSON(LEADS_FILE, []);
+  res.json({ success: true });
+});
+
+app.put('/api/leads/:id', (req, res) => {
+  const leads = readJSON(LEADS_FILE, []);
+  const lead = leads.find(l => l.id === req.params.id);
+  if (!lead) return res.status(404).json({ error: 'Lead not found' });
+
+  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'city', 'crmStatus', 'notes', 'priority'];
+  fields.forEach(f => {
+    if (req.body[f] !== undefined) {
+      lead[f] = f === 'phone' ? normalizePhone(req.body[f]) : (f === 'email' ? String(req.body[f]).toLowerCase() : req.body[f]);
+    }
+  });
+  if (req.body.name) {
+    lead.firstName = req.body.name.split(' ')[0];
+    lead.lastName = req.body.name.split(' ').slice(1).join(' ');
+  }
+  if (req.body.estimatedValue !== undefined) {
+    lead.estimatedValue = parseInt(req.body.estimatedValue, 10) || 0;
+  }
+  lead.updatedAt = new Date().toISOString();
+  appendTimeline(lead, {
+    type: 'edit',
+    channel: 'CRM Update',
+    title: 'Lead Profile Updated',
+    detail: `Details updated (${lead.crmStatus}, ₹${Number(lead.estimatedValue || 0).toLocaleString('en-IN')}).`
+  });
+
+  writeJSON(LEADS_FILE, leads);
+  res.json({ success: true, lead });
+});
+
+app.delete('/api/leads/:id', (req, res) => {
+  const leads = readJSON(LEADS_FILE, []);
+  const next = leads.filter(l => l.id !== req.params.id);
+  if (next.length === leads.length) return res.status(404).json({ error: 'Lead not found' });
+  writeJSON(LEADS_FILE, next);
+  res.json({ success: true });
+});
+
+app.post('/api/leads/bulk-status', (req, res) => {
+  const { leadIds, crmStatus } = req.body;
+  if (!Array.isArray(leadIds) || !crmStatus) {
+    return res.status(400).json({ error: 'leadIds array and crmStatus are required.' });
+  }
+  const leads = readJSON(LEADS_FILE, []);
+  let updated = 0;
+  leads.forEach(l => {
+    if (leadIds.includes(l.id) && l.crmStatus !== crmStatus) {
+      l.crmStatus = crmStatus;
+      l.updatedAt = new Date().toISOString();
+      appendTimeline(l, {
+        type: 'status',
+        channel: 'Bulk Pipeline',
+        title: `Stage Changed to ${crmStatus}`,
+        detail: 'Updated via bulk pipeline action.'
+      });
+      updated++;
+    }
+  });
+  writeJSON(LEADS_FILE, leads);
+  res.json({ success: true, updated });
+});
+
+app.post('/api/leads/:id/send-message', async (req, res) => {
+  const { channel, subject, message, isProposal } = req.body;
+  if (!message) return res.status(400).json({ error: 'Message content is required.' });
+
+  const leads = readJSON(LEADS_FILE, []);
+  const lead = leads.find(l => l.id === req.params.id);
+  if (!lead) return res.status(404).json({ error: 'Lead not found' });
+
+  const config = getConfig();
+  try {
+    if (channel === 'whatsapp') {
+      await dispatchWhatsApp(lead, message, config);
+      lead.whatsappStatus = 'Delivered';
+    } else if (channel === 'email') {
+      await dispatchEmail(lead, subject || `Zepaste Fleet Concierge — ${lead.company}`, message, config);
+      lead.emailStatus = 'Delivered';
+    } else {
+      return res.status(400).json({ error: 'Invalid channel' });
+    }
+
+    if (isProposal) {
+      lead.proposalsSent = (lead.proposalsSent || 0) + 1;
+      if (lead.crmStatus === 'New Inquiry') lead.crmStatus = 'Proposal Sent';
+    } else {
+      lead.followUpsSent = (lead.followUpsSent || 0) + 1;
+    }
+    lead.lastContacted = new Date().toISOString();
+
+    appendTimeline(lead, {
+      type: isProposal ? 'proposal' : 'followup',
+      channel: channel === 'whatsapp' ? 'WhatsApp' : 'Email',
+      title: isProposal ? '1-on-1 Proposal Dispatched' : `Direct ${channel === 'whatsapp' ? 'WhatsApp' : 'Email'} Sent`,
+      detail: message.slice(0, 140) + (message.length > 140 ? '...' : '')
+    });
+
+    writeJSON(LEADS_FILE, leads);
+    res.json({ success: true, lead });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Proposals Management
+app.get('/api/proposals', (req, res) => {
+  res.json({ proposals: readJSON(PROPOSALS_FILE, []) });
+});
+
+app.post('/api/proposals/:id/status', (req, res) => {
+  const { status } = req.body;
+  const proposals = readJSON(PROPOSALS_FILE, []);
+  const prop = proposals.find(p => p.id === req.params.id);
+  if (!prop) return res.status(404).json({ error: 'Proposal not found' });
+  prop.status = status || prop.status;
+  writeJSON(PROPOSALS_FILE, proposals);
+  res.json({ success: true, proposal: prop });
+});
+
+// Follow-up Tasks Management
+app.get('/api/tasks', (req, res) => {
+  res.json({ tasks: readJSON(TASKS_FILE, []) });
+});
+
+app.post('/api/tasks', (req, res) => {
+  const { leadId, leadName, company, title, dueDate, channel, priority } = req.body;
+  if (!title) return res.status(400).json({ error: 'Task title is required.' });
+  const tasks = readJSON(TASKS_FILE, []);
+  const newTask = {
+    id: `task_${Date.now()}`,
+    leadId: leadId || '',
+    leadName: leadName || 'General',
+    company: company || '',
+    title,
+    dueDate: dueDate || new Date().toISOString().split('T')[0],
+    channel: channel || 'WhatsApp',
+    priority: priority || 'High',
+    completed: false,
+    automated: false
+  };
+  tasks.unshift(newTask);
+  writeJSON(TASKS_FILE, tasks);
+  res.json({ success: true, task: newTask });
+});
+
+app.post('/api/tasks/:id/toggle', (req, res) => {
+  const tasks = readJSON(TASKS_FILE, []);
+  const task = tasks.find(t => t.id === req.params.id);
+  if (!task) return res.status(404).json({ error: 'Task not found' });
+  task.completed = !task.completed;
+  writeJSON(TASKS_FILE, tasks);
+  res.json({ success: true, task });
+});
+
+app.delete('/api/tasks/:id', (req, res) => {
+  const tasks = readJSON(TASKS_FILE, []);
+  const next = tasks.filter(t => t.id !== req.params.id);
+  if (next.length === tasks.length) return res.status(404).json({ error: 'Task not found' });
+  writeJSON(TASKS_FILE, next);
+  res.json({ success: true });
+});
+
+// Config & Test Endpoints
+app.get('/api/config', (req, res) => {
+  const cfg = getConfig();
+  res.json({
+    ...cfg,
+    metaAccessToken: cfg.metaAccessToken ? '••••••••' : '',
+    twilioAuthToken: cfg.twilioAuthToken ? '••••••••' : '',
+    smtpPass: cfg.smtpPass ? '••••••••' : ''
+  });
+});
+
+app.post('/api/config', (req, res) => {
+  const current = getConfig();
+  const updated = { ...current };
+  const fields = [
+    'whatsappProvider', 'metaPhoneNumberId', 'metaAccessToken',
+    'twilioAccountSid', 'twilioAuthToken', 'twilioFrom',
+    'smtpHost', 'smtpPort', 'smtpSecure', 'smtpUser', 'smtpPass',
+    'fromEmail', 'fromName'
+  ];
+  fields.forEach(f => {
+    if (req.body[f] !== undefined && req.body[f] !== '••••••••') {
+      updated[f] = req.body[f];
+    }
+  });
+  writeJSON(CONFIG_FILE, updated);
+  res.json({ success: true, message: 'Settings saved successfully' });
+});
+
+app.post('/api/test/whatsapp', async (req, res) => {
+  const { phone, message } = req.body;
+  if (!phone) return res.status(400).json({ error: 'Please provide a test phone number.' });
+  try {
+    const result = await dispatchWhatsApp(
+      { phone: normalizePhone(phone), name: 'Test Client' },
+      message || 'Hello from Zepaste Fleet & Event Concierge! Your WhatsApp integration is active.',
+      getConfig()
+    );
+    res.json({ success: true, result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/test/email', async (req, res) => {
+  const { email, subject, body } = req.body;
+  if (!email) return res.status(400).json({ error: 'Please provide a test email address.' });
+  try {
+    const result = await dispatchEmail(
+      { email, name: 'Test Client' },
+      subject || 'Zepaste Fleet & Event Proposal — Test Email',
+      body || 'This is a test email from Zepaste CRM & Automated Proposal System.',
+      getConfig()
+    );
+    res.json({ success: true, result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`=======================================================`);
+  console.log(`  ZEPASTE CRM & PROPOSAL AUTOMATION PORTAL READY`);
+  console.log(`  Access Dashboard: http://localhost:${PORT}`);
+  console.log(`=======================================================`);
+});
