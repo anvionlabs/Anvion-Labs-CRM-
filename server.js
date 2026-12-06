@@ -1443,6 +1443,130 @@ app.post('/api/public/inquiry', (req, res) => {
   res.json({ success: true, lead: newLead });
 });
 
+// Zepaste CRM AI Concierge Chatbot Endpoint
+app.post('/api/chat', async (req, res) => {
+  const { message } = req.body;
+  if (!message || !String(message).trim()) {
+    return res.status(400).json({ error: 'Message is required.' });
+  }
+
+  const text = String(message).trim();
+  const q = text.toLowerCase();
+  const leads = readJSON(LEADS_FILE, []);
+  const proposals = readJSON(PROPOSALS_FILE, []);
+  const tasks = readJSON(TASKS_FILE, []);
+  const fleet = getFleet();
+
+  const bookedLeads = leads.filter(l => l.crmStatus === 'Booked / Won');
+  const bookedRev = bookedLeads.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+  const pipelineVal = leads.filter(l => l.crmStatus !== 'Lost').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+  const pendingTasks = tasks.filter(t => !t.completed);
+
+  // Action 1: Create task via chat ("add task: ..." or "create task ...")
+  const taskMatch = text.match(/^(?:add|create)\s+task[:\-\s]+(.+)/i);
+  if (taskMatch) {
+    const title = taskMatch[1].trim();
+    const newTask = {
+      id: `task_${Date.now()}`,
+      leadId: '',
+      leadName: 'AI Concierge',
+      company: 'Zepaste CRM',
+      title,
+      dueDate: new Date().toISOString().split('T')[0],
+      channel: 'WhatsApp',
+      priority: 'High',
+      completed: false,
+      automated: false
+    };
+    tasks.unshift(newTask);
+    writeJSON(TASKS_FILE, tasks);
+    return res.json({
+      reply: `Created follow-up task: **"${title}"** (Due: ${newTask.dueDate}, Priority: High).`,
+      refresh: true
+    });
+  }
+
+  // Action 2: Available Fleet / Vehicles
+  if (q.includes('fleet') || q.includes('vehicle') || q.includes('car') || q.includes('available') || q.includes('garage')) {
+    const avail = fleet.filter(v => v.status === 'Available');
+    const list = avail.map(v => `• **${v.name}** (${v.category}) — ₹${Number(v.ratePerDay).toLocaleString('en-IN')}/day • Driver: ${v.driverName}`).join('\n');
+    return res.json({
+      reply: avail.length
+        ? `Here are the **${avail.length} available vehicles** in Zepaste Fleet Garage:\n${list}`
+        : `All ${fleet.length} vehicles are currently booked or in maintenance.`,
+      navigateTab: 'fleet'
+    });
+  }
+
+  // Action 3: Top / High-Value Deals
+  if (q.includes('top') || q.includes('high') || q.includes('deal') || q.includes('biggest') || q.includes('hot')) {
+    const top = leads
+      .filter(l => l.crmStatus !== 'Lost')
+      .sort((a, b) => (Number(b.estimatedValue) || 0) - (Number(a.estimatedValue) || 0))
+      .slice(0, 5);
+    const lines = top.map((l, i) => `${i + 1}. **${l.name}** (${l.company}) — ₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')} • *${l.crmStatus}*`);
+    return res.json({
+      reply: top.length
+        ? `Here are your **Top ${top.length} High-Value Deals**:\n${lines.join('\n')}`
+        : 'No active deals found in the pipeline yet.',
+      leads: top.map(l => ({ id: l.id, name: l.name, company: l.company }))
+    });
+  }
+
+  // Action 4: Pending Tasks
+  if (q.includes('task') || q.includes('pending') || q.includes('todo') || q.includes('follow-up') || q.includes('followup')) {
+    if (q.includes('draft') || q.includes('write') || q.includes('template') || q.includes('pitch')) {
+      return res.json({
+        reply: `Here is a ready-to-send **Zepaste WhatsApp Follow-up**:\n\n"Warm greetings! Following up from Zepaste Luxury & EV Fleet Concierge regarding your upcoming event convoy. Our uniformed chauffeurs and flagship vehicles are ready for reservation — would you like us to lock in your fleet allocation today?"`
+      });
+    }
+    const list = pendingTasks.slice(0, 6).map(t => `• **${t.title}** (${t.leadName} • Due: ${t.dueDate})`).join('\n');
+    return res.json({
+      reply: pendingTasks.length
+        ? `You have **${pendingTasks.length} pending follow-up tasks**. Top items:\n${list}`
+        : 'All follow-up tasks are completed!',
+      navigateTab: 'tasks'
+    });
+  }
+
+  // Action 5: Draft WhatsApp / Email pitch
+  if (q.includes('draft') || q.includes('write') || q.includes('message') || q.includes('whatsapp') || q.includes('email')) {
+    const isCorp = q.includes('corp') || q.includes('executive') || q.includes('office');
+    const draft = isCorp
+      ? `"Hello! Zepaste Executive Mobility Desk here. We offer zero-emission EV & luxury sedans with consolidated GST billing and 24/7 CXO dispatch. Can we arrange a complimentary test ride for your team this week?"`
+      : `"Warm greetings from Zepaste Concierge! We have curated a bespoke luxury & EV wedding convoy with uniformed chauffeurs and a dedicated on-ground marshal. Shall we reserve your preferred fleet dates?"`;
+    return res.json({
+      reply: `Here is a tailored **${isCorp ? 'Corporate Mobility' : 'Wedding & Event'}** pitch:\n\n${draft}`
+    });
+  }
+
+  // Action 6: Search specific lead / company / category
+  const cleanSearch = q.replace(/^(find|search|show|lookup|details for|about|who is)\s+/i, '').trim();
+  if (cleanSearch.length >= 2 && !['summary', 'summarize', 'pipeline', 'revenue', 'dashboard', 'status', 'report', 'help', 'hi', 'hello', 'hey'].includes(cleanSearch)) {
+    const matches = leads.filter(l =>
+      (l.name || '').toLowerCase().includes(cleanSearch) ||
+      (l.company || '').toLowerCase().includes(cleanSearch) ||
+      (l.eventType || '').toLowerCase().includes(cleanSearch) ||
+      (l.city || '').toLowerCase().includes(cleanSearch) ||
+      (l.phone || '').includes(cleanSearch)
+    ).slice(0, 5);
+
+    if (matches.length) {
+      const lines = matches.map(l => `• **${l.name}** (${l.company}) — ${l.phone || l.email || 'No contact'} • ₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')} (*${l.crmStatus}*)`);
+      return res.json({
+        reply: `Found **${matches.length} matching lead(s)** for "${cleanSearch}":\n${lines.join('\n')}`,
+        leads: matches.map(l => ({ id: l.id, name: l.name, company: l.company }))
+      });
+    }
+  }
+
+  // Default: Executive Pipeline & CRM Summary
+  const winRate = leads.length ? Math.round((bookedLeads.length / leads.length) * 100) : 0;
+  return res.json({
+    reply: `**Zepaste CRM Live Summary**\n• **Leads:** ${leads.length} total\n• **Active Pipeline:** ₹${pipelineVal.toLocaleString('en-IN')}\n• **Confirmed Bookings:** ₹${bookedRev.toLocaleString('en-IN')} (${bookedLeads.length} won, ${winRate}% win rate)\n• **Proposals Sent:** ${proposals.length}\n• **Pending Tasks:** ${pendingTasks.length}\n\n*Try asking:* "Show top deals", "Check available fleet", "Find Wedding leads", or "Add task: Call Rahul tomorrow".`
+  });
+});
+
 if (!IS_VERCEL) {
   app.listen(PORT, () => {
     console.log(`=======================================================`);
