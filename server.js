@@ -483,11 +483,45 @@ async function processCampaignQueue() {
 // API ROUTES
 // ----------------------------------------------------
 
+// Global Day / Month / Year filter helper
+function matchesGlobalPeriod(dateStr, query = {}) {
+  const { year, month, day } = query;
+  const hasYear = year && year !== 'all';
+  const hasMonth = month !== undefined && month !== '' && month !== 'all';
+  const hasDay = day && day !== 'all';
+  if (!hasYear && !hasMonth && !hasDay) return true;
+  if (!dateStr) return false;
+
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return false;
+  const itemKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  if (hasDay) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+      return itemKey === day;
+    }
+    const daysBack = day === '7d' ? 7 : (day === '14d' ? 14 : (day === '30d' ? 30 : 0));
+    if (daysBack > 0) {
+      const cutoff = new Date();
+      cutoff.setHours(0, 0, 0, 0);
+      cutoff.setDate(cutoff.getDate() - (daysBack - 1));
+      return d >= cutoff;
+    }
+  }
+  if (hasYear && d.getFullYear() !== parseInt(year, 10)) return false;
+  if (hasMonth && d.getMonth() !== parseInt(month, 10)) return false;
+  return true;
+}
+
 // Dashboard & Sales Analytics
 app.get('/api/dashboard', (req, res) => {
-  const leads = readJSON(LEADS_FILE, []);
-  const proposals = readJSON(PROPOSALS_FILE, []);
-  const tasks = readJSON(TASKS_FILE, []);
+  const allLeads = readJSON(LEADS_FILE, []);
+  const allProposals = readJSON(PROPOSALS_FILE, []);
+  const allTasks = readJSON(TASKS_FILE, []);
+
+  const leads = allLeads.filter(l => matchesGlobalPeriod(l.updatedAt || l.lastContacted || l.createdAt, req.query));
+  const proposals = allProposals.filter(p => matchesGlobalPeriod(p.sentAt, req.query));
+  const tasks = allTasks.filter(t => matchesGlobalPeriod(t.dueDate || t.createdAt, req.query));
 
   const companies = new Set(leads.map(l => (l.company || '').trim()).filter(Boolean));
   const totalProposalsSent = proposals.length;
@@ -532,11 +566,14 @@ app.get('/api/dashboard', (req, res) => {
 
   // Revenue & Pipeline Curves (Day / Month / Year with dropdown filters)
   const now = new Date();
-  const selYear = parseInt(req.query.year, 10) || now.getFullYear();
-  const selMonth = req.query.month !== undefined && req.query.month !== 'all' && req.query.month !== ''
-    ? parseInt(req.query.month, 10)
+  const cYearRaw = req.query.curveYear || req.query.year;
+  const cMonthRaw = req.query.curveMonth !== undefined ? req.query.curveMonth : req.query.month;
+  const cDayRaw = req.query.curveDay || req.query.day;
+  const selYear = (cYearRaw && cYearRaw !== 'all') ? (parseInt(cYearRaw, 10) || now.getFullYear()) : now.getFullYear();
+  const selMonth = cMonthRaw !== undefined && cMonthRaw !== 'all' && cMonthRaw !== ''
+    ? parseInt(cMonthRaw, 10)
     : null;
-  const selDay = req.query.day || '7d';
+  const selDay = (cDayRaw && cDayRaw !== 'all') ? cDayRaw : '7d';
 
   // Monthly view: either all 12 months of selYear, or all days of selMonth in selYear
   const monthlyCurve = [];
@@ -545,10 +582,10 @@ app.get('/api/dashboard', (req, res) => {
     for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
       const d = new Date(selYear, selMonth, dayNum);
       const dayKey = `${selYear}-${String(selMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-      const dayLeads = leads.filter(l => (l.createdAt || '').split('T')[0] === dayKey);
+      const dayLeads = allLeads.filter(l => (l.createdAt || '').split('T')[0] === dayKey);
       const booked = dayLeads.filter(l => l.crmStatus === 'Booked / Won').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
       const pipeline = dayLeads.filter(l => l.crmStatus !== 'Lost').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
-      const dayProposals = proposals.filter(p => (p.sentAt || '').split('T')[0] === dayKey).length;
+      const dayProposals = allProposals.filter(p => (p.sentAt || '').split('T')[0] === dayKey).length;
       monthlyCurve.push({
         label: String(dayNum),
         date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -562,7 +599,7 @@ app.get('/api/dashboard', (req, res) => {
     for (let mo = 0; mo < 12; mo++) {
       const d = new Date(selYear, mo, 1);
       const label = d.toLocaleDateString('en-US', { month: 'short' });
-      const monthLeads = leads.filter(l => {
+      const monthLeads = allLeads.filter(l => {
         const ld = new Date(l.createdAt || l.lastContacted || now);
         return ld.getFullYear() === selYear && ld.getMonth() === mo;
       });
@@ -572,7 +609,7 @@ app.get('/api/dashboard', (req, res) => {
       const pipeline = monthLeads
         .filter(l => l.crmStatus !== 'Lost')
         .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
-      const monthProposals = proposals.filter(p => {
+      const monthProposals = allProposals.filter(p => {
         const pd = new Date(p.sentAt || now);
         return pd.getFullYear() === selYear && pd.getMonth() === mo;
       }).length;
@@ -605,14 +642,14 @@ app.get('/api/dashboard', (req, res) => {
     const label = dailyCount > 14
       ? String(d.getDate())
       : d.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
-    const dayLeads = leads.filter(l => (l.createdAt || '').split('T')[0] === dayKey);
+    const dayLeads = allLeads.filter(l => (l.createdAt || '').split('T')[0] === dayKey);
     const booked = dayLeads
       .filter(l => l.crmStatus === 'Booked / Won')
       .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
     const pipeline = dayLeads
       .filter(l => l.crmStatus !== 'Lost')
       .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
-    const dayProposals = proposals.filter(p => (p.sentAt || '').split('T')[0] === dayKey).length;
+    const dayProposals = allProposals.filter(p => (p.sentAt || '').split('T')[0] === dayKey).length;
     dailyCurve.push({
       label,
       date: dayKey,
@@ -626,7 +663,7 @@ app.get('/api/dashboard', (req, res) => {
   const yearlyCurve = [];
   for (let i = 3; i >= 0; i--) {
     const yr = selYear - i;
-    const yearLeads = leads.filter(l => {
+    const yearLeads = allLeads.filter(l => {
       const ld = new Date(l.createdAt || l.lastContacted || now);
       return ld.getFullYear() === yr;
     });
@@ -636,7 +673,7 @@ app.get('/api/dashboard', (req, res) => {
     const pipeline = yearLeads
       .filter(l => l.crmStatus !== 'Lost')
       .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
-    const yearProposals = proposals.filter(p => {
+    const yearProposals = allProposals.filter(p => {
       const pd = new Date(p.sentAt || now);
       return pd.getFullYear() === yr;
     }).length;
@@ -996,7 +1033,9 @@ app.post('/api/campaign/stop', (req, res) => {
 
 // Leads & Companies CRUD (most recent / recently updated always at the top)
 app.get('/api/leads', (req, res) => {
-  const leads = readJSON(LEADS_FILE, []);
+  const leads = readJSON(LEADS_FILE, []).filter(l =>
+    matchesGlobalPeriod(l.updatedAt || l.lastContacted || l.createdAt, req.query)
+  );
   leads.sort((a, b) => {
     const ta = new Date(a.updatedAt || a.lastContacted || a.createdAt || 0).getTime();
     const tb = new Date(b.updatedAt || b.lastContacted || b.createdAt || 0).getTime();
@@ -1198,7 +1237,8 @@ app.post('/api/leads/:id/send-message', async (req, res) => {
 
 // Proposals Management
 app.get('/api/proposals', (req, res) => {
-  res.json({ proposals: readJSON(PROPOSALS_FILE, []) });
+  const proposals = readJSON(PROPOSALS_FILE, []).filter(p => matchesGlobalPeriod(p.sentAt, req.query));
+  res.json({ proposals });
 });
 
 app.post('/api/proposals/:id/status', (req, res) => {
@@ -1213,7 +1253,8 @@ app.post('/api/proposals/:id/status', (req, res) => {
 
 // Follow-up Tasks Management
 app.get('/api/tasks', (req, res) => {
-  res.json({ tasks: readJSON(TASKS_FILE, []) });
+  const tasks = readJSON(TASKS_FILE, []).filter(t => matchesGlobalPeriod(t.dueDate || t.createdAt, req.query));
+  res.json({ tasks });
 });
 
 app.post('/api/tasks', (req, res) => {

@@ -257,10 +257,21 @@
         <p id="header-page-subtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Revenue curves, fleet pipeline velocity & client intelligence</p>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+        <!-- Global CRM Day / Month / Year Filter -->
+        <div class="hidden xl:flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 rounded-xl px-2 py-1">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-zepgreen-600 ml-1"></i>
+          <select id="global-filter-day" onchange="onGlobalPeriodChange('day')" class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
+          <span class="text-slate-300">|</span>
+          <select id="global-filter-month" onchange="onGlobalPeriodChange('month')" class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
+          <span class="text-slate-300">|</span>
+          <select id="global-filter-year" onchange="onGlobalPeriodChange('year')" class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
+          <button onclick="resetGlobalPeriod()" title="Reset to All Time" class="text-[10px] font-bold text-slate-400 hover:text-zepgreen-700 px-1.5 py-0.5 rounded-md hover:bg-white transition">All</button>
+        </div>
+
         <div class="relative hidden md:block">
           <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
-          <input type="text" id="global-quick-search" placeholder="Search leads, companies..." onkeydown="if(event.key==='Enter') jumpToLeadSearch(this.value)" class="bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-56 transition">
+          <input type="text" id="global-quick-search" placeholder="Search leads, companies..." onkeydown="if(event.key==='Enter') jumpToLeadSearch(this.value)" class="bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-44 lg:w-52 transition">
         </div>
 
         <button onclick="refreshAllData(); showToast('CRM data synced', 'info')" title="Refresh CRM Data" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition">
@@ -1510,6 +1521,69 @@
         yearOpts.push(`<option value="${y}">${y}</option>`);
       }
       yearSel.innerHTML = yearOpts.join('');
+
+      // Populate Top Global Header Day / Month / Year Filter Dropdowns
+      const gDay = document.getElementById('global-filter-day');
+      const gDayOpts = [
+        `<option value="all">All Days</option>`,
+        `<option value="7d">Last 7 Days</option>`,
+        `<option value="14d">Last 14 Days</option>`,
+        `<option value="30d">Last 30 Days</option>`
+      ];
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+        gDayOpts.push(`<option value="${val}">${label}</option>`);
+      }
+      gDay.innerHTML = gDayOpts.join('');
+
+      const gMonth = document.getElementById('global-filter-month');
+      gMonth.innerHTML = `<option value="all">All Months</option>` +
+        months.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+
+      const gYear = document.getElementById('global-filter-year');
+      gYear.innerHTML = `<option value="all">All Years</option>` + yearOpts.join('');
+    }
+
+    function getGlobalPeriodQuery() {
+      const year = document.getElementById('global-filter-year')?.value || 'all';
+      const month = document.getElementById('global-filter-month')?.value || 'all';
+      const day = document.getElementById('global-filter-day')?.value || 'all';
+      return new URLSearchParams({ year, month, day }).toString();
+    }
+
+    function onGlobalPeriodChange(source) {
+      const gYear = document.getElementById('global-filter-year').value;
+      const gMonth = document.getElementById('global-filter-month').value;
+      const gDay = document.getElementById('global-filter-day').value;
+
+      if (gYear !== 'all') document.getElementById('curve-select-year').value = gYear;
+      document.getElementById('curve-select-month').value = gMonth;
+      if (gDay !== 'all') document.getElementById('curve-select-day').value = gDay;
+
+      if (source === 'day' && gDay !== 'all') setCurveRange('daily');
+      else if (source === 'month' && gMonth !== 'all') setCurveRange('monthly');
+      else if (source === 'year' && gYear !== 'all' && gMonth === 'all' && gDay === 'all') setCurveRange('yearly');
+
+      refreshAllData().then(() => {
+        renderAccounts();
+        renderCalendar();
+      });
+    }
+
+    function resetGlobalPeriod() {
+      document.getElementById('global-filter-day').value = 'all';
+      document.getElementById('global-filter-month').value = 'all';
+      document.getElementById('global-filter-year').value = 'all';
+      document.getElementById('curve-select-month').value = 'all';
+      document.getElementById('curve-select-day').value = '7d';
+      refreshAllData().then(() => {
+        renderAccounts();
+        renderCalendar();
+      });
+      showToast('Showing all-time CRM data', 'info');
     }
 
     function setCurveRange(r) {
@@ -1665,10 +1739,20 @@
 
     // DASHBOARD & ANALYTICS
     async function fetchDashboard() {
-      const year = document.getElementById('curve-select-year')?.value || new Date().getFullYear();
-      const month = document.getElementById('curve-select-month')?.value || 'all';
-      const day = document.getElementById('curve-select-day')?.value || '7d';
-      const params = new URLSearchParams({ year, month, day });
+      const gYear = document.getElementById('global-filter-year')?.value || 'all';
+      const gMonth = document.getElementById('global-filter-month')?.value || 'all';
+      const gDay = document.getElementById('global-filter-day')?.value || 'all';
+      const year = gYear !== 'all' ? gYear : (document.getElementById('curve-select-year')?.value || new Date().getFullYear());
+      const month = gMonth !== 'all' ? gMonth : (document.getElementById('curve-select-month')?.value || 'all');
+      const day = gDay !== 'all' ? gDay : (document.getElementById('curve-select-day')?.value || '7d');
+      const params = new URLSearchParams({
+        year: gYear === 'all' ? 'all' : year,
+        month,
+        day: gDay === 'all' ? 'all' : day,
+        curveYear: year,
+        curveMonth: document.getElementById('curve-select-month')?.value || 'all',
+        curveDay: document.getElementById('curve-select-day')?.value || '7d'
+      });
       const res = await fetch(`/api/dashboard?${params.toString()}`);
       const data = await res.json();
       dashboardCache = data;
@@ -1800,7 +1884,7 @@
 
     // LEADS & PIPELINE (WITH DRAG & DROP + BULK SELECT)
     async function fetchLeads() {
-      const res = await fetch('/api/leads');
+      const res = await fetch(`/api/leads?${getGlobalPeriodQuery()}`);
       const data = await res.json();
       allLeads = data.leads || [];
       document.getElementById('leads-count-badge').innerText = allLeads.length;
@@ -2624,7 +2708,7 @@
     async function stopCampaign() { await fetch('/api/campaign/stop', { method: 'POST' }); pollCampaignStatus(); }
 
     async function fetchProposals() {
-      const res = await fetch('/api/proposals');
+      const res = await fetch(`/api/proposals?${getGlobalPeriodQuery()}`);
       const data = await res.json();
       allProposals = data.proposals || [];
       document.getElementById('proposals-registry-count').innerText = `${allProposals.length} proposals sent`;
@@ -2670,7 +2754,7 @@
     }
 
     async function fetchTasks() {
-      const res = await fetch('/api/tasks');
+      const res = await fetch(`/api/tasks?${getGlobalPeriodQuery()}`);
       const data = await res.json();
       allTasks = data.tasks || [];
       document.getElementById('tasks-count-badge').innerText = allTasks.filter(t => !t.completed).length;
