@@ -364,8 +364,9 @@
                   <button onclick="setCurveMetric('volume')" id="curve-metric-volume" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Leads & Proposals</button>
                 </div>
                 <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
-                  <button onclick="setCurveRange('monthly')" id="curve-range-monthly" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">6 Months</button>
-                  <button onclick="setCurveRange('daily')" id="curve-range-daily" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">7 Days</button>
+                  <button onclick="setCurveRange('daily')" id="curve-range-daily" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Day</button>
+                  <button onclick="setCurveRange('monthly')" id="curve-range-monthly" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">Month</button>
+                  <button onclick="setCurveRange('yearly')" id="curve-range-yearly" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Year</button>
                 </div>
               </div>
             </div>
@@ -1263,7 +1264,7 @@
     // ==========================================
     function setCurveRange(r) {
       curveRange = r;
-      ['monthly', 'daily'].forEach(k => {
+      ['daily', 'monthly', 'yearly'].forEach(k => {
         document.getElementById(`curve-range-${k}`).className = k === r
           ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition'
           : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';

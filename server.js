@@ -512,10 +512,10 @@ app.get('/api/dashboard', (req, res) => {
   });
   recentTimeline.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-  // Revenue & Pipeline Curves (Last 6 Months + Last 7 Days)
+  // Revenue & Pipeline Curves (Day / Month / Year)
   const now = new Date();
   const monthlyCurve = [];
-  for (let i = 5; i >= 0; i--) {
+  for (let i = 11; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const yr = d.getFullYear();
     const mo = d.getMonth();
@@ -536,6 +536,7 @@ app.get('/api/dashboard', (req, res) => {
     }).length;
     monthlyCurve.push({
       label,
+      date: `${label} ${yr}`,
       booked,
       pipeline,
       leads: monthLeads.length,
@@ -548,7 +549,7 @@ app.get('/api/dashboard', (req, res) => {
     const d = new Date(now);
     d.setDate(now.getDate() - i);
     const dayKey = d.toISOString().split('T')[0];
-    const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const label = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
     const dayLeads = leads.filter(l => {
       const ld = (l.createdAt || '').split('T')[0];
       return ld === dayKey;
@@ -567,6 +568,33 @@ app.get('/api/dashboard', (req, res) => {
       pipeline,
       leads: dayLeads.length,
       proposals: dayProposals
+    });
+  }
+
+  const yearlyCurve = [];
+  for (let i = 3; i >= 0; i--) {
+    const yr = now.getFullYear() - i;
+    const yearLeads = leads.filter(l => {
+      const ld = new Date(l.createdAt || l.lastContacted || now);
+      return ld.getFullYear() === yr;
+    });
+    const booked = yearLeads
+      .filter(l => l.crmStatus === 'Booked / Won')
+      .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+    const pipeline = yearLeads
+      .filter(l => l.crmStatus !== 'Lost')
+      .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+    const yearProposals = proposals.filter(p => {
+      const pd = new Date(p.sentAt || now);
+      return pd.getFullYear() === yr;
+    }).length;
+    yearlyCurve.push({
+      label: String(yr),
+      date: `FY ${yr}`,
+      booked,
+      pipeline,
+      leads: yearLeads.length,
+      proposals: yearProposals
     });
   }
 
@@ -601,8 +629,9 @@ app.get('/api/dashboard', (req, res) => {
     stageBreakdown,
     eventBreakdown: Object.values(eventMap),
     revenueCurve: {
+      daily: dailyCurve,
       monthly: monthlyCurve,
-      daily: dailyCurve
+      yearly: yearlyCurve
     },
     topDeals,
     recentTimeline: recentTimeline.slice(0, 12)
