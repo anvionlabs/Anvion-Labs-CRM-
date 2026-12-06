@@ -994,9 +994,15 @@ app.post('/api/campaign/stop', (req, res) => {
   res.json({ success: true, status: activeCampaign.status });
 });
 
-// Leads & Companies CRUD
+// Leads & Companies CRUD (most recent / recently updated always at the top)
 app.get('/api/leads', (req, res) => {
-  res.json({ leads: readJSON(LEADS_FILE, []) });
+  const leads = readJSON(LEADS_FILE, []);
+  leads.sort((a, b) => {
+    const ta = new Date(a.updatedAt || a.lastContacted || a.createdAt || 0).getTime();
+    const tb = new Date(b.updatedAt || b.lastContacted || b.createdAt || 0).getTime();
+    return tb - ta;
+  });
+  res.json({ leads });
 });
 
 app.post('/api/leads', (req, res) => {
