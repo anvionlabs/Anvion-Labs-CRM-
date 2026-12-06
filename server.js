@@ -69,6 +69,14 @@ function readJSON(file, fallback = []) {
     if (fs.existsSync(file)) {
       return JSON.parse(fs.readFileSync(file, 'utf8'));
     }
+    if (IS_VERCEL) {
+      const seedPath = path.join(__dirname, 'data', path.basename(file));
+      if (fs.existsSync(seedPath)) {
+        const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+        writeJSON(file, seedData);
+        return seedData;
+      }
+    }
   } catch (err) {
     console.error(`Error reading ${file}:`, err.message);
   }

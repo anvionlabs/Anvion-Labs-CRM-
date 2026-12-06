@@ -2724,6 +2724,8 @@
       showToast('Proposal & Follow-up Automation started!', 'success');
     }
 
+    let lastCampaignStatus = 'idle';
+
     async function pollCampaignStatus() {
       try {
         const res = await fetch('/api/campaign/status');
@@ -2757,10 +2759,11 @@
             return `<div class="${c}"><span class="text-slate-500">[${l.time}]</span> ${l.message}</div>`;
           }).join('');
         }
-        if (d.status === 'running' || d.status === 'completed') {
+        if (d.status === 'running' || (d.status === 'completed' && lastCampaignStatus !== 'completed')) {
           fetchProposals();
           fetchDashboard();
         }
+        lastCampaignStatus = d.status;
       } catch (e) {}
     }
 
