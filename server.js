@@ -512,48 +512,82 @@ app.get('/api/dashboard', (req, res) => {
   });
   recentTimeline.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-  // Revenue & Pipeline Curves (Day / Month / Year)
+  // Revenue & Pipeline Curves (Day / Month / Year with dropdown filters)
   const now = new Date();
+  const selYear = parseInt(req.query.year, 10) || now.getFullYear();
+  const selMonth = req.query.month !== undefined && req.query.month !== 'all' && req.query.month !== ''
+    ? parseInt(req.query.month, 10)
+    : null;
+  const selDay = req.query.day || '7d';
+
+  // Monthly view: either all 12 months of selYear, or all days of selMonth in selYear
   const monthlyCurve = [];
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const yr = d.getFullYear();
-    const mo = d.getMonth();
-    const label = d.toLocaleDateString('en-US', { month: 'short' });
-    const monthLeads = leads.filter(l => {
-      const ld = new Date(l.createdAt || l.lastContacted || now);
-      return ld.getFullYear() === yr && ld.getMonth() === mo;
-    });
-    const booked = monthLeads
-      .filter(l => l.crmStatus === 'Booked / Won')
-      .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
-    const pipeline = monthLeads
-      .filter(l => l.crmStatus !== 'Lost')
-      .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
-    const monthProposals = proposals.filter(p => {
-      const pd = new Date(p.sentAt || now);
-      return pd.getFullYear() === yr && pd.getMonth() === mo;
-    }).length;
-    monthlyCurve.push({
-      label,
-      date: `${label} ${yr}`,
-      booked,
-      pipeline,
-      leads: monthLeads.length,
-      proposals: monthProposals
-    });
+  if (selMonth !== null && !Number.isNaN(selMonth)) {
+    const daysInMonth = new Date(selYear, selMonth + 1, 0).getDate();
+    for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+      const d = new Date(selYear, selMonth, dayNum);
+      const dayKey = `${selYear}-${String(selMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+      const dayLeads = leads.filter(l => (l.createdAt || '').split('T')[0] === dayKey);
+      const booked = dayLeads.filter(l => l.crmStatus === 'Booked / Won').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+      const pipeline = dayLeads.filter(l => l.crmStatus !== 'Lost').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+      const dayProposals = proposals.filter(p => (p.sentAt || '').split('T')[0] === dayKey).length;
+      monthlyCurve.push({
+        label: String(dayNum),
+        date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        booked,
+        pipeline,
+        leads: dayLeads.length,
+        proposals: dayProposals
+      });
+    }
+  } else {
+    for (let mo = 0; mo < 12; mo++) {
+      const d = new Date(selYear, mo, 1);
+      const label = d.toLocaleDateString('en-US', { month: 'short' });
+      const monthLeads = leads.filter(l => {
+        const ld = new Date(l.createdAt || l.lastContacted || now);
+        return ld.getFullYear() === selYear && ld.getMonth() === mo;
+      });
+      const booked = monthLeads
+        .filter(l => l.crmStatus === 'Booked / Won')
+        .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+      const pipeline = monthLeads
+        .filter(l => l.crmStatus !== 'Lost')
+        .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+      const monthProposals = proposals.filter(p => {
+        const pd = new Date(p.sentAt || now);
+        return pd.getFullYear() === selYear && pd.getMonth() === mo;
+      }).length;
+      monthlyCurve.push({
+        label,
+        date: `${label} ${selYear}`,
+        booked,
+        pipeline,
+        leads: monthLeads.length,
+        proposals: monthProposals
+      });
+    }
   }
 
+  // Daily view: 7d / 14d / 30d window, or 7-day window ending on a specific YYYY-MM-DD date
   const dailyCurve = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(now);
-    d.setDate(now.getDate() - i);
-    const dayKey = d.toISOString().split('T')[0];
-    const label = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
-    const dayLeads = leads.filter(l => {
-      const ld = (l.createdAt || '').split('T')[0];
-      return ld === dayKey;
-    });
+  let dailyCount = 7;
+  let dailyEnd = new Date(now);
+  if (selDay === '14d') dailyCount = 14;
+  else if (selDay === '30d') dailyCount = 30;
+  else if (/^\d{4}-\d{2}-\d{2}$/.test(selDay)) {
+    const parsed = new Date(`${selDay}T00:00:00`);
+    if (!Number.isNaN(parsed.getTime())) dailyEnd = parsed;
+  }
+
+  for (let i = dailyCount - 1; i >= 0; i--) {
+    const d = new Date(dailyEnd);
+    d.setDate(dailyEnd.getDate() - i);
+    const dayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const label = dailyCount > 14
+      ? String(d.getDate())
+      : d.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+    const dayLeads = leads.filter(l => (l.createdAt || '').split('T')[0] === dayKey);
     const booked = dayLeads
       .filter(l => l.crmStatus === 'Booked / Won')
       .reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
@@ -573,7 +607,7 @@ app.get('/api/dashboard', (req, res) => {
 
   const yearlyCurve = [];
   for (let i = 3; i >= 0; i--) {
-    const yr = now.getFullYear() - i;
+    const yr = selYear - i;
     const yearLeads = leads.filter(l => {
       const ld = new Date(l.createdAt || l.lastContacted || now);
       return ld.getFullYear() === yr;

@@ -368,6 +368,9 @@
                   <button onclick="setCurveRange('monthly')" id="curve-range-monthly" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">Month</button>
                   <button onclick="setCurveRange('yearly')" id="curve-range-yearly" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Year</button>
                 </div>
+                <select id="curve-select-day" onchange="fetchDashboard()" class="hidden bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
+                <select id="curve-select-month" onchange="fetchDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
+                <select id="curve-select-year" onchange="fetchDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
               </div>
             </div>
 
@@ -1186,6 +1189,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      initCurveDropdowns();
       loadPreset('wedding');
       refreshAllData();
       setInterval(pollCampaignStatus, 2000);
@@ -1262,6 +1266,38 @@
     // ==========================================
     // SMOOTH BEZIER REVENUE CURVE ENGINE
     // ==========================================
+    function initCurveDropdowns() {
+      const now = new Date();
+      const curYear = now.getFullYear();
+
+      const daySel = document.getElementById('curve-select-day');
+      const dayOpts = [
+        `<option value="7d">Last 7 Days</option>`,
+        `<option value="14d">Last 14 Days</option>`,
+        `<option value="30d">Last 30 Days</option>`
+      ];
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+        dayOpts.push(`<option value="${val}">${label}</option>`);
+      }
+      daySel.innerHTML = dayOpts.join('');
+
+      const monthSel = document.getElementById('curve-select-month');
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      monthSel.innerHTML = `<option value="all">All Months (Jan–Dec)</option>` +
+        months.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+
+      const yearSel = document.getElementById('curve-select-year');
+      const yearOpts = [];
+      for (let y = curYear; y >= curYear - 3; y--) {
+        yearOpts.push(`<option value="${y}">${y}</option>`);
+      }
+      yearSel.innerHTML = yearOpts.join('');
+    }
+
     function setCurveRange(r) {
       curveRange = r;
       ['daily', 'monthly', 'yearly'].forEach(k => {
@@ -1269,6 +1305,9 @@
           ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition'
           : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
       });
+      document.getElementById('curve-select-day').classList.toggle('hidden', r !== 'daily');
+      document.getElementById('curve-select-month').classList.toggle('hidden', r !== 'monthly');
+      document.getElementById('curve-select-year').classList.toggle('hidden', r === 'daily');
       renderRevenueCurve();
     }
 
@@ -1284,9 +1323,10 @@
       renderRevenueCurve();
     }
 
-    function buildSmoothPath(points) {
+    function buildSmoothPath(points, minY = 0, maxY = 230) {
       if (!points.length) return '';
       if (points.length === 1) return `M ${points[0].x},${points[0].y}`;
+      const clampY = (y) => Math.min(maxY, Math.max(minY, y));
       let d = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
       for (let i = 0; i < points.length - 1; i++) {
         const p0 = points[i === 0 ? i : i - 1];
@@ -1294,9 +1334,9 @@
         const p2 = points[i + 1];
         const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
         const cp1x = p1.x + (p2.x - p0.x) / 6;
-        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
         const cp2x = p2.x - (p3.x - p1.x) / 6;
-        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
         d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
       }
       return d;
@@ -1327,8 +1367,8 @@
       const ptsPrimary = series.map((s, i) => ({ x: getX(i), y: getY(primaryVals[i]), val: primaryVals[i], raw: s }));
       const ptsSecondary = series.map((s, i) => ({ x: getX(i), y: getY(secondaryVals[i]), val: secondaryVals[i], raw: s }));
 
-      const linePrimary = buildSmoothPath(ptsPrimary);
-      const lineSecondary = buildSmoothPath(ptsSecondary);
+      const linePrimary = buildSmoothPath(ptsPrimary, padT, padT + plotH);
+      const lineSecondary = buildSmoothPath(ptsSecondary, padT, padT + plotH);
       const areaPrimary = `${linePrimary} L ${ptsPrimary[ptsPrimary.length - 1].x.toFixed(1)},${padT + plotH} L ${ptsPrimary[0].x.toFixed(1)},${padT + plotH} Z`;
       const areaSecondary = `${lineSecondary} L ${ptsSecondary[ptsSecondary.length - 1].x.toFixed(1)},${padT + plotH} L ${ptsSecondary[0].x.toFixed(1)},${padT + plotH} Z`;
 
@@ -1411,7 +1451,11 @@
 
     // DASHBOARD & ANALYTICS
     async function fetchDashboard() {
-      const res = await fetch('/api/dashboard');
+      const year = document.getElementById('curve-select-year')?.value || new Date().getFullYear();
+      const month = document.getElementById('curve-select-month')?.value || 'all';
+      const day = document.getElementById('curve-select-day')?.value || '7d';
+      const params = new URLSearchParams({ year, month, day });
+      const res = await fetch(`/api/dashboard?${params.toString()}`);
       const data = await res.json();
       dashboardCache = data;
 
