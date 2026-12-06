@@ -104,6 +104,22 @@
       background-color: rgba(108, 179, 63, 0.08);
       border-color: #6cb33f !important;
     }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #pdf-quote-printable, #pdf-quote-printable * { visibility: visible !important; }
+      #pdf-quote-printable {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row selection:bg-zepgreen-200 selection:text-zepgreen-900">
@@ -169,6 +185,14 @@
               <i data-lucide="calendar-days" class="w-4 h-4"></i>
               <span>Event Schedule</span>
             </span>
+          </button>
+
+          <button onclick="switchTab('fleet')" id="tab-btn-fleet" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="car-front" class="w-4 h-4"></i>
+              <span>Fleet Garage</span>
+            </span>
+            <span id="fleet-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
         </nav>
 
@@ -341,6 +365,31 @@
             </div>
             <p id="kpi-booked" class="text-2xl font-extrabold text-zepgreen-700 mt-3 tabular-nums tracking-tight">₹0</p>
             <p id="kpi-conversion" class="text-[11px] font-semibold text-zepgreen-700 mt-1">0% win rate</p>
+          </div>
+        </div>
+
+        <!-- Monthly Revenue Target & Advance Collected Strip -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-zepgreen-50 text-zepgreen-600 flex items-center justify-center shrink-0">
+              <i data-lucide="target" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-bold text-slate-900">Monthly Booking Target</h3>
+                <span id="kpi-target-pct" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">0%</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Booked: <strong id="kpi-target-booked" class="text-slate-800 font-mono">₹0</strong> / <span id="kpi-target-goal" class="font-mono">₹25,00,000</span>
+                <span class="mx-2 text-slate-300">•</span>
+                Advance Collected: <strong id="kpi-advance-collected" class="text-zepgreen-700 font-mono">₹0</strong>
+              </p>
+            </div>
+          </div>
+          <div class="flex-1 max-w-md w-full">
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div id="kpi-target-bar" class="brand-gradient h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
           </div>
         </div>
 
@@ -595,6 +644,33 @@
         </div>
 
         <div id="calendar-events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB: FLEET GARAGE & DISPATCH MASTER -->
+      <!-- ======================================================== -->
+      <div id="tab-fleet" class="tab-content tab-animate hidden space-y-5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Zepaste Fleet Garage & Chauffeur Master</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Manage luxury & EV vehicles, daily rates, chauffeur contacts, and availability</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input type="text" id="fleet-new-name" placeholder="Vehicle Model (e.g. BMW i7)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-44 focus:outline-none focus:border-zepgreen-500">
+            <select id="fleet-new-cat" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-zepgreen-500">
+              <option value="Luxury Sedan">Luxury Sedan</option>
+              <option value="EV Luxury">EV Luxury</option>
+              <option value="Executive MPV">Executive MPV</option>
+              <option value="Wedding Bridal">Wedding Bridal</option>
+              <option value="Group & Delegation">Group & Delegation</option>
+            </select>
+            <input type="number" id="fleet-new-rate" placeholder="Rate ₹/day" value="25000" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-28 font-mono focus:outline-none focus:border-zepgreen-500">
+            <input type="text" id="fleet-new-driver" placeholder="Chauffeur Name" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-36 focus:outline-none focus:border-zepgreen-500">
+            <button onclick="addFleetVehicle()" class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold shadow-sm hover:opacity-95 transition">+ Add Vehicle</button>
+          </div>
+        </div>
+
+        <div id="fleet-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
       <!-- ======================================================== -->
@@ -1012,15 +1088,43 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
           <div class="min-w-0">
             <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Fleet & Event Date</span>
             <span id="drawer-vehicle" class="text-slate-900 font-semibold truncate block">-</span>
           </div>
-          <a id="drawer-wa-btn" href="#" target="_blank" class="px-3 py-1.5 rounded-xl bg-zepgreen-600 hover:bg-zepgreen-700 text-white font-semibold flex items-center gap-1.5 shadow-sm shrink-0 transition">
-            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-            <span>Open WA</span>
-          </a>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openPdfQuoteModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>PDF Quote</span>
+            </button>
+            <a id="drawer-wa-btn" href="#" target="_blank" class="px-3 py-1.5 rounded-xl bg-zepgreen-600 hover:bg-zepgreen-700 text-white font-semibold flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              <span>WA</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Payment & Fleet Allocation Row -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div>
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Advance Paid (₹)</label>
+            <input type="number" id="drawer-advance-input" onchange="updateLeadPayment()" placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Payment Status</label>
+            <select id="drawer-payment-select" onchange="updateLeadPayment()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+              <option value="Unpaid">Unpaid</option>
+              <option value="Deposit Paid">Deposit Paid</option>
+              <option value="Settled">Settled</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Assign Vehicle</label>
+            <select id="drawer-fleet-select" onchange="assignLeadFleet(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+              <option value="">Unassigned</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -1117,6 +1221,85 @@
     </div>
   </div>
 
+  <!-- PRINTABLE PDF QUOTE MODAL -->
+  <div id="pdf-quote-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs no-print" onclick="closePdfQuoteModal()"></div>
+    <div id="pdf-quote-printable" class="relative bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-2xl shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-start justify-between border-b border-slate-200 pb-5">
+        <div>
+          <img src="/zepaste-logo.png" alt="Zepaste Electric" class="h-9 w-auto object-contain mb-2">
+          <p class="text-xs font-bold text-slate-900">Zepaste Luxury & EV Fleet Concierge</p>
+          <p class="text-[11px] text-slate-500">bookings@zepaste.com • Delhi NCR | Gurugram | Jaipur | Udaipur</p>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Proforma Quotation</span>
+          <p id="quote-ref" class="text-xs font-mono font-bold text-slate-900 mt-2">#ZP-QUOTE</p>
+          <p id="quote-date" class="text-[11px] text-slate-500"></p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Prepared For</span>
+          <p id="quote-client" class="font-bold text-slate-900 text-sm">-</p>
+          <p id="quote-company" class="text-slate-600">-</p>
+          <p id="quote-contact" class="text-slate-500 font-mono text-[11px] mt-1">-</p>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Event & Mobility Scope</span>
+          <p id="quote-event" class="font-bold text-slate-900">-</p>
+          <p id="quote-city" class="text-slate-600">-</p>
+          <p id="quote-event-date" class="text-zepgreen-700 font-semibold mt-1">-</p>
+        </div>
+      </div>
+
+      <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+        <thead class="bg-slate-100 text-slate-600 uppercase text-[10px]">
+          <tr>
+            <th class="py-2.5 px-4 font-bold">Description</th>
+            <th class="py-2.5 px-4 font-bold text-right">Base Amount</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr>
+            <td class="py-3 px-4">
+              <p id="quote-vehicle" class="font-bold text-slate-900">Luxury & EV Fleet Allocation</p>
+              <p class="text-[11px] text-slate-500">Includes uniformed chauffeurs, fuel/EV charging & on-ground marshal</p>
+            </td>
+            <td id="quote-base" class="py-3 px-4 text-right font-mono font-bold text-slate-900">₹0</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-4 text-slate-600">GST (5% Fleet Service Tax)</td>
+            <td id="quote-gst" class="py-2.5 px-4 text-right font-mono text-slate-700">₹0</td>
+          </tr>
+          <tr class="bg-zepgreen-50/70">
+            <td class="py-3 px-4 font-bold text-slate-900">Total Package Investment</td>
+            <td id="quote-total" class="py-3 px-4 text-right font-mono font-extrabold text-zepgreen-700 text-sm">₹0</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-4 text-slate-600">Advance Paid / Booking Deposit (30% Recommended)</td>
+            <td id="quote-advance" class="py-2.5 px-4 text-right font-mono font-semibold text-slate-800">₹0</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-4 font-bold text-slate-900">Balance Due</td>
+            <td id="quote-balance" class="py-2.5 px-4 text-right font-mono font-bold text-zeporange-600">₹0</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-100 pt-4 flex items-center justify-between">
+        <span>Valid for 7 days • Subject to fleet availability at confirmation.</span>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="closePdfQuoteModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Close</button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-800 flex items-center gap-3">
@@ -1142,6 +1325,7 @@
       pipeline: { title: 'Leads & Sales Pipeline', subtitle: 'Drag & drop deals across stages or manage contacts in bulk' },
       accounts: { title: 'Client Accounts & Organizations', subtitle: 'Company-level pipeline value, contacts & won fleet bookings' },
       calendar: { title: 'Fleet & Event Deployment Schedule', subtitle: 'Upcoming wedding, corporate & VIP mobility dispatches' },
+      fleet: { title: 'Fleet Garage & Dispatch Master', subtitle: 'Manage luxury & EV vehicles, daily rates, and chauffeur assignments' },
       proposals: { title: 'Proposals & Follow-up Automation', subtitle: 'Extract spreadsheets and orchestrate multi-channel Email & WhatsApp quotes' },
       tasks: { title: 'Follow-up Task Management', subtitle: 'Track automated nudges, executive callbacks & booking confirmations' },
       settings: { title: 'Channel Integrations', subtitle: 'Configure WhatsApp Cloud API, Twilio & SMTP email delivery' }
@@ -1177,6 +1361,7 @@
     let allLeads = [];
     let allProposals = [];
     let allTasks = [];
+    let allFleet = [];
     let extractedLeads = [];
     let selectedLeadIds = new Set();
     let currentDrawerLeadId = null;
@@ -1221,7 +1406,7 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchConfig()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchConfig()]);
     }
 
     function switchTab(tabId) {
@@ -1258,6 +1443,7 @@
       if (tabId === 'pipeline') fetchLeads();
       if (tabId === 'accounts') renderAccounts();
       if (tabId === 'calendar') renderCalendar();
+      if (tabId === 'fleet') fetchFleet();
       if (tabId === 'proposals') fetchProposals();
       if (tabId === 'tasks') fetchTasks();
       lucide.createIcons();
@@ -1468,6 +1654,11 @@
       document.getElementById('kpi-pipeline').innerText = `₹${Number(k.pipelineValue).toLocaleString('en-IN')}`;
       document.getElementById('kpi-booked').innerText = `₹${Number(k.bookedRevenue).toLocaleString('en-IN')}`;
       document.getElementById('kpi-conversion').innerText = `${k.conversionRate}% win rate (${k.bookedCount} won)`;
+      document.getElementById('kpi-target-pct').innerText = `${k.targetProgress || 0}%`;
+      document.getElementById('kpi-target-booked').innerText = `₹${Number(k.bookedRevenue || 0).toLocaleString('en-IN')}`;
+      document.getElementById('kpi-target-goal').innerText = `₹${Number(k.monthlyTarget || 2500000).toLocaleString('en-IN')}`;
+      document.getElementById('kpi-advance-collected').innerText = `₹${Number(k.totalAdvanceCollected || 0).toLocaleString('en-IN')}`;
+      document.getElementById('kpi-target-bar').style.width = `${k.targetProgress || 0}%`;
 
       renderRevenueCurve();
 
@@ -1874,6 +2065,95 @@
       `).join('');
     }
 
+    // FLEET GARAGE & DISPATCH MASTER
+    async function fetchFleet() {
+      try {
+        const res = await fetch('/api/fleet');
+        const data = await res.json();
+        allFleet = data.fleet || [];
+        document.getElementById('fleet-count-badge').innerText = allFleet.length;
+        renderFleet();
+      } catch (e) {}
+    }
+
+    function renderFleet() {
+      const grid = document.getElementById('fleet-grid');
+      if (!grid) return;
+      if (!allFleet.length) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-slate-400 italic">No vehicles in fleet garage yet.</div>`;
+        return;
+      }
+      grid.innerHTML = allFleet.map(v => {
+        const stBadge = v.status === 'Available'
+          ? 'bg-zepgreen-50 text-zepgreen-700 border-zepgreen-200'
+          : (v.status === 'Booked' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-600 border-rose-200');
+        return `
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zepgreen-700 bg-zepgreen-50 px-2 py-0.5 rounded-md">${v.category}</span>
+                <h3 class="text-sm font-bold text-slate-900 mt-1.5">${v.name}</h3>
+                <p class="text-[11px] font-mono text-slate-500">${v.regNo} • ${v.seats} Seats • ${v.city}</p>
+              </div>
+              <select onchange="updateFleetStatus('${v.id}', this.value)" class="text-[11px] font-semibold px-2.5 py-1 rounded-full border ${stBadge} focus:outline-none">
+                ${['Available', 'Booked', 'Maintenance'].map(s => `<option value="${s}" ${v.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+              <div>
+                <span class="text-[10px] text-slate-400 block">Chauffeur</span>
+                <span class="font-semibold text-slate-800">${v.driverName || 'Unassigned'}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Daily Rate</span>
+                <span class="font-mono font-bold text-zepgreen-700">₹${Number(v.ratePerDay || 0).toLocaleString('en-IN')}/day</span>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="deleteFleetVehicle('${v.id}')" class="text-[11px] text-slate-400 hover:text-rose-600 transition">Remove Vehicle</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addFleetVehicle() {
+      const name = document.getElementById('fleet-new-name').value.trim();
+      if (!name) return showToast('Enter vehicle model name', 'error');
+      const res = await fetch('/api/fleet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          category: document.getElementById('fleet-new-cat').value,
+          ratePerDay: document.getElementById('fleet-new-rate').value,
+          driverName: document.getElementById('fleet-new-driver').value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById('fleet-new-name').value = '';
+        document.getElementById('fleet-new-driver').value = '';
+        showToast('Vehicle added to Fleet Garage!', 'success');
+        fetchFleet();
+      }
+    }
+
+    async function updateFleetStatus(id, status) {
+      await fetch(`/api/fleet/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      showToast(`Vehicle status updated to ${status}`, 'success');
+      fetchFleet();
+    }
+
+    async function deleteFleetVehicle(id) {
+      await fetch(`/api/fleet/${id}`, { method: 'DELETE' });
+      showToast('Vehicle removed', 'info');
+      fetchFleet();
+    }
+
     // LEAD DRAWER & 1-ON-1 ACTIONS
     function setDrawerTab(tab) {
       ['timeline', 'send', 'task'].forEach(t => {
@@ -1898,6 +2178,11 @@
       document.getElementById('drawer-vehicle').innerText = `${lead.vehicleInterest || 'Luxury & EV Fleet'}${lead.eventDate ? ' • ' + lead.eventDate : ''}`;
       document.getElementById('drawer-stage-select').value = lead.crmStatus || 'New Inquiry';
       document.getElementById('drawer-priority-select').value = lead.priority || 'Medium';
+      document.getElementById('drawer-advance-input').value = lead.advancePaid || 0;
+      document.getElementById('drawer-payment-select').value = lead.paymentStatus || 'Unpaid';
+      const fleetSel = document.getElementById('drawer-fleet-select');
+      fleetSel.innerHTML = `<option value="">Unassigned</option>` +
+        allFleet.map(v => `<option value="${v.id}" ${lead.assignedFleetId === v.id ? 'selected' : ''}>${v.name} (${v.status})</option>`).join('');
       document.getElementById('drawer-wa-btn').href = lead.phone
         ? `https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello ' + (lead.firstName || lead.name) + ', following up from Zepaste Fleet Concierge.')}`
         : '#';
@@ -1933,6 +2218,67 @@
       });
       showToast(`Priority set to ${priority}`, 'success');
       refreshAllData();
+    }
+
+    async function updateLeadPayment() {
+      if (!currentDrawerLeadId) return;
+      const advancePaid = parseInt(document.getElementById('drawer-advance-input').value, 10) || 0;
+      const paymentStatus = document.getElementById('drawer-payment-select').value;
+      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ advancePaid, paymentStatus })
+      });
+      showToast('Payment details updated', 'success');
+      refreshAllData();
+    }
+
+    async function assignLeadFleet(assignedFleetId) {
+      if (!currentDrawerLeadId) return;
+      const veh = allFleet.find(v => v.id === assignedFleetId);
+      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assignedFleetId,
+          vehicleInterest: veh ? veh.name : undefined
+        })
+      });
+      showToast(veh ? `Assigned ${veh.name}` : 'Vehicle unassigned', 'success');
+      await refreshAllData();
+      openLeadDrawer(currentDrawerLeadId);
+    }
+
+    function openPdfQuoteModal() {
+      const lead = allLeads.find(l => l.id === currentDrawerLeadId);
+      if (!lead) return;
+      const base = Number(lead.estimatedValue) || 250000;
+      const gst = Math.round(base * 0.05);
+      const total = base + gst;
+      const advance = Number(lead.advancePaid) || 0;
+      const balance = Math.max(0, total - advance);
+
+      document.getElementById('quote-ref').innerText = `#ZP-${String(lead.id).slice(-5).toUpperCase()}`;
+      document.getElementById('quote-date').innerText = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('quote-client').innerText = lead.name || 'Valued Client';
+      document.getElementById('quote-company').innerText = lead.company || 'Private Client';
+      document.getElementById('quote-contact').innerText = `${lead.phone || ''} ${lead.email ? '• ' + lead.email : ''}`;
+      document.getElementById('quote-event').innerText = lead.eventType || 'Luxury Event Mobility';
+      document.getElementById('quote-city').innerText = lead.city || 'Delhi NCR';
+      document.getElementById('quote-event-date').innerText = lead.eventDate ? `Event Date: ${lead.eventDate}` : 'Event Date: Flexible / TBD';
+      document.getElementById('quote-vehicle').innerText = lead.vehicleInterest || 'Luxury & EV Fleet Allocation';
+      document.getElementById('quote-base').innerText = `₹${base.toLocaleString('en-IN')}`;
+      document.getElementById('quote-gst').innerText = `₹${gst.toLocaleString('en-IN')}`;
+      document.getElementById('quote-total').innerText = `₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('quote-advance').innerText = `₹${advance.toLocaleString('en-IN')}`;
+      document.getElementById('quote-balance').innerText = `₹${balance.toLocaleString('en-IN')}`;
+
+      document.getElementById('pdf-quote-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePdfQuoteModal() {
+      document.getElementById('pdf-quote-modal').classList.add('hidden');
     }
 
     async function sendDirectLeadMessage() {

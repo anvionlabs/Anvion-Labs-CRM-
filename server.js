@@ -34,6 +34,23 @@ const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
 const PROPOSALS_FILE = path.join(DATA_DIR, 'proposals.json');
 const TASKS_FILE = path.join(DATA_DIR, 'tasks.json');
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
+const FLEET_FILE = path.join(DATA_DIR, 'fleet.json');
+
+const DEFAULT_FLEET = [
+  { id: 'veh_1', name: 'Mercedes-Benz E-Class LWB', category: 'Luxury Sedan', regNo: 'DL-01-ZP-1001', seats: 4, ratePerDay: 24000, city: 'Delhi NCR', driverName: 'Rajesh Sharma', driverPhone: '+919811001001', status: 'Available' },
+  { id: 'veh_2', name: 'BMW i7 Electric Flagship', category: 'EV Luxury', regNo: 'DL-01-EV-7007', seats: 4, ratePerDay: 45000, city: 'Delhi NCR', driverName: 'Vikram Singh', driverPhone: '+919811001002', status: 'Available' },
+  { id: 'veh_3', name: 'Toyota Vellfire VIP Lounge', category: 'Executive MPV', regNo: 'DL-01-ZP-4004', seats: 6, ratePerDay: 38000, city: 'Delhi NCR', driverName: 'Manoj Verma', driverPhone: '+919811001003', status: 'Booked' },
+  { id: 'veh_4', name: 'BYD e6 Electric Fleet (5x)', category: 'EV Corporate', regNo: 'DL-01-EV-5500', seats: 20, ratePerDay: 35000, city: 'Gurugram', driverName: 'Fleet Pool A', driverPhone: '+919811001004', status: 'Available' },
+  { id: 'veh_5', name: 'Force Urbania 17-Seater', category: 'Group & Delegation', regNo: 'DL-01-ZP-9090', seats: 17, ratePerDay: 18000, city: 'Jaipur', driverName: 'Suresh Yadav', driverPhone: '+919811001005', status: 'Available' },
+  { id: 'veh_6', name: 'Rolls-Royce Ghost Bridal', category: 'Wedding Bridal', regNo: 'DL-01-ZP-0001', seats: 4, ratePerDay: 125000, city: 'Udaipur', driverName: 'Arjun Rathore', driverPhone: '+919811001006', status: 'Booked' }
+];
+
+function getFleet() {
+  const saved = readJSON(FLEET_FILE, null);
+  if (Array.isArray(saved) && saved.length) return saved;
+  writeJSON(FLEET_FILE, DEFAULT_FLEET);
+  return DEFAULT_FLEET;
+}
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOADS_DIR),
@@ -79,7 +96,8 @@ const defaultConfig = {
   smtpUser: process.env.SMTP_USER || '',
   smtpPass: process.env.SMTP_PASS || '',
   fromEmail: process.env.FROM_EMAIL || 'bookings@zepaste.com',
-  fromName: process.env.FROM_NAME || 'Zepaste Fleet & Event Concierge'
+  fromName: process.env.FROM_NAME || 'Zepaste Fleet & Event Concierge',
+  monthlyTarget: Number(process.env.MONTHLY_TARGET) || 2500000
 };
 
 function getConfig() {
@@ -648,6 +666,11 @@ app.get('/api/dashboard', (req, res) => {
       city: l.city || 'Delhi NCR'
     }));
 
+  const cfg = getConfig();
+  const monthlyTarget = Number(cfg.monthlyTarget) || 2500000;
+  const totalAdvanceCollected = leads.reduce((sum, l) => sum + (Number(l.advancePaid) || 0), 0);
+  const targetProgress = Math.min(100, Math.round((bookedRevenue / monthlyTarget) * 100));
+
   res.json({
     kpis: {
       totalLeads: leads.length,
@@ -658,7 +681,10 @@ app.get('/api/dashboard', (req, res) => {
       bookedRevenue,
       pipelineValue,
       conversionRate,
-      pendingTasks: tasks.filter(t => !t.completed).length
+      pendingTasks: tasks.filter(t => !t.completed).length,
+      monthlyTarget,
+      totalAdvanceCollected,
+      targetProgress
     },
     stageBreakdown,
     eventBreakdown: Object.values(eventMap),
@@ -948,7 +974,7 @@ app.put('/api/leads/:id', (req, res) => {
   const lead = leads.find(l => l.id === req.params.id);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
-  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'city', 'crmStatus', 'notes', 'priority'];
+  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'city', 'crmStatus', 'notes', 'priority', 'paymentStatus', 'assignedFleetId', 'assignedTo', 'lostReason'];
   fields.forEach(f => {
     if (req.body[f] !== undefined) {
       lead[f] = f === 'phone' ? normalizePhone(req.body[f]) : (f === 'email' ? String(req.body[f]).toLowerCase() : req.body[f]);
@@ -960,6 +986,9 @@ app.put('/api/leads/:id', (req, res) => {
   }
   if (req.body.estimatedValue !== undefined) {
     lead.estimatedValue = parseInt(req.body.estimatedValue, 10) || 0;
+  }
+  if (req.body.advancePaid !== undefined) {
+    lead.advancePaid = parseInt(req.body.advancePaid, 10) || 0;
   }
   lead.updatedAt = new Date().toISOString();
   appendTimeline(lead, {
@@ -1123,7 +1152,7 @@ app.post('/api/config', (req, res) => {
     'whatsappProvider', 'metaPhoneNumberId', 'metaAccessToken',
     'twilioAccountSid', 'twilioAuthToken', 'twilioFrom',
     'smtpHost', 'smtpPort', 'smtpSecure', 'smtpUser', 'smtpPass',
-    'fromEmail', 'fromName'
+    'fromEmail', 'fromName', 'monthlyTarget'
   ];
   fields.forEach(f => {
     if (req.body[f] !== undefined && req.body[f] !== '••••••••') {
@@ -1163,6 +1192,94 @@ app.post('/api/test/email', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// Fleet Inventory & Dispatch Master
+app.get('/api/fleet', (req, res) => {
+  res.json({ fleet: getFleet() });
+});
+
+app.post('/api/fleet', (req, res) => {
+  const { name, category, regNo, seats, ratePerDay, city, driverName, driverPhone, status } = req.body;
+  if (!name) return res.status(400).json({ error: 'Vehicle name is required.' });
+  const fleet = getFleet();
+  const vehicle = {
+    id: `veh_${Date.now()}`,
+    name,
+    category: category || 'Luxury Sedan',
+    regNo: regNo || 'DL-01-ZP-NEW',
+    seats: parseInt(seats, 10) || 4,
+    ratePerDay: parseInt(ratePerDay, 10) || 20000,
+    city: city || 'Delhi NCR',
+    driverName: driverName || 'Assigned Concierge',
+    driverPhone: normalizePhone(driverPhone || ''),
+    status: status || 'Available'
+  };
+  fleet.unshift(vehicle);
+  writeJSON(FLEET_FILE, fleet);
+  res.json({ success: true, vehicle });
+});
+
+app.put('/api/fleet/:id', (req, res) => {
+  const fleet = getFleet();
+  const veh = fleet.find(v => v.id === req.params.id);
+  if (!veh) return res.status(404).json({ error: 'Vehicle not found' });
+  ['name', 'category', 'regNo', 'city', 'driverName', 'driverPhone', 'status'].forEach(f => {
+    if (req.body[f] !== undefined) veh[f] = req.body[f];
+  });
+  if (req.body.seats !== undefined) veh.seats = parseInt(req.body.seats, 10) || 4;
+  if (req.body.ratePerDay !== undefined) veh.ratePerDay = parseInt(req.body.ratePerDay, 10) || 0;
+  writeJSON(FLEET_FILE, fleet);
+  res.json({ success: true, vehicle: veh });
+});
+
+app.delete('/api/fleet/:id', (req, res) => {
+  const fleet = getFleet();
+  const next = fleet.filter(v => v.id !== req.params.id);
+  writeJSON(FLEET_FILE, next);
+  res.json({ success: true });
+});
+
+// Public Website / Ad Webhook Inquiry Capture (Speed-to-Lead)
+app.post('/api/public/inquiry', (req, res) => {
+  const { name, company, email, phone, eventType, vehicleInterest, eventDate, estimatedValue, city, source } = req.body;
+  if (!name || (!email && !phone)) {
+    return res.status(400).json({ error: 'Name and email or phone are required.' });
+  }
+  const leads = readJSON(LEADS_FILE, []);
+  const newLead = {
+    id: `lead_${Date.now()}`,
+    name,
+    firstName: name.split(' ')[0],
+    lastName: name.split(' ').slice(1).join(' '),
+    email: (email || '').toLowerCase(),
+    phone: normalizePhone(phone),
+    company: company || 'Website Inquiry',
+    eventType: eventType || 'Wedding',
+    vehicleInterest: vehicleInterest || 'Luxury & EV Fleet',
+    eventDate: eventDate || '',
+    estimatedValue: parseInt(estimatedValue, 10) || 250000,
+    city: city || 'Delhi NCR',
+    crmStatus: 'New Inquiry',
+    proposalsSent: 0,
+    followUpsSent: 0,
+    advancePaid: 0,
+    paymentStatus: 'Unpaid',
+    whatsappStatus: phone ? 'Ready' : 'No Phone',
+    emailStatus: email ? 'Ready' : 'No Email',
+    timeline: [{
+      id: `tl_${Date.now()}`,
+      type: 'lead',
+      channel: source || 'Website Form',
+      title: 'Inbound Inquiry Captured',
+      detail: `Captured via ${source || 'Website Webhook'} for ${eventType || 'Event'}.`,
+      timestamp: new Date().toISOString()
+    }],
+    createdAt: new Date().toISOString()
+  };
+  leads.unshift(newLead);
+  writeJSON(LEADS_FILE, leads);
+  res.json({ success: true, lead: newLead });
 });
 
 if (!IS_VERCEL) {
