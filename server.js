@@ -99,7 +99,7 @@ const defaultConfig = {
   fromName: process.env.FROM_NAME || 'Zepaste Fleet & Event Concierge',
   monthlyTarget: Number(process.env.MONTHLY_TARGET) || 2500000,
   groqApiKey: process.env.GROQ_API_KEY || '',
-  groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
+  groqModel: process.env.GROQ_MODEL || 'llama-3.1-8b-instant'
 };
 
 function getConfig() {
@@ -1447,7 +1447,7 @@ app.post('/api/public/inquiry', (req, res) => {
 });
 
 // Groq LLM Helper
-function callGroqLLM(messages, apiKey, model = 'llama-3.3-70b-versatile') {
+function callGroqOnce(messages, apiKey, model) {
   return new Promise((resolve, reject) => {
     const payload = JSON.stringify({
       model,
@@ -1459,9 +1459,12 @@ function callGroqLLM(messages, apiKey, model = 'llama-3.3-70b-versatile') {
       hostname: 'api.groq.com',
       path: '/openai/v1/chat/completions',
       method: 'POST',
+      family: 4,
+      timeout: 10000,
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
+        'User-Agent': 'Zepaste-CRM/1.0',
         'Content-Length': Buffer.byteLength(payload)
       }
     }, (res) => {
@@ -1480,10 +1483,25 @@ function callGroqLLM(messages, apiKey, model = 'llama-3.3-70b-versatile') {
         }
       });
     });
+    req.on('timeout', () => { req.destroy(new Error('Groq request timeout')); });
     req.on('error', reject);
     req.write(payload);
     req.end();
   });
+}
+
+async function callGroqLLM(messages, apiKey, preferredModel = 'llama-3.1-8b-instant') {
+  const candidates = Array.from(new Set([preferredModel, 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile', 'llama3-8b-8192']));
+  let lastErr;
+  for (const m of candidates) {
+    try {
+      return await callGroqOnce(messages, apiKey, m);
+    } catch (err) {
+      lastErr = err;
+      if (!String(err.message).toLowerCase().includes('model')) break;
+    }
+  }
+  throw lastErr;
 }
 
 // Zepaste CRM AI Concierge Chatbot Endpoint
@@ -1613,7 +1631,7 @@ INSTRUCTIONS:
       const llmReply = await callGroqLLM(
         [{ role: 'system', content: systemPrompt }, ...chatHistory, { role: 'user', content: text }],
         apiKey,
-        cfg.groqModel || 'llama-3.3-70b-versatile'
+        cfg.groqModel || 'llama-3.1-8b-instant'
       );
 
       return res.json({
