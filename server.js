@@ -97,7 +97,9 @@ const defaultConfig = {
   smtpPass: process.env.SMTP_PASS || '',
   fromEmail: process.env.FROM_EMAIL || 'bookings@zepaste.com',
   fromName: process.env.FROM_NAME || 'Zepaste Fleet & Event Concierge',
-  monthlyTarget: Number(process.env.MONTHLY_TARGET) || 2500000
+  monthlyTarget: Number(process.env.MONTHLY_TARGET) || 2500000,
+  groqApiKey: process.env.GROQ_API_KEY || '',
+  groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
 };
 
 function getConfig() {
@@ -1302,7 +1304,8 @@ app.get('/api/config', (req, res) => {
     ...cfg,
     metaAccessToken: cfg.metaAccessToken ? '••••••••' : '',
     twilioAuthToken: cfg.twilioAuthToken ? '••••••••' : '',
-    smtpPass: cfg.smtpPass ? '••••••••' : ''
+    smtpPass: cfg.smtpPass ? '••••••••' : '',
+    groqApiKey: cfg.groqApiKey ? '••••••••' : ''
   });
 });
 
@@ -1313,7 +1316,7 @@ app.post('/api/config', (req, res) => {
     'whatsappProvider', 'metaPhoneNumberId', 'metaAccessToken',
     'twilioAccountSid', 'twilioAuthToken', 'twilioFrom',
     'smtpHost', 'smtpPort', 'smtpSecure', 'smtpUser', 'smtpPass',
-    'fromEmail', 'fromName', 'monthlyTarget'
+    'fromEmail', 'fromName', 'monthlyTarget', 'groqApiKey', 'groqModel'
   ];
   fields.forEach(f => {
     if (req.body[f] !== undefined && req.body[f] !== '••••••••') {
@@ -1443,9 +1446,49 @@ app.post('/api/public/inquiry', (req, res) => {
   res.json({ success: true, lead: newLead });
 });
 
+// Groq LLM Helper
+function callGroqLLM(messages, apiKey, model = 'llama-3.3-70b-versatile') {
+  return new Promise((resolve, reject) => {
+    const payload = JSON.stringify({
+      model,
+      messages,
+      temperature: 0.3,
+      max_tokens: 700
+    });
+    const req = https.request({
+      hostname: 'api.groq.com',
+      path: '/openai/v1/chat/completions',
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      }
+    }, (res) => {
+      let body = '';
+      res.on('data', chunk => body += chunk);
+      res.on('end', () => {
+        try {
+          const parsed = JSON.parse(body);
+          if (res.statusCode >= 200 && res.statusCode < 300 && parsed.choices?.[0]?.message?.content) {
+            resolve(parsed.choices[0].message.content.trim());
+          } else {
+            reject(new Error(parsed.error?.message || `Groq HTTP ${res.statusCode}`));
+          }
+        } catch (e) {
+          reject(e);
+        }
+      });
+    });
+    req.on('error', reject);
+    req.write(payload);
+    req.end();
+  });
+}
+
 // Zepaste CRM AI Concierge Chatbot Endpoint
 app.post('/api/chat', async (req, res) => {
-  const { message } = req.body;
+  const { message, history } = req.body;
   if (!message || !String(message).trim()) {
     return res.status(400).json({ error: 'Message is required.' });
   }
@@ -1456,13 +1499,15 @@ app.post('/api/chat', async (req, res) => {
   const proposals = readJSON(PROPOSALS_FILE, []);
   const tasks = readJSON(TASKS_FILE, []);
   const fleet = getFleet();
+  const cfg = getConfig();
 
   const bookedLeads = leads.filter(l => l.crmStatus === 'Booked / Won');
   const bookedRev = bookedLeads.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
   const pipelineVal = leads.filter(l => l.crmStatus !== 'Lost').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+  const totalAdvance = leads.reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
   const pendingTasks = tasks.filter(t => !t.completed);
 
-  // Action 1: Create task via chat ("add task: ..." or "create task ...")
+  // Direct Action: Create task via chat ("add task: ..." or "create task ...")
   const taskMatch = text.match(/^(?:add|create)\s+task[:\-\s]+(.+)/i);
   if (taskMatch) {
     const title = taskMatch[1].trim();
@@ -1484,6 +1529,101 @@ app.post('/api/chat', async (req, res) => {
       reply: `Created follow-up task: **"${title}"** (Due: ${newTask.dueDate}, Priority: High).`,
       refresh: true
     });
+  }
+
+  // Find any leads specifically mentioned in user's query for clickable chips & full context
+  const queryTokens = q.split(/\s+/).filter(w => w.length >= 3 && !['the', 'and', 'for', 'with', 'show', 'find', 'what', 'how', 'all', 'deals', 'leads', 'crm', 'about'].includes(w));
+  const matchedLeads = queryTokens.length
+    ? leads.filter(l => queryTokens.some(t =>
+        (l.name || '').toLowerCase().includes(t) ||
+        (l.company || '').toLowerCase().includes(t) ||
+        (l.eventType || '').toLowerCase().includes(t) ||
+        (l.city || '').toLowerCase().includes(t) ||
+        (l.phone || '').includes(t)
+      )).slice(0, 8)
+    : [];
+
+  // Use Groq LLM if API key is configured
+  const apiKey = cfg.groqApiKey || process.env.GROQ_API_KEY;
+  if (apiKey) {
+    try {
+      const stagesSummary = ['New Inquiry', 'Proposal Sent', 'Follow-up 1', 'Follow-up 2', 'Negotiation', 'Booked / Won', 'Lost']
+        .map(st => {
+          const stLeads = leads.filter(l => l.crmStatus === st);
+          const stVal = stLeads.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+          return `${st}: ${stLeads.length} deals (₹${stVal.toLocaleString('en-IN')})`;
+        }).join(' | ');
+
+      const topLeadsList = [...leads]
+        .sort((a, b) => (Number(b.estimatedValue) || 0) - (Number(a.estimatedValue) || 0))
+        .slice(0, 25);
+      const contextLeads = Array.from(new Map([...matchedLeads, ...topLeadsList].map(l => [l.id, l])).values()).slice(0, 35);
+
+      const leadsBlock = contextLeads.map(l =>
+        `- ${l.name} | Company: ${l.company} | Event: ${l.eventType} | Vehicle: ${l.vehicleInterest} | City: ${l.city} | Phone: ${l.phone || 'N/A'} | Email: ${l.email || 'N/A'} | Value: ₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')} | Advance: ₹${Number(l.advancePaid || 0).toLocaleString('en-IN')} | Stage: ${l.crmStatus} | Proposals: ${l.proposalsSent || 0} | Follow-ups: ${l.followUpsSent || 0}`
+      ).join('\n');
+
+      const fleetBlock = fleet.map(v =>
+        `- ${v.name} (${v.category}, ${v.regNo}, ${v.seats} seats) | ₹${Number(v.ratePerDay).toLocaleString('en-IN')}/day | City: ${v.city} | Driver: ${v.driverName} | Status: ${v.status}`
+      ).join('\n');
+
+      const tasksBlock = pendingTasks.slice(0, 15).map(t =>
+        `- ${t.title} | Lead: ${t.leadName} (${t.company}) | Due: ${t.dueDate} | Channel: ${t.channel} | Priority: ${t.priority}`
+      ).join('\n');
+
+      const proposalsBlock = proposals.slice(0, 15).map(p =>
+        `- #${p.id} | ${p.leadName} (${p.company}) | ${p.title} | ₹${Number(p.amount || 0).toLocaleString('en-IN')} | Status: ${p.status}`
+      ).join('\n');
+
+      const systemPrompt = `You are Zepaste AI Concierge, the intelligent assistant embedded inside Zepaste CRM (Luxury Wedding Convoys, Corporate Travel & VIP Event EV Fleet Management).
+Today's date: ${new Date().toISOString().split('T')[0]}.
+
+LIVE CRM SNAPSHOT:
+- Total Leads: ${leads.length}
+- Active Pipeline Value: ₹${pipelineVal.toLocaleString('en-IN')}
+- Confirmed Bookings (Won): ${bookedLeads.length} deals worth ₹${bookedRev.toLocaleString('en-IN')} (Win rate: ${leads.length ? Math.round((bookedLeads.length / leads.length) * 100) : 0}%)
+- Monthly Target: ₹${Number(cfg.monthlyTarget || 2500000).toLocaleString('en-IN')}
+- Advance Collected: ₹${totalAdvance.toLocaleString('en-IN')}
+- Proposals Sent: ${proposals.length}
+- Pending Tasks: ${pendingTasks.length}
+- Stages: ${stagesSummary}
+
+FLEET GARAGE (${fleet.length} vehicles):
+${fleetBlock || 'No vehicles'}
+
+PENDING FOLLOW-UP TASKS (${pendingTasks.length} total):
+${tasksBlock || 'None'}
+
+RECENT PROPOSALS (${proposals.length} total):
+${proposalsBlock || 'None'}
+
+LEADS DIRECTORY (top & matching leads):
+${leadsBlock || 'No leads'}
+
+INSTRUCTIONS:
+- Answer concisely, accurately, and professionally using ONLY the live CRM data above.
+- Format currency in Indian Rupees (₹) with commas.
+- If the user asks to draft a WhatsApp or Email message for a client/event, write a polished Zepaste-branded message.
+- Keep responses well-structured with bullet points and **bold** highlights.`;
+
+      const chatHistory = Array.isArray(history)
+        ? history.slice(-6).map(h => ({ role: h.role === 'user' ? 'user' : 'assistant', content: String(h.content || '') }))
+        : [];
+
+      const llmReply = await callGroqLLM(
+        [{ role: 'system', content: systemPrompt }, ...chatHistory, { role: 'user', content: text }],
+        apiKey,
+        cfg.groqModel || 'llama-3.3-70b-versatile'
+      );
+
+      return res.json({
+        reply: llmReply,
+        provider: 'groq',
+        leads: matchedLeads.slice(0, 5).map(l => ({ id: l.id, name: l.name, company: l.company }))
+      });
+    } catch (err) {
+      console.error('Groq LLM fallback triggered:', err.message);
+    }
   }
 
   // Action 2: Available Fleet / Vehicles

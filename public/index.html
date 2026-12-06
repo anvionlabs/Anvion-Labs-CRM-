@@ -2966,6 +2966,8 @@
     }
 
     // ZEPASTE AI CONCIERGE CHATBOT
+    let chatHistory = [];
+
     function toggleChatbot() {
       const win = document.getElementById('chatbot-window');
       win.classList.toggle('hidden');
@@ -3000,15 +3002,28 @@
           <div class="bg-slate-900 text-white rounded-2xl rounded-tr-sm px-3.5 py-2 max-w-[85%] shadow-xs">${msg.replace(/</g, '&lt;')}</div>
         </div>
       `);
+      const typingId = `typing-${Date.now()}`;
+      box.insertAdjacentHTML('beforeend', `
+        <div id="${typingId}" class="flex items-center gap-2 text-[11px] text-slate-400 italic pl-1">
+          <span class="w-2 h-2 rounded-full bg-zepgreen-500 animate-ping"></span>
+          <span>Zepaste AI thinking...</span>
+        </div>
+      `);
       box.scrollTop = box.scrollHeight;
 
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: msg })
+          body: JSON.stringify({ message: msg, history: chatHistory })
         });
         const data = await res.json();
+        document.getElementById(typingId)?.remove();
+
+        chatHistory.push({ role: 'user', content: msg });
+        chatHistory.push({ role: 'assistant', content: data.reply || '' });
+        if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+
         const leadChips = (data.leads || []).length
           ? `<div class="flex flex-wrap gap-1 pt-2 border-t border-slate-100 mt-2">${data.leads.map(l => `<button onclick="openLeadDrawer('${l.id}')" class="px-2 py-0.5 rounded-md bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 text-[10px] font-semibold border border-zepgreen-200 transition">Open ${l.name}</button>`).join('')}</div>`
           : '';
@@ -3028,6 +3043,7 @@
         box.scrollTop = box.scrollHeight;
         if (data.refresh) refreshAllData();
       } catch (err) {
+        document.getElementById(typingId)?.remove();
         box.insertAdjacentHTML('beforeend', `<div class="text-rose-500 text-[11px]">Error: ${err.message}</div>`);
       }
     }
