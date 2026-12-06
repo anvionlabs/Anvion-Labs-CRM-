@@ -698,56 +698,170 @@ app.get('/api/dashboard', (req, res) => {
   });
 });
 
-// CSV / Excel Upload
+// Smart Universal File Upload (CSV, Excel, TSV, TXT, JSON)
+function extractEmailFromText(str) {
+  const m = String(str || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  return m ? m[0].toLowerCase() : '';
+}
+
+function extractPhoneFromText(str) {
+  const s = String(str || '').trim();
+  if (!s || s.includes('@')) return '';
+  const digits = s.replace(/[^\d]/g, '');
+  if (digits.length >= 8 && digits.length <= 15) {
+    return normalizePhone(s);
+  }
+  const m = s.match(/(\+?\d[\d\s\-().]{7,16}\d)/);
+  if (m) {
+    const d = m[1].replace(/[^\d]/g, '');
+    if (d.length >= 8 && d.length <= 15) return normalizePhone(m[1]);
+  }
+  return '';
+}
+
 app.post('/api/upload', upload.single('file'), (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ error: 'Please select a CSV or Excel file to upload.' });
+      return res.status(400).json({ error: 'Please select a CSV, Excel, or text file to upload.' });
     }
 
-    const workbook = xlsx.readFile(req.file.path);
-    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rawRows = xlsx.utils.sheet_to_json(worksheet, { defval: '' });
+    const ext = path.extname(req.file.originalname || '').toLowerCase();
+    let rawRows = [];
+
+    if (ext === '.json') {
+      const parsed = JSON.parse(fs.readFileSync(req.file.path, 'utf8'));
+      rawRows = Array.isArray(parsed) ? parsed : (parsed.leads || parsed.data || []);
+    } else if (ext === '.txt') {
+      const lines = fs.readFileSync(req.file.path, 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      rawRows = lines.map(line => {
+        const parts = line.split(/[,\t|;]+/).map(p => p.trim());
+        const obj = {};
+        parts.forEach((p, idx) => { obj[`col_${idx}`] = p; });
+        return obj;
+      });
+    } else {
+      const workbook = xlsx.readFile(req.file.path, { raw: false });
+      for (const sheetName of workbook.SheetNames) {
+        const worksheet = workbook.Sheets[sheetName];
+        const matrix = xlsx.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+        if (!matrix || matrix.length === 0) continue;
+
+        // Locate real header row (handles title/blank rows above headers)
+        const headerKeywords = ['name', 'email', 'mail', 'phone', 'whatsapp', 'mobile', 'contact', 'company', 'organization', 'client', 'tel'];
+        let headerIdx = matrix.findIndex(r =>
+          Array.isArray(r) && r.some(cell => headerKeywords.some(kw => String(cell).toLowerCase().includes(kw)))
+        );
+        if (headerIdx === -1) headerIdx = 0;
+
+        const headers = matrix[headerIdx].map((h, idx) => String(h || '').trim() || `col_${idx}`);
+        const dataRows = matrix.slice(headerIdx + 1).filter(r => Array.isArray(r) && r.some(c => String(c).trim() !== ''));
+
+        if (dataRows.length > 0) {
+          rawRows = dataRows.map(r => {
+            const obj = {};
+            headers.forEach((h, idx) => { obj[h] = r[idx] !== undefined ? r[idx] : ''; });
+            return obj;
+          });
+          break;
+        }
+      }
+    }
 
     if (!rawRows || rawRows.length === 0) {
-      return res.status(400).json({ error: 'The uploaded spreadsheet appears to be empty.' });
+      return res.status(400).json({ error: 'No readable rows found in the uploaded file.' });
     }
 
     const extractedLeads = rawRows.map((row, index) => {
       const keys = Object.keys(row);
-      const findVal = (patterns) => {
-        for (const pattern of patterns) {
+      const findVal = (exactPatterns, fuzzyPatterns = []) => {
+        for (const pattern of exactPatterns) {
           const matchKey = keys.find(k => k.trim().toLowerCase() === pattern.toLowerCase());
-          if (matchKey && row[matchKey] !== undefined && row[matchKey] !== '') {
+          if (matchKey && row[matchKey] !== undefined && String(row[matchKey]).trim() !== '') {
+            return String(row[matchKey]).trim();
+          }
+        }
+        for (const pattern of fuzzyPatterns) {
+          const matchKey = keys.find(k => k.trim().toLowerCase().includes(pattern.toLowerCase()));
+          if (matchKey && row[matchKey] !== undefined && String(row[matchKey]).trim() !== '') {
             return String(row[matchKey]).trim();
           }
         }
         return '';
       };
 
-      const fullName = findVal(['name', 'full name', 'fullname', 'contact name', 'contact', 'client']);
-      let firstName = findVal(['firstname', 'first name', 'first']);
-      let lastName = findVal(['lastname', 'last name', 'last']);
+      const allValues = keys.map(k => String(row[k] ?? '').trim()).filter(Boolean);
+
+      // 1. Email (header match + cell regex fallback)
+      let email = findVal(['email', 'e-mail', 'mail', 'email address', 'work email'], ['email', 'e-mail', 'mail']).toLowerCase();
+      email = extractEmailFromText(email) || allValues.map(extractEmailFromText).find(Boolean) || '';
+
+      // 2. Phone / WhatsApp (header match + cell regex fallback)
+      let rawPhone = findVal(
+        ['whatsapp', 'whatsapp number', 'phone', 'phone number', 'mobile', 'mobile number', 'contact number', 'cell', 'tel'],
+        ['whatsapp', 'phone', 'mobile', 'tel', 'contact no', 'number']
+      );
+      let phone = extractPhoneFromText(rawPhone) || allValues.map(extractPhoneFromText).find(Boolean) || '';
+
+      // 3. Name (header match + fallback to first text cell or email username)
+      let fullName = findVal(
+        ['name', 'full name', 'fullname', 'contact name', 'client name', 'lead name', 'customer name', 'person', 'contact'],
+        ['full name', 'client', 'contact name', 'lead name', 'person', 'name']
+      );
+      let firstName = findVal(['firstname', 'first name', 'first'], ['first name', 'fname']);
+      let lastName = findVal(['lastname', 'last name', 'last'], ['last name', 'lname']);
+
+      // Avoid picking company column as name if header was fuzzy 'name'
+      const compHeaderVal = findVal(
+        ['company', 'company name', 'organization', 'organisation', 'business', 'firm', 'planner', 'agency', 'account'],
+        ['company', 'organization', 'organisation', 'business', 'firm', 'agency', 'planner']
+      );
+      if (fullName && compHeaderVal && fullName === compHeaderVal && !firstName) {
+        fullName = '';
+      }
+
       if (!firstName && fullName) {
-        const parts = fullName.split(' ');
+        const parts = fullName.split(/\s+/);
         firstName = parts[0];
         lastName = parts.slice(1).join(' ');
       }
+      if (!fullName && firstName) {
+        fullName = `${firstName} ${lastName}`.trim();
+      }
+      if (!fullName) {
+        const textCandidate = allValues.find(v => !extractEmailFromText(v) && !extractPhoneFromText(v) && v !== compHeaderVal && /[a-zA-Z]/.test(v));
+        if (textCandidate) {
+          fullName = textCandidate;
+          firstName = textCandidate.split(/\s+/)[0];
+          lastName = textCandidate.split(/\s+/).slice(1).join(' ');
+        } else if (email) {
+          const handle = email.split('@')[0].replace(/[._-]+/g, ' ');
+          fullName = handle.replace(/\b\w/g, c => c.toUpperCase());
+          firstName = fullName.split(' ')[0];
+        }
+      }
 
-      const email = findVal(['email', 'e-mail', 'mail', 'email address']).toLowerCase();
-      const rawPhone = findVal(['phone', 'whatsapp', 'mobile', 'cell', 'phone number', 'contact number', 'tel']);
-      const phone = normalizePhone(rawPhone);
-      const company = findVal(['company', 'organization', 'firm', 'planner', 'agency']) || 'Private Client';
-      const eventType = findVal(['eventtype', 'event type', 'event', 'category', 'service', 'occasion']) || 'Wedding';
-      const vehicleInterest = findVal(['vehicleinterest', 'vehicle interest', 'vehicle', 'car', 'fleet', 'cars']) || 'Luxury & EV Fleet';
-      const eventDate = findVal(['eventdate', 'event date', 'date']) || '';
-      const estValRaw = findVal(['estimatedvalue', 'estimated value', 'value', 'budget', 'amount']);
+      // 4. Company (header match + email domain fallback)
+      let company = compHeaderVal;
+      if (!company && email) {
+        const domain = email.split('@')[1] || '';
+        const freeDomains = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'yahoo.co.in'];
+        if (domain && !freeDomains.includes(domain)) {
+          const base = domain.split('.')[0];
+          company = base.charAt(0).toUpperCase() + base.slice(1);
+        }
+      }
+      if (!company) company = 'Private Client';
+
+      const eventType = findVal(['eventtype', 'event type', 'event', 'category', 'service', 'occasion'], ['event', 'category', 'service', 'occasion']) || 'Wedding';
+      const vehicleInterest = findVal(['vehicleinterest', 'vehicle interest', 'vehicle', 'car', 'fleet', 'cars'], ['vehicle', 'fleet', 'car']) || 'Luxury & EV Fleet';
+      const eventDate = findVal(['eventdate', 'event date', 'date'], ['event date']) || '';
+      const estValRaw = findVal(['estimatedvalue', 'estimated value', 'value', 'budget', 'amount'], ['value', 'budget', 'amount']);
       const estimatedValue = parseInt(String(estValRaw).replace(/[^\d]/g, ''), 10) || 250000;
-      const city = findVal(['city', 'location', 'region']) || 'Delhi NCR';
+      const city = findVal(['city', 'location', 'region'], ['city', 'location']) || 'Delhi NCR';
 
       return {
         id: `lead_${Date.now()}_${index}`,
-        name: fullName || (firstName ? `${firstName} ${lastName}`.trim() : 'Valued Client'),
+        name: fullName || 'Valued Client',
         firstName: firstName || 'Valued Client',
         lastName: lastName || '',
         email,
