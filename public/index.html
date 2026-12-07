@@ -2695,81 +2695,168 @@
       document.getElementById('btn-start-automation').setAttribute('disabled', 'true');
     }
 
+    let clientCampaign = {
+      status: 'idle',
+      total: 0,
+      processed: 0,
+      proposalsSent: 0,
+      followUpsSent: 0,
+      sentWhatsApp: 0,
+      sentEmail: 0,
+      logs: []
+    };
+
+    function renderMonitorState(d) {
+      const pct = d.total > 0 ? Math.round((d.processed / d.total) * 100) : 0;
+      const pill = document.getElementById('monitor-status-pill');
+      pill.innerText = d.status.toUpperCase();
+      pill.className = d.status === 'running'
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 animate-pulse'
+        : (d.status === 'completed'
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200');
+
+      document.getElementById('monitor-percent').innerText = `${pct}%`;
+      document.getElementById('monitor-ratio').innerText = `(${d.processed}/${d.total})`;
+      document.getElementById('monitor-proposals').innerText = d.proposalsSent;
+      document.getElementById('monitor-followups').innerText = d.followUpsSent;
+      document.getElementById('monitor-sent-wa').innerText = d.sentWhatsApp;
+      document.getElementById('monitor-sent-email').innerText = d.sentEmail;
+
+      const bar = document.getElementById('monitor-progress-bar');
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle('progress-shimmer', d.status === 'running');
+
+      document.getElementById('active-pulse').classList.toggle('hidden', d.status !== 'running');
+      document.getElementById('btn-pause').classList.toggle('hidden', d.status === 'paused');
+      document.getElementById('btn-resume').classList.toggle('hidden', d.status !== 'paused');
+
+      if (d.logs && d.logs.length) {
+        document.getElementById('terminal-logs').innerHTML = d.logs.map(l => {
+          const c = l.type === 'success' ? 'text-emerald-400' : (l.type === 'error' ? 'text-rose-400' : (l.type === 'warn' ? 'text-amber-300' : 'text-slate-300'));
+          return `<div class="${c}"><span class="text-slate-500">[${l.time}]</span> ${l.message}</div>`;
+        }).join('');
+      }
+    }
+
     async function startOutreachAutomation() {
       if (!extractedLeads.length) return showToast('Upload a CSV/Excel file first.', 'error');
+      if (clientCampaign.status === 'running') return showToast('A campaign is already running.', 'warn');
+
       const presetKey = document.getElementById('preset-selector').value;
-      const payload = {
-        campaignName: PRESETS[presetKey].title,
-        channels: document.getElementById('channel-select').value,
-        throttleSec: parseInt(document.getElementById('throttle-range').value, 10),
-        includeFollowUps: document.getElementById('toggle-followups').checked,
-        leads: extractedLeads,
-        templates: {
-          proposalTitle: PRESETS[presetKey].title,
-          whatsapp: document.getElementById('template-wa').value,
-          followUp1Wa: document.getElementById('template-fu1-wa').value,
-          emailSubject: document.getElementById('template-email-subject').value,
-          emailBody: document.getElementById('template-email-body').value,
-          followUp2Email: document.getElementById('template-fu2-email').value
-        }
+      const channels = document.getElementById('channel-select').value;
+      const throttleSec = Math.max(1, parseInt(document.getElementById('throttle-range').value, 10) || 2);
+      const includeFollowUps = document.getElementById('toggle-followups').checked;
+      const templates = {
+        proposalTitle: PRESETS[presetKey].title,
+        whatsapp: document.getElementById('template-wa').value,
+        followUp1Wa: document.getElementById('template-fu1-wa').value,
+        emailSubject: document.getElementById('template-email-subject').value,
+        emailBody: document.getElementById('template-email-body').value,
+        followUp2Email: document.getElementById('template-fu2-email').value
       };
 
-      const res = await fetch('/api/campaign/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) return showToast(data.error, 'error');
+      const queue = [...extractedLeads];
+      clientCampaign = {
+        status: 'running',
+        total: queue.length,
+        processed: 0,
+        proposalsSent: 0,
+        followUpsSent: 0,
+        sentWhatsApp: 0,
+        sentEmail: 0,
+        logs: [{ time: new Date().toLocaleTimeString(), message: `Started "${PRESETS[presetKey].title}" for ${queue.length} leads (${channels.toUpperCase()}).`, type: 'info' }]
+      };
+      renderMonitorState(clientCampaign);
       showToast('Proposal & Follow-up Automation started!', 'success');
-    }
 
-    let lastCampaignStatus = 'idle';
+      for (let i = 0; i < queue.length; i++) {
+        while (clientCampaign.status === 'paused') {
+          await new Promise(r => setTimeout(r, 400));
+        }
+        if (clientCampaign.status === 'stopped') break;
+
+        try {
+          const res = await fetch('/api/campaign/step', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              lead: queue[i],
+              channels,
+              includeFollowUps,
+              templates,
+              itemNum: i + 1,
+              total: queue.length
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            clientCampaign.proposalsSent += data.proposalsSent || 0;
+            clientCampaign.followUpsSent += data.followUpsSent || 0;
+            clientCampaign.sentWhatsApp += data.sentWhatsApp || 0;
+            clientCampaign.sentEmail += data.sentEmail || 0;
+            (data.logs || []).slice().reverse().forEach(l => clientCampaign.logs.unshift(l));
+            if (clientCampaign.logs.length > 200) clientCampaign.logs.length = 200;
+          } else {
+            clientCampaign.logs.unshift({ time: new Date().toLocaleTimeString(), message: `[${i + 1}/${queue.length}] Error: ${data.error || 'Step failed'}`, type: 'error' });
+          }
+        } catch (err) {
+          clientCampaign.logs.unshift({ time: new Date().toLocaleTimeString(), message: `[${i + 1}/${queue.length}] Network error: ${err.message}`, type: 'error' });
+        }
+
+        clientCampaign.processed++;
+        renderMonitorState(clientCampaign);
+
+        if (i % 3 === 0 || i === queue.length - 1) {
+          fetchProposals();
+        }
+
+        if (i < queue.length - 1 && clientCampaign.status === 'running') {
+          await new Promise(r => setTimeout(r, throttleSec * 1000));
+        }
+      }
+
+      if (clientCampaign.status === 'running') {
+        clientCampaign.status = 'completed';
+        clientCampaign.logs.unshift({
+          time: new Date().toLocaleTimeString(),
+          message: `Automation complete! Proposals Sent: ${clientCampaign.proposalsSent}, Automated Follow-ups Sent: ${clientCampaign.followUpsSent}.`,
+          type: 'success'
+        });
+        renderMonitorState(clientCampaign);
+        showToast('All proposals & follow-ups dispatched!', 'success');
+      }
+      refreshAllData();
+    }
 
     async function pollCampaignStatus() {
-      try {
-        const res = await fetch('/api/campaign/status');
-        const d = await res.json();
-        const pill = document.getElementById('monitor-status-pill');
-        pill.innerText = d.status.toUpperCase();
-        pill.className = d.status === 'running'
-          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 animate-pulse'
-          : (d.status === 'completed'
-            ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200'
-            : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200');
-
-        document.getElementById('monitor-percent').innerText = `${d.progressPercent}%`;
-        document.getElementById('monitor-ratio').innerText = `(${d.processed}/${d.total})`;
-        document.getElementById('monitor-proposals').innerText = d.proposalsSent;
-        document.getElementById('monitor-followups').innerText = d.followUpsSent;
-        document.getElementById('monitor-sent-wa').innerText = d.sentWhatsApp;
-        document.getElementById('monitor-sent-email').innerText = d.sentEmail;
-
-        const bar = document.getElementById('monitor-progress-bar');
-        bar.style.width = `${d.progressPercent}%`;
-        bar.classList.toggle('progress-shimmer', d.status === 'running');
-
-        document.getElementById('active-pulse').classList.toggle('hidden', d.status !== 'running');
-        document.getElementById('btn-pause').classList.toggle('hidden', d.status === 'paused');
-        document.getElementById('btn-resume').classList.toggle('hidden', d.status !== 'paused');
-
-        if (d.logs && d.logs.length) {
-          document.getElementById('terminal-logs').innerHTML = d.logs.map(l => {
-            const c = l.type === 'success' ? 'text-emerald-400' : (l.type === 'error' ? 'text-rose-400' : (l.type === 'warn' ? 'text-amber-300' : 'text-slate-300'));
-            return `<div class="${c}"><span class="text-slate-500">[${l.time}]</span> ${l.message}</div>`;
-          }).join('');
-        }
-        if (d.status === 'running' || (d.status === 'completed' && lastCampaignStatus !== 'completed')) {
-          fetchProposals();
-          fetchDashboard();
-        }
-        lastCampaignStatus = d.status;
-      } catch (e) {}
+      // Only poll server if client-side runner is idle (e.g. background campaign started elsewhere)
+      if (clientCampaign.status !== 'idle') return;
     }
 
-    async function pauseCampaign() { await fetch('/api/campaign/pause', { method: 'POST' }); pollCampaignStatus(); }
-    async function resumeCampaign() { await fetch('/api/campaign/resume', { method: 'POST' }); pollCampaignStatus(); }
-    async function stopCampaign() { await fetch('/api/campaign/stop', { method: 'POST' }); pollCampaignStatus(); }
+    function pauseCampaign() {
+      if (clientCampaign.status === 'running') {
+        clientCampaign.status = 'paused';
+        clientCampaign.logs.unshift({ time: new Date().toLocaleTimeString(), message: 'Automation paused by operator.', type: 'warn' });
+        renderMonitorState(clientCampaign);
+      }
+    }
+
+    function resumeCampaign() {
+      if (clientCampaign.status === 'paused') {
+        clientCampaign.status = 'running';
+        clientCampaign.logs.unshift({ time: new Date().toLocaleTimeString(), message: 'Automation resumed.', type: 'info' });
+        renderMonitorState(clientCampaign);
+      }
+    }
+
+    function stopCampaign() {
+      if (clientCampaign.status === 'running' || clientCampaign.status === 'paused') {
+        clientCampaign.status = 'stopped';
+        clientCampaign.logs.unshift({ time: new Date().toLocaleTimeString(), message: 'Automation stopped by operator.', type: 'warn' });
+        renderMonitorState(clientCampaign);
+      }
+    }
 
     async function fetchProposals() {
       const res = await fetch(`/api/proposals?${getGlobalPeriodQuery()}`);

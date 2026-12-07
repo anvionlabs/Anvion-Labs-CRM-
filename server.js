@@ -304,6 +304,181 @@ function appendTimeline(lead, entry) {
   });
 }
 
+async function executeSingleLeadStep(lead, campaignCfg, itemNum, total, config) {
+  const stepLogs = [];
+  const logStep = (message, type = 'info') => {
+    const entry = { time: new Date().toLocaleTimeString(), message, type };
+    stepLogs.push(entry);
+    addLog(message, type);
+  };
+
+  logStep(`[${itemNum}/${total}] Sending Proposal to ${lead.name} (${lead.company}) — ${lead.eventType || 'Event Fleet'}`, 'info');
+
+  let waSuccess = false;
+  let emailSuccess = false;
+  let sentWhatsApp = 0;
+  let sentEmail = 0;
+  let proposalsSent = 0;
+  let followUpsSent = 0;
+  let failed = 0;
+  let createdProposal = null;
+
+  if (campaignCfg.channels === 'both' || campaignCfg.channels === 'whatsapp') {
+    if (lead.phone) {
+      try {
+        const waMsg = renderTemplate(campaignCfg.templates.whatsapp, lead);
+        await dispatchWhatsApp(lead, waMsg, config);
+        waSuccess = true;
+        sentWhatsApp++;
+        lead.whatsappStatus = 'Delivered';
+        logStep(`  -> WhatsApp Proposal delivered to ${lead.phone}`, 'success');
+      } catch (err) {
+        lead.whatsappStatus = 'Failed';
+        logStep(`  -> WhatsApp failed for ${lead.phone}: ${err.message}`, 'error');
+      }
+    } else {
+      lead.whatsappStatus = 'Skipped (No Phone)';
+      logStep(`  -> Skipped WhatsApp: Missing phone number`, 'warn');
+    }
+  }
+
+  if (campaignCfg.channels === 'both' || campaignCfg.channels === 'email') {
+    if (lead.email) {
+      try {
+        const subject = renderTemplate(campaignCfg.templates.emailSubject, lead);
+        const body = renderTemplate(campaignCfg.templates.emailBody, lead);
+        await dispatchEmail(lead, subject, body, config);
+        emailSuccess = true;
+        sentEmail++;
+        lead.emailStatus = 'Sent';
+        logStep(`  -> Email Proposal sent to ${lead.email}`, 'success');
+      } catch (err) {
+        lead.emailStatus = 'Failed';
+        logStep(`  -> Email failed for ${lead.email}: ${err.message}`, 'error');
+      }
+    } else {
+      lead.emailStatus = 'Skipped (No Email)';
+      logStep(`  -> Skipped Email: Missing email address`, 'warn');
+    }
+  }
+
+  const proposalId = `ZP-${Math.floor(105 + Math.random() * 890)}`;
+  const channelLabel = waSuccess && emailSuccess ? 'Email & WhatsApp' : (waSuccess ? 'WhatsApp' : (emailSuccess ? 'Email' : 'None'));
+
+  if (waSuccess || emailSuccess) {
+    proposalsSent++;
+    lead.proposalsSent = (lead.proposalsSent || 0) + 1;
+    lead.crmStatus = 'Proposal Sent';
+    lead.lastContacted = new Date().toISOString();
+
+    appendTimeline(lead, {
+      type: 'proposal',
+      channel: channelLabel,
+      title: `Proposal #${proposalId} Sent`,
+      detail: `${campaignCfg.templates.proposalTitle || 'Fleet Proposal'} dispatched to ${lead.email || lead.phone}.`
+    });
+
+    const proposals = readJSON(PROPOSALS_FILE, []);
+    let followUpCount = 0;
+
+    if (campaignCfg.includeFollowUps) {
+      if (lead.phone && (campaignCfg.channels === 'both' || campaignCfg.channels === 'whatsapp') && campaignCfg.templates.followUp1Wa) {
+        try {
+          const fu1 = renderTemplate(campaignCfg.templates.followUp1Wa, lead);
+          await dispatchWhatsApp(lead, fu1, config);
+          sentWhatsApp++;
+          followUpsSent++;
+          followUpCount++;
+          lead.followUpsSent = (lead.followUpsSent || 0) + 1;
+          lead.crmStatus = 'Follow-up 1';
+          appendTimeline(lead, {
+            type: 'followup',
+            channel: 'WhatsApp',
+            title: `Automated Follow-up #1 Sent`,
+            detail: `Follow-up reminder delivered via WhatsApp to ${lead.phone}.`
+          });
+          logStep(`  -> Automated Follow-up #1 (WhatsApp) sent to ${lead.phone}`, 'success');
+        } catch (err) {
+          logStep(`  -> Follow-up #1 failed: ${err.message}`, 'warn');
+        }
+      }
+
+      if (lead.email && (campaignCfg.channels === 'both' || campaignCfg.channels === 'email') && campaignCfg.templates.followUp2Email) {
+        try {
+          const fu2 = renderTemplate(campaignCfg.templates.followUp2Email, lead);
+          await dispatchEmail(lead, `Re: ${renderTemplate(campaignCfg.templates.emailSubject, lead)}`, fu2, config);
+          sentEmail++;
+          followUpsSent++;
+          followUpCount++;
+          lead.followUpsSent = (lead.followUpsSent || 0) + 1;
+          lead.crmStatus = 'Follow-up 2';
+          appendTimeline(lead, {
+            type: 'followup',
+            channel: 'Email',
+            title: `Automated Follow-up #2 Sent`,
+            detail: `Follow-up email sent to ${lead.email}.`
+          });
+          logStep(`  -> Automated Follow-up #2 (Email) sent to ${lead.email}`, 'success');
+        } catch (err) {
+          logStep(`  -> Follow-up #2 failed: ${err.message}`, 'warn');
+        }
+      }
+    }
+
+    createdProposal = {
+      id: proposalId,
+      leadId: lead.id,
+      leadName: lead.name,
+      company: lead.company,
+      title: campaignCfg.templates.proposalTitle || `${lead.eventType} Fleet Proposal`,
+      eventType: lead.eventType || 'Event',
+      amount: Number(lead.estimatedValue) || 250000,
+      channel: channelLabel,
+      status: followUpCount > 0 ? 'Follow-up Sent' : 'Sent',
+      followUpsCount: followUpCount,
+      sentAt: new Date().toISOString()
+    };
+    proposals.unshift(createdProposal);
+    writeJSON(PROPOSALS_FILE, proposals);
+
+    const tasks = readJSON(TASKS_FILE, []);
+    tasks.unshift({
+      id: `task_${Date.now()}_${Math.floor(Math.random() * 100)}`,
+      leadId: lead.id,
+      leadName: lead.name,
+      company: lead.company,
+      title: `Confirm fleet availability & booking deposit for ${lead.eventType || 'event'}`,
+      dueDate: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0],
+      channel: channelLabel,
+      priority: 'High',
+      completed: false,
+      automated: true
+    });
+    writeJSON(TASKS_FILE, tasks);
+  } else {
+    failed++;
+  }
+
+  const allLeads = readJSON(LEADS_FILE, []);
+  const idx = allLeads.findIndex(l => l.id === lead.id);
+  if (idx >= 0) {
+    allLeads[idx] = { ...allLeads[idx], ...lead };
+  } else {
+    allLeads.unshift(lead);
+  }
+  writeJSON(LEADS_FILE, allLeads);
+
+  return {
+    logs: stepLogs,
+    proposalsSent,
+    followUpsSent,
+    sentWhatsApp,
+    sentEmail,
+    failed,
+    proposal: createdProposal
+  };
+}
+
 async function processCampaignQueue() {
   if (activeCampaign.status !== 'running') return;
   const config = getConfig();
@@ -967,6 +1142,29 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
   } catch (err) {
     console.error('Upload parsing error:', err);
     res.status(500).json({ error: `Failed to parse file: ${err.message}` });
+  }
+});
+
+// Serverless-safe single-lead campaign step endpoint
+app.post('/api/campaign/step', async (req, res) => {
+  const { lead, channels, includeFollowUps, templates, itemNum, total } = req.body;
+  if (!lead) return res.status(400).json({ error: 'Lead is required.' });
+  try {
+    const config = getConfig();
+    const result = await executeSingleLeadStep(
+      lead,
+      {
+        channels: channels || 'both',
+        includeFollowUps: includeFollowUps !== false,
+        templates: templates || {}
+      },
+      itemNum || 1,
+      total || 1,
+      config
+    );
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
