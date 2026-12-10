@@ -35,6 +35,20 @@ const PROPOSALS_FILE = path.join(DATA_DIR, 'proposals.json');
 const TASKS_FILE = path.join(DATA_DIR, 'tasks.json');
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 const FLEET_FILE = path.join(DATA_DIR, 'fleet.json');
+const TEAM_FILE = path.join(DATA_DIR, 'team.json');
+
+const DEFAULT_TEAM = [
+  { id: 'tm_admin', name: 'Anvion Admin', email: 'anvion.lab@gmail.com', role: 'Admin', status: 'Active' },
+  { id: 'tm_sales1', name: 'Priya Mehta', email: 'priya@zepaste.com', role: 'Sales Executive', status: 'Active' },
+  { id: 'tm_fleet1', name: 'Rohan Kapoor', email: 'rohan@zepaste.com', role: 'Fleet Manager', status: 'Active' }
+];
+
+function getTeam() {
+  const saved = readJSON(TEAM_FILE, null);
+  if (Array.isArray(saved) && saved.length) return saved;
+  writeJSON(TEAM_FILE, DEFAULT_TEAM);
+  return DEFAULT_TEAM;
+}
 
 const DEFAULT_FLEET = [
   { id: 'veh_1', name: 'Mercedes-Benz E-Class LWB', category: 'Luxury Sedan', regNo: 'DL-01-ZP-1001', seats: 4, ratePerDay: 24000, city: 'Delhi NCR', driverName: 'Rajesh Sharma', driverPhone: '+919811001001', status: 'Available' },
@@ -1631,6 +1645,34 @@ app.delete('/api/fleet/:id', (req, res) => {
   const fleet = getFleet();
   const next = fleet.filter(v => v.id !== req.params.id);
   writeJSON(FLEET_FILE, next);
+  res.json({ success: true });
+});
+
+// Admin & Team Management
+app.get('/api/team', (req, res) => {
+  res.json({ team: getTeam() });
+});
+
+app.post('/api/team', (req, res) => {
+  const { name, email, role } = req.body;
+  if (!name) return res.status(400).json({ error: 'Member name is required.' });
+  const team = getTeam();
+  const member = {
+    id: `tm_${Date.now()}`,
+    name,
+    email: (email || '').toLowerCase(),
+    role: role || 'Sales Executive',
+    status: 'Active'
+  };
+  team.push(member);
+  writeJSON(TEAM_FILE, team);
+  res.json({ success: true, member });
+});
+
+app.delete('/api/team/:id', (req, res) => {
+  const team = getTeam();
+  const next = team.filter(m => m.id !== req.params.id);
+  writeJSON(TEAM_FILE, next);
   res.json({ success: true });
 });
 

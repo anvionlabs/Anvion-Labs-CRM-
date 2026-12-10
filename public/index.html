@@ -223,27 +223,50 @@
               <span>Integrations</span>
             </span>
           </button>
+
+          <button onclick="switchTab('team')" id="tab-btn-team" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Admin & Team</span>
+            </span>
+            <span id="team-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+          </button>
         </nav>
       </div>
     </div>
 
-    <!-- Bottom Quick Action Card -->
-    <div class="p-4 m-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2 text-xs font-semibold text-white">
-          <span class="relative flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-zepgreen-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-zepgreen-500"></span>
-          </span>
-          <span>Omnichannel Ready</span>
+    <!-- Bottom Quick Action Card + Admin/Team Switcher -->
+    <div class="p-4 space-y-3 border-t border-slate-800/80">
+      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs font-semibold text-white">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-zepgreen-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-zepgreen-500"></span>
+            </span>
+            <span>Omnichannel Ready</span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400">WA + SMTP</span>
         </div>
-        <span class="text-[10px] font-mono text-slate-400">WA + SMTP</span>
+        <button onclick="switchTab('proposals')" class="w-full py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Launch Campaign</span>
+        </button>
       </div>
-      <p class="text-[11px] text-slate-400 leading-relaxed">Upload CSV/Excel lead lists to dispatch fleet quotes & follow-ups.</p>
-      <button onclick="switchTab('proposals')" class="w-full py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-1.5">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-        <span>Launch Campaign</span>
-      </button>
+
+      <!-- Active Admin / Team Switcher -->
+      <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="active-user-avatar" class="w-7 h-7 rounded-lg brand-gradient text-white text-[10px] font-bold flex items-center justify-center shrink-0">AA</div>
+          <div class="min-w-0">
+            <select id="active-operator-select" onchange="switchActiveOperator(this.value)" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer w-full truncate"></select>
+            <p id="active-operator-role" class="text-[10px] text-zepgreen-400 font-semibold truncate">Admin</p>
+          </div>
+        </div>
+        <button onclick="switchTab('team')" title="Manage Admin & Team" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+          <i data-lucide="users-round" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -1093,6 +1116,51 @@
         </div>
       </div>
 
+      <!-- ======================================================== -->
+      <!-- TAB 6: ADMIN & TEAM MANAGEMENT -->
+      <!-- ======================================================== -->
+      <div id="tab-team" class="tab-content tab-animate hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Add Team Member & Admin Controls -->
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-5">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-sm font-bold text-slate-900">Add Team Member</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Grant Admin, Sales Executive, or Fleet Manager access</p>
+            </div>
+            <div class="space-y-3 text-xs">
+              <input type="text" id="team-new-name" placeholder="Full Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-zepgreen-500">
+              <input type="email" id="team-new-email" placeholder="Work Email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-zepgreen-500">
+              <select id="team-new-role" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+                <option value="Admin">Admin</option>
+                <option value="Sales Executive" selected>Sales Executive</option>
+                <option value="Fleet Manager">Fleet Manager</option>
+              </select>
+              <button onclick="addTeamMember()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+ Add Member</button>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-2.5 text-xs">
+              <h3 class="font-bold text-slate-900">Admin Monthly Target (₹)</h3>
+              <div class="flex items-center gap-2">
+                <input type="number" id="admin-monthly-target" value="2500000" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono font-semibold focus:outline-none focus:border-zepgreen-500">
+                <button onclick="saveMonthlyTarget()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">Update</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Team Directory & Performance Leaderboard -->
+          <div class="lg:col-span-2 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Team Directory & Sales Leaderboard</h2>
+                <p class="text-[11px] text-slate-500">Assigned deals, active pipeline & booked revenue per member</p>
+              </div>
+              <span id="team-active-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Admin View</span>
+            </div>
+            <div id="team-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
     </main>
   </div>
 
@@ -1202,6 +1270,12 @@
               <option value="">Unassigned</option>
             </select>
           </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Assigned Owner (Admin / Team)</label>
+          <select id="drawer-owner-select" onchange="assignLeadOwner(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <option value="">Unassigned</option>
+          </select>
         </div>
 
         <!-- ROW 5: LEADS BY SOURCE BREAKDOWN -->
@@ -1509,7 +1583,8 @@
       fleet: { title: 'Fleet Garage & Dispatch Master', subtitle: 'Manage luxury & EV vehicles, daily rates, and chauffeur assignments' },
       proposals: { title: 'Proposals & Follow-up Automation', subtitle: 'Extract spreadsheets and orchestrate multi-channel Email & WhatsApp quotes' },
       tasks: { title: 'Follow-up Task Management', subtitle: 'Track automated nudges, executive callbacks & booking confirmations' },
-      settings: { title: 'Channel Integrations', subtitle: 'Configure WhatsApp Cloud API, Twilio & SMTP email delivery' }
+      settings: { title: 'Channel Integrations', subtitle: 'Configure WhatsApp Cloud API, Twilio & SMTP email delivery' },
+      team: { title: 'Admin & Team Management', subtitle: 'Manage team roles, lead ownership, and monthly revenue targets' }
     };
 
     const PRESETS = {
@@ -1543,6 +1618,8 @@
     let allProposals = [];
     let allTasks = [];
     let allFleet = [];
+    let allTeam = [];
+    let activeOperatorId = 'tm_admin';
     let extractedLeads = [];
     let selectedLeadIds = new Set();
     let currentDrawerLeadId = null;
@@ -1587,7 +1664,7 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchConfig()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig()]);
     }
 
     function switchTab(tabId) {
@@ -1625,6 +1702,7 @@
       if (tabId === 'accounts') renderAccounts();
       if (tabId === 'calendar') renderCalendar();
       if (tabId === 'fleet') fetchFleet();
+      if (tabId === 'team') fetchTeam();
       if (tabId === 'proposals') fetchProposals();
       if (tabId === 'tasks') fetchTasks();
       // Lead Acquisition by Source
@@ -2512,6 +2590,9 @@
       const fleetSel = document.getElementById('drawer-fleet-select');
       fleetSel.innerHTML = `<option value="">Unassigned</option>` +
         allFleet.map(v => `<option value="${v.id}" ${lead.assignedFleetId === v.id ? 'selected' : ''}>${v.name} (${v.status})</option>`).join('');
+      const ownerSel = document.getElementById('drawer-owner-select');
+      ownerSel.innerHTML = `<option value="">Unassigned</option>` +
+        allTeam.map(m => `<option value="${m.name}" ${lead.assignedTo === m.name ? 'selected' : ''}>${m.name} (${m.role})</option>`).join('');
       document.getElementById('drawer-wa-btn').href = lead.phone
         ? `https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello ' + (lead.firstName || lead.name) + ', following up from Zepaste Fleet Concierge.')}`
         : '#';
@@ -3228,6 +3309,125 @@
       a.href = encodeURI(csv);
       a.download = `zepaste_crm_leads_${Date.now()}.csv`;
       a.click();
+    }
+
+    // ADMIN & TEAM MANAGEMENT
+    async function fetchTeam() {
+      try {
+        const res = await fetch('/api/team');
+        const data = await res.json();
+        allTeam = data.team || [];
+        document.getElementById('team-count-badge').innerText = allTeam.length;
+        const opSel = document.getElementById('active-operator-select');
+        if (opSel) {
+          opSel.innerHTML = allTeam.map(m => `<option value="${m.id}" ${m.id === activeOperatorId ? 'selected' : ''}>${m.name}</option>`).join('');
+          const cur = allTeam.find(m => m.id === activeOperatorId) || allTeam[0];
+          if (cur) {
+            document.getElementById('active-user-avatar').innerText = getInitials(cur.name);
+            document.getElementById('active-operator-role').innerText = cur.role;
+            document.getElementById('team-active-pill').innerText = `${cur.role} View`;
+          }
+        }
+        renderTeam();
+      } catch (e) {}
+    }
+
+    function switchActiveOperator(id) {
+      activeOperatorId = id;
+      const cur = allTeam.find(m => m.id === id);
+      if (cur) {
+        document.getElementById('active-user-avatar').innerText = getInitials(cur.name);
+        document.getElementById('active-operator-role').innerText = cur.role;
+        document.getElementById('team-active-pill').innerText = `${cur.role} View`;
+        showToast(`Switched to ${cur.name} (${cur.role})`, 'info');
+      }
+    }
+
+    function renderTeam() {
+      const list = document.getElementById('team-list');
+      if (!list) return;
+      list.innerHTML = allTeam.map(m => {
+        const owned = allLeads.filter(l => l.assignedTo === m.name);
+        const pipeVal = owned.filter(l => l.crmStatus !== 'Lost').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+        const wonVal = owned.filter(l => l.crmStatus === 'Booked / Won').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+        const roleBadge = m.role === 'Admin'
+          ? 'bg-slate-900 text-white'
+          : (m.role === 'Fleet Manager' ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200');
+        return `
+          <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl brand-gradient text-white font-bold text-xs flex items-center justify-center shrink-0">${getInitials(m.name)}</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-900">${m.name}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${roleBadge}">${m.role}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 font-mono">${m.email || 'No email'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-5 text-xs">
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Assigned Deals</span>
+                <span class="font-mono font-bold text-slate-900">${owned.length} (₹${pipeVal.toLocaleString('en-IN')})</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Won</span>
+                <span class="font-mono font-bold text-zepgreen-700">₹${wonVal.toLocaleString('en-IN')}</span>
+              </div>
+              ${m.role !== 'Admin' ? `<button onclick="deleteTeamMember('${m.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    async function addTeamMember() {
+      const name = document.getElementById('team-new-name').value.trim();
+      if (!name) return showToast('Enter member name', 'error');
+      const res = await fetch('/api/team', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email: document.getElementById('team-new-email').value.trim(),
+          role: document.getElementById('team-new-role').value
+        })
+      });
+      if (res.ok) {
+        document.getElementById('team-new-name').value = '';
+        document.getElementById('team-new-email').value = '';
+        showToast('Team member added!', 'success');
+        fetchTeam();
+      }
+    }
+
+    async function deleteTeamMember(id) {
+      await fetch(`/api/team/${id}`, { method: 'DELETE' });
+      showToast('Member removed', 'info');
+      fetchTeam();
+    }
+
+    async function assignLeadOwner(assignedTo) {
+      if (!currentDrawerLeadId) return;
+      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assignedTo })
+      });
+      showToast(assignedTo ? `Assigned to ${assignedTo}` : 'Owner unassigned', 'success');
+      refreshAllData();
+    }
+
+    async function saveMonthlyTarget() {
+      const monthlyTarget = parseInt(document.getElementById('admin-monthly-target').value, 10) || 2500000;
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ monthlyTarget })
+      });
+      showToast(`Monthly target updated to ₹${monthlyTarget.toLocaleString('en-IN')}`, 'success');
+      fetchDashboard();
     }
 
     // SETTINGS
