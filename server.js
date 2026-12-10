@@ -735,6 +735,26 @@ app.get('/api/dashboard', (req, res) => {
     eventMap[type].value += Number(l.estimatedValue) || 0;
   });
 
+  // Lead Source breakdown
+  const LEAD_SOURCES = [
+    'Website Form',
+    'Meta Ads (CSV)',
+    'Google Ads (CSV)',
+    'Referral',
+    'Channel Partner',
+    'Walk-in',
+    'CSV Import',
+    'Simulated Discovery'
+  ];
+  const sourceBreakdown = LEAD_SOURCES.map(source => {
+    const matching = leads.filter(l => (l.source || 'CSV Import') === source);
+    return {
+      source,
+      count: matching.length,
+      value: matching.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0)
+    };
+  });
+
   // Recent communication timeline across all leads
   const recentTimeline = [];
   leads.forEach(l => {
@@ -910,6 +930,7 @@ app.get('/api/dashboard', (req, res) => {
     },
     stageBreakdown,
     eventBreakdown: Object.values(eventMap),
+    sourceBreakdown,
     revenueCurve: {
       daily: dailyCurve,
       monthly: monthlyCurve,
@@ -1080,6 +1101,7 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
       const estValRaw = findVal(['estimatedvalue', 'estimated value', 'value', 'budget', 'amount'], ['value', 'budget', 'amount']);
       const estimatedValue = parseInt(String(estValRaw).replace(/[^\d]/g, ''), 10) || 250000;
       const city = findVal(['city', 'location', 'region'], ['city', 'location']) || 'Delhi NCR';
+      const source = findVal(['source', 'lead source', 'channel', 'origin'], ['source', 'origin']) || req.body?.source || 'CSV Import';
 
       return {
         id: `lead_${Date.now()}_${index}`,
@@ -1094,6 +1116,7 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
         eventDate,
         estimatedValue,
         city,
+        source,
         crmStatus: 'New Inquiry',
         proposalsSent: 0,
         followUpsSent: 0,
@@ -1253,7 +1276,7 @@ app.get('/api/leads', (req, res) => {
 });
 
 app.post('/api/leads', (req, res) => {
-  const { name, company, email, phone, eventType, vehicleInterest, eventDate, estimatedValue, city } = req.body;
+  const { name, company, email, phone, eventType, vehicleInterest, eventDate, estimatedValue, city, source } = req.body;
   if (!name || (!email && !phone)) {
     return res.status(400).json({ error: 'Name and at least an email or phone number are required.' });
   }
@@ -1271,6 +1294,7 @@ app.post('/api/leads', (req, res) => {
     eventDate: eventDate || '',
     estimatedValue: parseInt(estimatedValue, 10) || 250000,
     city: city || 'Delhi NCR',
+    source: source || 'Walk-in',
     crmStatus: 'New Inquiry',
     proposalsSent: 0,
     followUpsSent: 0,
@@ -1341,7 +1365,7 @@ app.put('/api/leads/:id', (req, res) => {
   const lead = leads.find(l => l.id === req.params.id);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
-  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'city', 'crmStatus', 'notes', 'priority', 'paymentStatus', 'assignedFleetId', 'assignedTo', 'lostReason'];
+  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'city', 'source', 'crmStatus', 'notes', 'priority', 'paymentStatus', 'assignedFleetId', 'assignedTo', 'lostReason'];
   fields.forEach(f => {
     if (req.body[f] !== undefined) {
       lead[f] = f === 'phone' ? normalizePhone(req.body[f]) : (f === 'email' ? String(req.body[f]).toLowerCase() : req.body[f]);

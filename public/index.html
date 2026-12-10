@@ -561,6 +561,17 @@
               <option value="Corporate Event">Corporate Event</option>
               <option value="Other Event">Other Event</option>
             </select>
+            <select id="lead-filter-source" onchange="renderPipelineAndTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-zepgreen-500">
+              <option value="all">All Sources</option>
+              <option value="Website Form">Website Form</option>
+              <option value="Meta Ads (CSV)">Meta Ads (CSV)</option>
+              <option value="Google Ads (CSV)">Google Ads (CSV)</option>
+              <option value="Referral">Referral</option>
+              <option value="Channel Partner">Channel Partner</option>
+              <option value="Walk-in">Walk-in</option>
+              <option value="CSV Import">CSV Import</option>
+              <option value="Simulated Discovery">Simulated Discovery</option>
+            </select>
             <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition flex items-center gap-1.5">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Add Lead</span>
@@ -700,6 +711,20 @@
                   <span>Upload Lead List</span>
                 </h2>
                 <span class="text-[10px] font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">.CSV / .XLSX / .TXT</span>
+              </div>
+
+              <div class="mb-3">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lead Source Tag</label>
+                <select id="upload-source-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
+                  <option value="CSV Import">CSV Import</option>
+                  <option value="Meta Ads (CSV)">Meta Ads (CSV)</option>
+                  <option value="Google Ads (CSV)">Google Ads (CSV)</option>
+                  <option value="Website Form">Website Form</option>
+                  <option value="Referral">Referral</option>
+                  <option value="Channel Partner">Channel Partner</option>
+                  <option value="Walk-in">Walk-in</option>
+                  <option value="Simulated Discovery">Simulated Discovery</option>
+                </select>
               </div>
 
               <div id="dropzone" class="border-2 border-dashed border-slate-300 hover:border-zepgreen-500 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50/70 hover:bg-zepgreen-50/40 group">
@@ -1126,6 +1151,19 @@
             </select>
           </div>
         </div>
+        <div>
+          <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Lead Source</label>
+          <select id="drawer-source-select" onchange="updateLeadSource(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <option value="Website Form">Website Form</option>
+            <option value="Meta Ads (CSV)">Meta Ads (CSV)</option>
+            <option value="Google Ads (CSV)">Google Ads (CSV)</option>
+            <option value="Referral">Referral</option>
+            <option value="Channel Partner">Channel Partner</option>
+            <option value="Walk-in">Walk-in</option>
+            <option value="CSV Import">CSV Import</option>
+            <option value="Simulated Discovery">Simulated Discovery</option>
+          </select>
+        </div>
 
         <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
           <div class="min-w-0">
@@ -1164,6 +1202,21 @@
               <option value="">Unassigned</option>
             </select>
           </div>
+        </div>
+
+        <!-- ROW 5: LEADS BY SOURCE BREAKDOWN -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="share-2" class="w-4 h-4 text-zepgreen-600"></i>
+                <span>Lead Acquisition by Source</span>
+              </h2>
+              <p class="text-[11px] text-slate-500">Click any source to filter Leads & Pipeline</p>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">8 Channels</span>
+          </div>
+          <div id="analytics-sources" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div>
         </div>
       </div>
 
@@ -1251,6 +1304,19 @@
         <div class="grid grid-cols-2 gap-2.5">
           <input type="text" id="new-lead-vehicle" placeholder="Fleet Requirement (e.g. 10 EV Sedans)" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
           <input type="date" id="new-lead-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lead Source</label>
+          <select id="new-lead-source" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <option value="Website Form">Website Form</option>
+            <option value="Meta Ads (CSV)">Meta Ads (CSV)</option>
+            <option value="Google Ads (CSV)">Google Ads (CSV)</option>
+            <option value="Referral">Referral</option>
+            <option value="Channel Partner">Channel Partner</option>
+            <option value="Walk-in" selected>Walk-in</option>
+            <option value="CSV Import">CSV Import</option>
+            <option value="Simulated Discovery">Simulated Discovery</option>
+          </select>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -1372,6 +1438,21 @@
             <p class="font-semibold text-slate-900">Hello! I'm your Zepaste CRM Assistant.</p>
             <p class="text-[11px] text-slate-600 leading-relaxed">Ask me about pipeline revenue, top deals, available fleet vehicles, pending tasks, or say <strong>"Add task: Call Rahul"</strong>.</p>
           </div>
+        </div>
+
+        <!-- ROW 5: LEADS BY SOURCE BREAKDOWN -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="share-2" class="w-4 h-4 text-zepgreen-600"></i>
+                <span>Lead Acquisition by Source</span>
+              </h2>
+              <p class="text-[11px] text-slate-500">Click any source to filter Leads & Pipeline</p>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">8 Channels</span>
+          </div>
+          <div id="analytics-sources" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div>
         </div>
       </div>
 
@@ -1546,7 +1627,25 @@
       if (tabId === 'fleet') fetchFleet();
       if (tabId === 'proposals') fetchProposals();
       if (tabId === 'tasks') fetchTasks();
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     // ==========================================
@@ -1940,7 +2039,25 @@
           `;
         }).join('');
       }
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     // LEADS & PIPELINE (WITH DRAG & DROP + BULK SELECT)
@@ -1961,19 +2078,39 @@
       document.getElementById('view-btn-table').className = view === 'table'
         ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5'
         : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     function getFilteredLeads() {
       const q = (document.getElementById('lead-search').value || '').toLowerCase();
       const ev = document.getElementById('lead-filter-event').value;
+      const src = document.getElementById('lead-filter-source')?.value || 'all';
       return allLeads.filter(l => {
         const matchQ = (l.name || '').toLowerCase().includes(q) ||
                        (l.company || '').toLowerCase().includes(q) ||
                        (l.email || '').toLowerCase().includes(q) ||
                        (l.phone || '').includes(q);
         const matchEv = ev === 'all' || (l.eventType || '').toLowerCase() === ev.toLowerCase();
-        return matchQ && matchEv;
+        const matchSrc = src === 'all' || (l.source || 'CSV Import') === src;
+        return matchQ && matchEv && matchSrc;
       });
     }
 
@@ -2091,7 +2228,25 @@
         `).join('');
       }
       updateBulkBar();
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     function toggleLeadSelection(id, checked) {
@@ -2351,6 +2506,7 @@
       document.getElementById('drawer-vehicle').innerText = `${lead.vehicleInterest || 'Luxury & EV Fleet'}${lead.eventDate ? ' • ' + lead.eventDate : ''}`;
       document.getElementById('drawer-stage-select').value = lead.crmStatus || 'New Inquiry';
       document.getElementById('drawer-priority-select').value = lead.priority || 'Medium';
+      document.getElementById('drawer-source-select').value = lead.source || 'CSV Import';
       document.getElementById('drawer-advance-input').value = lead.advancePaid || 0;
       document.getElementById('drawer-payment-select').value = lead.paymentStatus || 'Unpaid';
       const fleetSel = document.getElementById('drawer-fleet-select');
@@ -2374,7 +2530,25 @@
       `).join('') : '<p class="text-xs text-slate-400 italic">No communication history yet.</p>';
 
       document.getElementById('lead-drawer').classList.remove('hidden');
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     function closeLeadDrawer() {
@@ -2390,6 +2564,17 @@
         body: JSON.stringify({ priority })
       });
       showToast(`Priority set to ${priority}`, 'success');
+      refreshAllData();
+    }
+
+    async function updateLeadSource(source) {
+      if (!currentDrawerLeadId) return;
+      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source })
+      });
+      showToast(`Lead source set to ${source}`, 'success');
       refreshAllData();
     }
 
@@ -2447,7 +2632,25 @@
       document.getElementById('quote-balance').innerText = `₹${balance.toLocaleString('en-IN')}`;
 
       document.getElementById('pdf-quote-modal').classList.remove('hidden');
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     function closePdfQuoteModal() {
@@ -2536,6 +2739,7 @@
       });
       document.getElementById('new-lead-value').value = '250000';
       document.getElementById('new-lead-city').value = 'Delhi NCR';
+      document.getElementById('new-lead-source').value = 'Walk-in';
       document.getElementById('add-lead-modal').classList.remove('hidden');
     }
 
@@ -2554,6 +2758,7 @@
       document.getElementById('new-lead-city').value = lead.city || 'Delhi NCR';
       document.getElementById('new-lead-vehicle').value = lead.vehicleInterest || '';
       document.getElementById('new-lead-date').value = lead.eventDate || '';
+      document.getElementById('new-lead-source').value = lead.source || 'CSV Import';
       document.getElementById('add-lead-modal').classList.remove('hidden');
     }
 
@@ -2569,7 +2774,8 @@
         estimatedValue: document.getElementById('new-lead-value').value,
         city: document.getElementById('new-lead-city').value.trim(),
         vehicleInterest: document.getElementById('new-lead-vehicle').value.trim(),
-        eventDate: document.getElementById('new-lead-date').value
+        eventDate: document.getElementById('new-lead-date').value,
+        source: document.getElementById('new-lead-source').value
       };
 
       const url = editingLeadId ? `/api/leads/${editingLeadId}` : '/api/leads';
@@ -2619,6 +2825,7 @@
     async function uploadFile(file) {
       showToast('Extracting emails & contact numbers...', 'info');
       const formData = new FormData();
+      formData.append('source', document.getElementById('upload-source-select')?.value || 'CSV Import');
       formData.append('file', file);
       try {
         const res = await fetch('/api/upload', { method: 'POST', body: formData });
@@ -2677,7 +2884,25 @@
           </tr>
         `;
       }).join('');
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     function loadDemoLeads() {
@@ -2941,7 +3166,25 @@
           </div>
         </div>
       `).join('');
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     async function addTask() {
@@ -3064,7 +3307,25 @@
       if (!win.classList.contains('hidden')) {
         setTimeout(() => document.getElementById('chatbot-input')?.focus(), 50);
       }
+      // Lead Acquisition by Source
+      const srcEl = document.getElementById('analytics-sources');
+      if (srcEl && data.sourceBreakdown) {
+        srcEl.innerHTML = data.sourceBreakdown.map(s => `
+          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
+            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
+            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
+            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
+          </div>
+        `).join('');
+      }
+
       lucide.createIcons();
+    }
+
+    function filterByLeadSource(src) {
+      document.getElementById('lead-filter-source').value = src;
+      switchTab('pipeline');
+      renderPipelineAndTable();
     }
 
     function askQuickPrompt(text) {
