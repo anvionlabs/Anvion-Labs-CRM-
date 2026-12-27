@@ -16,7 +16,7 @@
       "dest": "/server.js"
     },
     {
-      "src": "/(zepaste-logo\\.png|sample-leads\\.csv)",
+      "src": "/(anvion-logo\\.png|zepaste-logo\\.png|sample-leads\\.csv)",
       "dest": "/public/$1"
     },
     {

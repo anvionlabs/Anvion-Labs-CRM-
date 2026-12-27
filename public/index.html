@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anvion Labs CRM — Multi-Industry Sales & Automation OS</title>
-  <link rel="icon" type="image/png" href="/zepaste-logo.png">
+  <link rel="icon" type="image/png" href="/anvion-logo.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -127,7 +127,7 @@
   <!-- MOBILE TOP BAR -->
   <div class="lg:hidden bg-slate-950 text-white border-b border-slate-800 px-4 h-14 flex items-center justify-between sticky top-0 z-40">
     <div class="flex items-center gap-2.5">
-      <div class="w-7 h-7 rounded-lg brand-gradient text-white font-extrabold text-xs flex items-center justify-center">AL</div>
+      <img src="/anvion-logo.png" alt="Anvion Labs" class="h-6 w-auto object-contain">
       <span class="text-sm font-extrabold tracking-tight text-white">Anvion Labs</span>
       <span class="text-[10px] font-bold tracking-wider uppercase text-zepgreen-400">CRM</span>
     </div>
@@ -146,12 +146,8 @@
       <div class="pb-4 border-b border-slate-800/90 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div id="sidebar-brand-logo" class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl brand-gradient text-white font-extrabold text-xs flex items-center justify-center shadow-sm shrink-0">AL</div>
+            <img src="/anvion-logo.png" alt="Anvion Labs" class="h-8 w-auto object-contain shrink-0">
             <span class="text-sm font-extrabold text-white tracking-tight truncate">Anvion Labs</span>
-          </div>
-          <div id="sidebar-industry-badge" class="hidden items-center gap-2 min-w-0">
-            <div id="sidebar-industry-initials" class="w-8 h-8 rounded-xl brand-gradient text-white font-extrabold text-xs flex items-center justify-center shrink-0">CRM</div>
-            <span id="sidebar-industry-short" class="text-xs font-extrabold text-white truncate">CRM</span>
           </div>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zepgreen-500/15 text-zepgreen-400 border border-zepgreen-500/30 tracking-wider shrink-0">PRO CRM</span>
         </div>
@@ -1422,8 +1418,8 @@
     <div id="pdf-quote-printable" class="relative bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-2xl shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-start justify-between border-b border-slate-200 pb-5">
         <div>
-          <div class="inline-flex items-center gap-2 mb-2">
-            <div class="w-8 h-8 rounded-xl brand-gradient text-white font-extrabold text-xs flex items-center justify-center">AL</div>
+          <div class="inline-flex items-center gap-2.5 mb-2">
+            <img src="/anvion-logo.png" alt="Anvion Labs" class="h-8 w-auto object-contain">
             <span class="text-base font-extrabold text-slate-900">Anvion Labs</span>
           </div>
           <p class="text-xs font-bold text-slate-900">Anvion Labs Luxury & EV Fleet Concierge</p>
@@ -1671,14 +1667,6 @@
       if (p) {
         STAGES = [...p.stages];
         const isDefault = activeIndustry === 'zepaste_ev';
-        document.getElementById('sidebar-brand-logo').classList.toggle('hidden', !isDefault);
-        const indBadge = document.getElementById('sidebar-industry-badge');
-        indBadge.classList.toggle('hidden', isDefault);
-        indBadge.classList.toggle('flex', !isDefault);
-        if (!isDefault) {
-          document.getElementById('sidebar-industry-initials').innerText = getInitials(p.name);
-          document.getElementById('sidebar-industry-short').innerText = p.name.split('(')[0].trim();
-        }
         document.getElementById('sidebar-brand-title').innerText = isDefault ? 'Fleet & Event Command' : p.name;
         document.getElementById('sidebar-brand-subtitle').innerText = p.subtitle || '';
         document.getElementById('nav-calendar-label').innerText = isDefault ? 'Event Schedule' : 'Schedule';
