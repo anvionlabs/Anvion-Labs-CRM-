@@ -37,6 +37,20 @@ const TASKS_FILE = path.join(DATA_DIR, 'tasks.json');
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 const FLEET_FILE = path.join(DATA_DIR, 'fleet.json');
 const TEAM_FILE = path.join(DATA_DIR, 'team.json');
+const AUDIT_FILE = path.join(DATA_DIR, 'audit.json');
+
+function logAudit(action, detail, industry = 'zepaste_ev') {
+  const logs = readJSON(AUDIT_FILE, []);
+  logs.unshift({
+    id: `aud_${Date.now()}`,
+    action,
+    detail,
+    industry,
+    timestamp: new Date().toISOString()
+  });
+  if (logs.length > 100) logs.length = 100;
+  writeJSON(AUDIT_FILE, logs);
+}
 
 const DEFAULT_TEAM = [
   { id: 'tm_admin', name: 'Anvion Admin', email: 'anvion.lab@gmail.com', role: 'Admin', status: 'Active' },
@@ -1376,19 +1390,21 @@ app.post('/api/leads', (req, res) => {
 
 app.post('/api/leads/update-status', (req, res) => {
   const store = getStore(req);
-  const { leadId, crmStatus, notes } = req.body;
+  const { leadId, crmStatus, notes, lostReason } = req.body;
   const leads = readJSON(store.leadsFile, []);
   const lead = leads.find(l => l.id === leadId);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
   if (crmStatus && crmStatus !== lead.crmStatus) {
     lead.crmStatus = crmStatus;
+    if (lostReason) lead.lostReason = lostReason;
     appendTimeline(lead, {
       type: 'status',
       channel: 'Pipeline',
       title: `Stage Changed to ${crmStatus}`,
-      detail: `Deal stage updated in sales pipeline.`
+      detail: lostReason ? `Deal marked Lost (${lostReason}).` : `Deal stage updated in sales pipeline.`
     });
+    logAudit('Stage Updated', `${lead.name} → ${crmStatus}${lostReason ? ` (${lostReason})` : ''}`, store.industry);
   }
   if (notes !== undefined) lead.notes = notes;
   lead.updatedAt = new Date().toISOString();
@@ -1418,7 +1434,38 @@ app.post('/api/leads/:id/note', (req, res) => {
 app.delete('/api/leads/clear', (req, res) => {
   const store = getStore(req);
   writeJSON(store.leadsFile, []);
+  logAudit('Cleared Leads', `Cleared all leads in ${store.profile.name}`, store.industry);
   res.json({ success: true });
+});
+
+app.post('/api/leads/merge-duplicates', (req, res) => {
+  const store = getStore(req);
+  const leads = readJSON(store.leadsFile, []);
+  const unique = [];
+  let mergedCount = 0;
+
+  leads.forEach(l => {
+    const match = unique.find(u =>
+      (l.phone && u.phone && l.phone === u.phone) ||
+      (l.email && u.email && l.email === u.email)
+    );
+    if (!match) {
+      unique.push(l);
+    } else {
+      mergedCount++;
+      match.timeline = [...(match.timeline || []), ...(l.timeline || [])]
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 50);
+      match.proposalsSent = (match.proposalsSent || 0) + (l.proposalsSent || 0);
+      match.followUpsSent = (match.followUpsSent || 0) + (l.followUpsSent || 0);
+      if (!match.email && l.email) match.email = l.email;
+      if (!match.phone && l.phone) match.phone = l.phone;
+    }
+  });
+
+  writeJSON(store.leadsFile, unique);
+  logAudit('Merged Duplicates', `Merged ${mergedCount} duplicate lead(s) in ${store.profile.name}`, store.industry);
+  res.json({ success: true, mergedCount, remaining: unique.length });
 });
 
 app.put('/api/leads/:id', (req, res) => {
@@ -1736,6 +1783,33 @@ app.delete('/api/team/:id', (req, res) => {
   const next = team.filter(m => m.id !== req.params.id);
   writeJSON(TEAM_FILE, next);
   res.json({ success: true });
+});
+
+// Audit Log & Two-Way WhatsApp Incoming Webhook
+app.get('/api/audit', (req, res) => {
+  res.json({ logs: readJSON(AUDIT_FILE, []).slice(0, 30) });
+});
+
+app.post('/api/webhooks/whatsapp', (req, res) => {
+  const { from, text, body } = req.body;
+  const msgText = text || body || '';
+  const phone = normalizePhone(from || '');
+  if (!phone || !msgText) return res.status(400).json({ error: 'from and text are required.' });
+
+  const leads = readJSON(LEADS_FILE, []);
+  const lead = leads.find(l => l.phone === phone);
+  if (lead) {
+    appendTimeline(lead, {
+      type: 'reply',
+      channel: 'WhatsApp Reply',
+      title: 'Inbound Client Reply',
+      detail: msgText
+    });
+    lead.lastContacted = new Date().toISOString();
+    writeJSON(LEADS_FILE, leads);
+    logAudit('WhatsApp Reply', `${lead.name} replied: ${msgText.slice(0, 60)}`, 'zepaste_ev');
+  }
+  res.json({ success: true, matched: Boolean(lead) });
 });
 
 // Public Website / Ad Webhook Inquiry Capture (Speed-to-Lead)

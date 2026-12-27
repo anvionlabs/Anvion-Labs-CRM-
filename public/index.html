@@ -109,6 +109,58 @@
       background: #6cb33f;
     }
 
+    body.dark-theme {
+      background-color: #0b1120 !important;
+      color: #e2e8f0 !important;
+    }
+
+    body.dark-theme main,
+    body.dark-theme #main-scroll {
+      background-color: #0f172a !important;
+    }
+
+    body.dark-theme header {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+    }
+
+    body.dark-theme .bg-white {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-theme .bg-slate-50,
+    body.dark-theme .bg-slate-50\/80,
+    body.dark-theme .bg-slate-100 {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+    }
+
+    body.dark-theme .text-slate-900,
+    body.dark-theme .text-slate-800 {
+      color: #f8fafc !important;
+    }
+
+    body.dark-theme .text-slate-700,
+    body.dark-theme .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+
+    body.dark-theme .border-slate-200,
+    body.dark-theme .border-slate-200\/90,
+    body.dark-theme .border-slate-200\/80,
+    body.dark-theme .border-slate-100 {
+      border-color: #334155 !important;
+    }
+
+    body.dark-theme input,
+    body.dark-theme select,
+    body.dark-theme textarea {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+
     @keyframes fadeSlideIn {
       from {
         opacity: 0;
@@ -400,6 +452,28 @@
             onkeydown="if(event.key==='Enter') jumpToLeadSearch(this.value)"
             class="bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-36 xl:w-44 transition">
         </div>
+
+        <!-- Notification Bell -->
+        <div class="relative">
+          <button onclick="toggleNotifications()" id="notification-bell-btn" title="Notifications & Due Tasks"
+            class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition relative">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notification-count" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Action Alerts</span>
+              <span class="text-[10px] text-slate-400">Tasks & Events</span>
+            </div>
+            <div id="notification-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle Light / Dark Mode"
+          class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
 
         <button onclick="refreshAllData(); showToast('CRM data synced', 'info')" title="Refresh CRM Data"
           class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition">
@@ -751,6 +825,11 @@
               class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               <span>Export CSV</span>
+            </button>
+            <button onclick="mergeDuplicateLeads()"
+              class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 transition flex items-center gap-1.5">
+              <i data-lucide="git-merge" class="w-3.5 h-3.5"></i>
+              <span>Merge Duplicates</span>
             </button>
           </div>
         </div>
@@ -1429,6 +1508,18 @@
             <div id="team-list" class="space-y-3"></div>
           </div>
         </div>
+
+        <!-- System Audit Log -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">System Audit Log</h2>
+              <p class="text-[11px] text-slate-500">Live trail of lead stage changes, merges, and WhatsApp replies</p>
+            </div>
+            <button onclick="fetchAuditLogs()" class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 transition">Refresh Log</button>
+          </div>
+          <div id="audit-log-list" class="max-h-64 overflow-y-auto custom-scrollbar space-y-2 text-xs"></div>
+        </div>
       </div>
 
     </main>
@@ -1594,15 +1685,17 @@
       </div>
 
       <!-- Drawer Sub-Tabs -->
-      <div class="flex items-center gap-1.5 py-2.5 border-b border-slate-100">
+      <div class="flex items-center gap-1.5 py-2.5 border-b border-slate-100 overflow-x-auto">
         <button onclick="setDrawerTab('timeline')" id="dtab-btn-timeline"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Timeline</button>
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition shrink-0">Timeline</button>
         <button onclick="setDrawerTab('send')" id="dtab-btn-send"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">1-on-1 Quick
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition shrink-0">1-on-1 Quick
           Send</button>
         <button onclick="setDrawerTab('task')" id="dtab-btn-task"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Schedule
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition shrink-0">Schedule
           Task</button>
+        <button onclick="setDrawerTab('calc')" id="dtab-btn-calc"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition shrink-0">Calculator</button>
       </div>
 
       <!-- Drawer Tab 1: Timeline -->
@@ -1663,6 +1756,10 @@
         <button onclick="createLeadTask()"
           class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">Create
           Follow-up Task</button>
+      </div>
+
+      <!-- Drawer Tab 4: Industry Calculator -->
+      <div id="dtab-calc" class="hidden flex-1 py-4 space-y-3 overflow-y-auto custom-scrollbar text-xs"></div>
       </div>
     </div>
   </div>
@@ -2095,7 +2192,8 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs()]);
+      renderNotifications();
     }
 
     function switchTab(tabId) {
@@ -2746,10 +2844,16 @@
     }
 
     async function updateLeadStage(leadId, crmStatus) {
+      let lostReason = '';
+      if (crmStatus === 'Lost') {
+        const reason = prompt('Reason for marking lead as Lost (e.g., Price too high, Chose competitor, Postponed):', 'Price / Budget');
+        if (reason === null) { refreshAllData(); return; }
+        lostReason = reason.trim();
+      }
       await fetch(`/api/leads/update-status?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ leadId, crmStatus })
+        body: JSON.stringify({ leadId, crmStatus, lostReason })
       });
       showToast(`Stage updated to ${crmStatus}`, 'success');
       refreshAllData();
@@ -2945,12 +3049,13 @@
 
     // LEAD DRAWER & 1-ON-1 ACTIONS
     function setDrawerTab(tab) {
-      ['timeline', 'send', 'task'].forEach(t => {
+      ['timeline', 'send', 'task', 'calc'].forEach(t => {
         document.getElementById(`dtab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`dtab-btn-${t}`).className = t === tab
-          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition'
-          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition shrink-0'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition shrink-0';
       });
+      if (tab === 'calc') renderDrawerCalculator();
     }
 
     function openLeadDrawer(leadId) {
@@ -2995,7 +3100,15 @@
             <span class="${cList[idx] ? 'line-through text-slate-400' : ''}">${item}</span>
           </label>
         `).join('');
+        let conflictBanner = '';
+        if (activeIndustry === 'zepaste_ev' && lead.eventDate) {
+          const conflicts = allLeads.filter(other => other.id !== lead.id && other.eventDate === lead.eventDate && other.crmStatus !== 'Lost');
+          if (conflicts.length > 0) {
+            conflictBanner = `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium flex items-center gap-2"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i><span>Fleet Conflict Alert: ${conflicts.length} other active booking(s) on ${lead.eventDate} (${conflicts.map(c => c.name).join(', ')}).</span></div>`;
+          }
+        }
         extrasEl.innerHTML = `
+          ${conflictBanner}
           <div class="grid grid-cols-3 gap-2">${fieldsHtml}</div>
           <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">${curProfile.checklistTitle || 'Workflow Checklist'}</span>
@@ -3716,6 +3829,11 @@
       if (!list) return;
       list.innerHTML = allTeam.map(m => {
         const owned = allLeads.filter(l => l.assignedTo === m.name);
+        const ownedIds = new Set(owned.map(l => l.id));
+        const proposalsCount = allProposals.filter(p => ownedIds.has(p.leadId)).length;
+        const tasksCount = allTasks.filter(t => ownedIds.has(t.leadId)).length;
+        const wonCount = owned.filter(l => l.crmStatus === 'Booked / Won').length;
+        const winRate = owned.length ? Math.round((wonCount / owned.length) * 100) : 0;
         const pipeVal = owned.filter(l => l.crmStatus !== 'Lost').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
         const wonVal = owned.filter(l => l.crmStatus === 'Booked / Won').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
         const roleBadge = m.role === 'Admin'
@@ -3733,10 +3851,26 @@
                 <p class="text-[11px] text-slate-500 font-mono">${m.email || 'No email'}</p>
               </div>
             </div>
-            <div class="flex items-center gap-5 text-xs">
+            <div class="flex flex-wrap items-center gap-4 text-xs">
               <div class="text-right">
-                <span class="text-[10px] text-slate-400 block">Assigned Deals</span>
-                <span class="font-mono font-bold text-slate-900">${owned.length} (₹${pipeVal.toLocaleString('en-IN')})</span>
+                <span class="text-[10px] text-slate-400 block">Leads</span>
+                <span class="font-mono font-bold text-slate-900">${owned.length}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Proposals</span>
+                <span class="font-mono font-bold text-sky-700">${proposalsCount}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Tasks</span>
+                <span class="font-mono font-bold text-amber-700">${tasksCount}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Win Rate</span>
+                <span class="font-mono font-bold text-slate-900">${winRate}%</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Pipeline</span>
+                <span class="font-mono font-bold text-slate-900">₹${pipeVal.toLocaleString('en-IN')}</span>
               </div>
               <div class="text-right">
                 <span class="text-[10px] text-slate-400 block">Won</span>
@@ -3946,6 +4080,223 @@
       } catch (err) {
         document.getElementById(typingId)?.remove();
         box.insertAdjacentHTML('beforeend', `<div class="text-rose-500 text-[11px]">Error: ${err.message}</div>`);
+      }
+    }
+
+    // THEME TOGGLE (LIGHT / DARK)
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('anvion_theme', isDark ? 'dark' : 'light');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    }
+    if (localStorage.getItem('anvion_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.innerHTML = '<i data-lucide="sun" class="w-4 h-4"></i>';
+    }
+
+    // NOTIFICATION BELL
+    function toggleNotifications() {
+      document.getElementById('notification-dropdown')?.classList.toggle('hidden');
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notification-list');
+      const badge = document.getElementById('notification-count');
+      if (!list || !badge) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const alerts = [];
+      (allTasks || []).filter(t => t.status !== 'Completed').forEach(t => {
+        if (!t.dueDate || t.dueDate <= today) {
+          alerts.push({ title: `Task Due: ${t.title}`, sub: `${t.leadName || 'Client'} • ${t.dueDate || 'Today'}`, leadId: t.leadId, type: 'task' });
+        }
+      });
+      (allLeads || []).filter(l => l.crmStatus === 'New Lead').slice(0, 5).forEach(l => {
+        alerts.push({ title: `New Inquiry: ${l.name}`, sub: `${l.company || 'Private'} • ₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')}`, leadId: l.id, type: 'lead' });
+      });
+      if (alerts.length > 0) {
+        badge.innerText = alerts.length > 9 ? '9+' : alerts.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      list.innerHTML = alerts.length
+        ? alerts.map(a => `
+            <div onclick="document.getElementById('notification-dropdown').classList.add('hidden'); ${a.leadId ? `openLeadDrawer('${a.leadId}')` : ''}" class="px-4 py-2.5 hover:bg-slate-50 cursor-pointer">
+              <p class="font-semibold text-slate-900 truncate">${a.title}</p>
+              <p class="text-[11px] text-slate-500 truncate">${a.sub}</p>
+            </div>
+          `).join('')
+        : '<div class="px-4 py-6 text-center text-slate-400">All caught up! No pending alerts.</div>';
+    }
+
+    // DUPLICATE LEAD MERGE
+    async function mergeDuplicateLeads() {
+      const res = await fetch(`/api/leads/merge-duplicates?industry=${activeIndustry}`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(data.mergedCount > 0 ? `Merged ${data.mergedCount} duplicate lead(s)!` : 'No duplicate leads found.', data.mergedCount > 0 ? 'success' : 'info');
+        refreshAllData();
+      } else {
+        showToast(data.error || 'Merge failed', 'error');
+      }
+    }
+
+    // SYSTEM AUDIT LOG
+    async function fetchAuditLogs() {
+      const list = document.getElementById('audit-log-list');
+      if (!list) return;
+      try {
+        const res = await fetch('/api/audit');
+        const data = await res.json();
+        const logs = data.logs || [];
+        list.innerHTML = logs.length
+          ? logs.map(l => `
+              <div class="flex items-start justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div>
+                  <span class="font-bold text-slate-900">${l.action}</span>
+                  <span class="text-slate-600 ml-1.5">${l.detail}</span>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400 shrink-0">${new Date(l.timestamp).toLocaleString()}</span>
+              </div>
+            `).join('')
+          : '<p class="text-slate-400 italic">No audit events recorded yet.</p>';
+      } catch (e) { }
+    }
+
+    // INDUSTRY-SPECIFIC LIVE CALCULATORS
+    let lastCalcTotal = 0;
+    const CALC_CONFIGS = {
+      loan_dsa: { title: 'Loan EMI & Payout Calculator', aLabel: 'Loan Amount (₹)', aDef: 2500000, bLabel: 'Interest Rate (% p.a.)', bDef: 9.5, cLabel: 'Tenure (Months)', cDef: 60, dLabel: 'DSA Payout (%)', dDef: 1.2 },
+      solar: { title: 'Solar kW Sizing & ROI Calculator', aLabel: 'System Size (kW)', aDef: 10, bLabel: 'Cost per kW (₹)', bDef: 52000, cLabel: 'Govt Subsidy (₹)', cDef: 78000, dLabel: 'Monthly Bill Saved (₹)', dDef: 12000 },
+      logistics: { title: 'Freight & Margin Calculator', aLabel: 'Distance (km)', aDef: 850, bLabel: 'Rate per km (₹)', bDef: 65, cLabel: 'Toll & Fuel Cost (₹)', cDef: 28000, dLabel: 'Detention / Extra (₹)', dDef: 4500 },
+      manufacturing: { title: 'MOQ & Batch Margin Calculator', aLabel: 'Order Qty (Units)', aDef: 1000, bLabel: 'Unit Price (₹)', bDef: 450, cLabel: 'Unit Cost (₹)', cDef: 320, dLabel: 'GST (%)', dDef: 18 },
+      real_estate: { title: 'Property & Stamp Duty Calculator', aLabel: 'Area (sq.ft)', aDef: 1800, bLabel: 'Rate per sq.ft (₹)', bDef: 6500, cLabel: 'Stamp Duty (%)', cDef: 6, dLabel: 'Brokerage (%)', dDef: 2 },
+      coaching: { title: 'Course Fee & Installment Planner', aLabel: 'Total Course Fee (₹)', aDef: 85000, bLabel: 'Scholarship / Discount (%)', bDef: 10, cLabel: 'Installments (Count)', cDef: 4, dLabel: 'Reg. Deposit (₹)', dDef: 15000 },
+      travel: { title: 'Tour Package & Per-Pax Calculator', aLabel: 'Travelers (Pax)', aDef: 4, bLabel: 'Base Cost / Pax (₹)', bDef: 42000, cLabel: 'Agency Markup (%)', cDef: 15, dLabel: 'Visa & Insurance / Pax (₹)', dDef: 6500 },
+      recruitment: { title: 'Placement Fee & CTC Calculator', aLabel: 'Annual CTC (₹)', aDef: 1800000, bLabel: 'Agency Fee (%)', bDef: 8.33, cLabel: 'Openings (Count)', cDef: 2, dLabel: 'GST (%)', dDef: 18 },
+      automobile: { title: 'On-Road & Auto EMI Calculator', aLabel: 'On-Road Price (₹)', aDef: 1450000, bLabel: 'Down Payment (₹)', aDef: 300000, cLabel: 'Loan Rate (% p.a.)', cDef: 9.0, dLabel: 'Tenure (Months)', dDef: 60 },
+      insurance: { title: 'Policy Premium & POSP Commission', aLabel: 'Annual Premium (₹)', aDef: 45000, bLabel: 'Commission Rate (%)', bDef: 15, cLabel: 'Policy Term (Years)', cDef: 3, dLabel: 'GST (%)', dDef: 18 },
+      distributor: { title: 'Order Value & Credit Limit Check', aLabel: 'Credit Limit (₹)', aDef: 500000, bLabel: 'Current Outstanding (₹)', bDef: 180000, cLabel: 'New Order Value (₹)', cDef: 125000, dLabel: 'Cash Discount (%)', dDef: 2 },
+      zepaste_ev: { title: 'EV Fleet Multi-Day Quote Calculator', aLabel: 'Vehicles (Count)', aDef: 3, bLabel: 'Daily Rate / EV (₹)', bDef: 25000, cLabel: 'Booking Days', cDef: 2, dLabel: 'Decor / Chauffeur Extra (₹)', dDef: 10000 }
+    };
+
+    function renderDrawerCalculator() {
+      const box = document.getElementById('dtab-calc');
+      if (!box) return;
+      const cfg = CALC_CONFIGS[activeIndustry] || CALC_CONFIGS.zepaste_ev;
+      const lead = allLeads.find(l => l.id === currentDrawerLeadId);
+      const defA = (activeIndustry === 'loan_dsa' || activeIndustry === 'automobile') && lead?.estimatedValue ? lead.estimatedValue : cfg.aDef;
+      box.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-900">${cfg.title}</h4>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Live Tool</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-[10px] font-semibold text-slate-500 block mb-1">${cfg.aLabel}</label><input id="calc-a" type="number" step="any" value="${defA}" oninput="calculateIndustryMetrics()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono"></div>
+            <div><label class="text-[10px] font-semibold text-slate-500 block mb-1">${cfg.bLabel}</label><input id="calc-b" type="number" step="any" value="${cfg.bDef}" oninput="calculateIndustryMetrics()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono"></div>
+            <div><label class="text-[10px] font-semibold text-slate-500 block mb-1">${cfg.cLabel}</label><input id="calc-c" type="number" step="any" value="${cfg.cDef}" oninput="calculateIndustryMetrics()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono"></div>
+            <div><label class="text-[10px] font-semibold text-slate-500 block mb-1">${cfg.dLabel}</label><input id="calc-d" type="number" step="any" value="${cfg.dDef}" oninput="calculateIndustryMetrics()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono"></div>
+          </div>
+          <div id="calc-output" class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5"></div>
+          <button onclick="applyCalcToLeadValue()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">Apply Deal Value to Lead</button>
+        </div>
+      `;
+      calculateIndustryMetrics();
+    }
+
+    function calculateIndustryMetrics() {
+      const a = Number(document.getElementById('calc-a')?.value) || 0;
+      const b = Number(document.getElementById('calc-b')?.value) || 0;
+      const c = Number(document.getElementById('calc-c')?.value) || 0;
+      const d = Number(document.getElementById('calc-d')?.value) || 0;
+      const out = document.getElementById('calc-output');
+      if (!out) return;
+      let rows = [];
+      if (activeIndustry === 'loan_dsa') {
+        const r = (b / 100) / 12;
+        const emi = r > 0 && c > 0 ? Math.round((a * r * Math.pow(1 + r, c)) / (Math.pow(1 + r, c) - 1)) : 0;
+        const comm = Math.round(a * (d / 100));
+        lastCalcTotal = a;
+        rows = [['Monthly EMI', `₹${emi.toLocaleString('en-IN')}`], ['DSA Commission', `₹${comm.toLocaleString('en-IN')}`], ['Loan Value', `₹${a.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'solar') {
+        const gross = Math.round(a * b);
+        const net = Math.max(0, gross - c);
+        const payback = d > 0 ? (net / (d * 12)).toFixed(1) : '—';
+        lastCalcTotal = net;
+        rows = [['Gross System Cost', `₹${gross.toLocaleString('en-IN')}`], ['Net After Subsidy', `₹${net.toLocaleString('en-IN')}`], ['Est. Payback', `${payback} yrs`]];
+      } else if (activeIndustry === 'logistics') {
+        const quote = Math.round(a * b + d);
+        const profit = quote - c;
+        lastCalcTotal = quote;
+        rows = [['Freight Quote', `₹${quote.toLocaleString('en-IN')}`], ['Est. Trip Profit', `₹${profit.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'manufacturing') {
+        const sub = Math.round(a * b);
+        const total = Math.round(sub * (1 + d / 100));
+        const margin = Math.round(a * (b - c));
+        lastCalcTotal = total;
+        rows = [['Total Invoice (incl. GST)', `₹${total.toLocaleString('en-IN')}`], ['Gross Batch Margin', `₹${margin.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'real_estate') {
+        const base = Math.round(a * b);
+        const duty = Math.round(base * (c / 100));
+        const brok = Math.round(base * (d / 100));
+        lastCalcTotal = base;
+        rows = [['Property Value', `₹${base.toLocaleString('en-IN')}`], ['Stamp Duty', `₹${duty.toLocaleString('en-IN')}`], ['Brokerage', `₹${brok.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'coaching') {
+        const net = Math.round(a * (1 - b / 100));
+        const bal = Math.max(0, net - d);
+        const inst = c > 0 ? Math.round(bal / c) : bal;
+        lastCalcTotal = net;
+        rows = [['Net Fee', `₹${net.toLocaleString('en-IN')}`], ['Per Installment', `₹${inst.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'travel') {
+        const perPax = Math.round(b * (1 + c / 100) + d);
+        const total = perPax * a;
+        lastCalcTotal = total;
+        rows = [['Per-Pax Quote', `₹${perPax.toLocaleString('en-IN')}`], ['Total Package Value', `₹${total.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'recruitment') {
+        const fee = Math.round(a * (b / 100) * c);
+        const total = Math.round(fee * (1 + d / 100));
+        lastCalcTotal = total;
+        rows = [['Placement Fee', `₹${fee.toLocaleString('en-IN')}`], ['Total with GST', `₹${total.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'automobile') {
+        const loan = Math.max(0, a - b);
+        const r = (c / 100) / 12;
+        const emi = r > 0 && d > 0 ? Math.round((loan * r * Math.pow(1 + r, d)) / (Math.pow(1 + r, d) - 1)) : 0;
+        lastCalcTotal = a;
+        rows = [['Loan Financed', `₹${loan.toLocaleString('en-IN')}`], ['Monthly EMI', `₹${emi.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'insurance') {
+        const comm = Math.round(a * (b / 100));
+        const total = Math.round(a * c * (1 + d / 100));
+        lastCalcTotal = a * c;
+        rows = [['Annual Commission', `₹${comm.toLocaleString('en-IN')}`], ['Total Term Value (incl. GST)', `₹${total.toLocaleString('en-IN')}`]];
+      } else if (activeIndustry === 'distributor') {
+        const netOrder = Math.round(c * (1 - d / 100));
+        const avail = a - b - netOrder;
+        lastCalcTotal = netOrder;
+        rows = [['Net Order Value', `₹${netOrder.toLocaleString('en-IN')}`], ['Remaining Credit', `₹${avail.toLocaleString('en-IN')}`]];
+      } else {
+        const total = Math.round(a * b * c + d);
+        lastCalcTotal = total;
+        rows = [['Fleet Rental Subtotal', `₹${(a * b * c).toLocaleString('en-IN')}`], ['Total Booking Quote', `₹${total.toLocaleString('en-IN')}`]];
+      }
+      out.innerHTML = rows.map(([k, v]) => `<div class="flex justify-between"><span>${k}</span><span class="font-mono font-bold text-slate-900">${v}</span></div>`).join('');
+    }
+
+    async function applyCalcToLeadValue() {
+      if (!currentDrawerLeadId || !lastCalcTotal) return;
+      const res = await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estimatedValue: lastCalcTotal })
+      });
+      if (res.ok) {
+        showToast(`Deal value updated to ₹${lastCalcTotal.toLocaleString('en-IN')}`, 'success');
+        await refreshAllData();
+        openLeadDrawer(currentDrawerLeadId);
       }
     }
   </script>
