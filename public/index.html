@@ -190,7 +190,7 @@
           <button onclick="switchTab('fleet')" id="tab-btn-fleet" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="car-front" class="w-4 h-4"></i>
-              <span>Fleet Garage</span>
+              <span id="nav-fleet-label">Fleet Garage</span>
             </span>
             <span id="fleet-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
@@ -281,6 +281,14 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+        <!-- Multi-Industry CRM Switcher (For Live Client Demos) -->
+        <div class="flex items-center gap-1.5 bg-zepgreen-50 border border-zepgreen-200 rounded-xl px-2.5 py-1">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-zepgreen-700 shrink-0"></i>
+          <select id="crm-industry-switcher" onchange="switchCrmIndustry(this.value)" title="Switch CRM Business Mode" class="bg-transparent text-[11px] font-bold text-zepgreen-800 focus:outline-none cursor-pointer max-w-[165px] truncate">
+            <option value="zepaste_ev">Zepaste EV &amp; Fleet</option>
+          </select>
+        </div>
+
         <!-- Global CRM Day / Month / Year Filter -->
         <div class="hidden xl:flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 rounded-xl px-2 py-1">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-zepgreen-600 ml-1"></i>
@@ -1514,21 +1522,8 @@
           </div>
         </div>
 
-        <!-- ROW 5: LEADS BY SOURCE BREAKDOWN -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-            <div>
-              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="share-2" class="w-4 h-4 text-zepgreen-600"></i>
-                <span>Lead Acquisition by Source</span>
-              </h2>
-              <p class="text-[11px] text-slate-500">Click any source to filter Leads & Pipeline</p>
-            </div>
-            <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">8 Channels</span>
           </div>
-          <div id="analytics-sources" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div>
         </div>
-      </div>
 
       <!-- Quick Prompts -->
       <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
@@ -1564,8 +1559,11 @@
   </div>
 
   <script>
-    const STAGES = ['New Inquiry', 'Proposal Sent', 'Follow-up 1', 'Follow-up 2', 'Negotiation', 'Booked / Won'];
+    let activeIndustry = 'zepaste_ev';
+    let industryProfiles = [];
+    let STAGES = ['New Inquiry', 'Proposal Sent', 'Follow-up 1', 'Follow-up 2', 'Negotiation', 'Booked / Won'];
 
+    const STAGE_COLORS = ['bg-slate-400', 'bg-sky-500', 'bg-amber-500', 'bg-zeporange-500', 'bg-violet-500', 'bg-zepgreen-500'];
     const STAGE_META = {
       'New Inquiry': { dot: 'bg-slate-400' },
       'Proposal Sent': { dot: 'bg-sky-500' },
@@ -1574,6 +1572,12 @@
       'Negotiation': { dot: 'bg-violet-500' },
       'Booked / Won': { dot: 'bg-zepgreen-500' }
     };
+
+    function getStageDot(stage, idx = 0) {
+      if (STAGE_META[stage]) return STAGE_META[stage].dot;
+      const pos = STAGES.indexOf(stage);
+      return STAGE_COLORS[(pos >= 0 ? pos : idx) % STAGE_COLORS.length];
+    }
 
     const PAGE_HEADERS = {
       dashboard: { title: 'Executive Command Center', subtitle: 'Revenue curves, fleet pipeline velocity & client intelligence' },
@@ -1630,13 +1634,64 @@
     let curveRange = 'monthly';
     let curveMetric = 'revenue';
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
       initCurveDropdowns();
       loadPreset('wedding');
+      await loadIndustries();
       refreshAllData();
       setInterval(pollCampaignStatus, 2000);
     });
+
+    async function loadIndustries() {
+      try {
+        const res = await fetch('/api/industries');
+        const data = await res.json();
+        industryProfiles = data.industries || [];
+        const sel = document.getElementById('crm-industry-switcher');
+        if (sel && industryProfiles.length) {
+          sel.innerHTML = industryProfiles.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+          sel.value = activeIndustry;
+        }
+      } catch (e) {}
+    }
+
+    async function switchCrmIndustry(key) {
+      activeIndustry = key || 'zepaste_ev';
+      const p = industryProfiles.find(x => x.id === activeIndustry);
+      if (p) {
+        STAGES = [...p.stages];
+        document.getElementById('nav-fleet-label').innerText = p.assetTabName || 'Fleet Garage';
+        document.getElementById('header-page-subtitle').innerText = p.subtitle || '';
+
+        const stageOpts = p.stages.map(s => `<option value="${s}">${s}</option>`).join('');
+        const drawerSt = document.getElementById('drawer-stage-select');
+        if (drawerSt) drawerSt.innerHTML = stageOpts + '<option value="Lost">Lost</option>';
+        const bulkSt = document.getElementById('bulk-stage-select');
+        if (bulkSt) bulkSt.innerHTML = stageOpts;
+
+        const catFilter = document.getElementById('lead-filter-event');
+        if (catFilter) {
+          catFilter.innerHTML = `<option value="all">All Categories</option>` +
+            p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+        const newCat = document.getElementById('new-lead-event');
+        if (newCat) {
+          newCat.innerHTML = p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        if (activeIndustry === 'zepaste_ev') {
+          loadPreset('wedding');
+        } else {
+          document.getElementById('template-wa').value = p.waTemplate || '';
+          document.getElementById('template-email-subject').value = p.emailSubject || '';
+        }
+        showToast(`Switched CRM to ${p.name}`, 'success');
+      }
+      await refreshAllData();
+      renderAccounts();
+      renderCalendar();
+    }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -1789,7 +1844,7 @@
       const year = document.getElementById('global-filter-year')?.value || 'all';
       const month = document.getElementById('global-filter-month')?.value || 'all';
       const day = document.getElementById('global-filter-day')?.value || 'all';
-      return new URLSearchParams({ year, month, day }).toString();
+      return new URLSearchParams({ year, month, day, industry: activeIndustry }).toString();
     }
 
     function onGlobalPeriodChange(source) {
@@ -1984,6 +2039,7 @@
       const month = gMonth !== 'all' ? gMonth : (document.getElementById('curve-select-month')?.value || 'all');
       const day = gDay !== 'all' ? gDay : (document.getElementById('curve-select-day')?.value || '7d');
       const params = new URLSearchParams({
+        industry: activeIndustry,
         year: gYear === 'all' ? 'all' : year,
         month,
         day: gDay === 'all' ? 'all' : day,
@@ -2013,14 +2069,14 @@
       renderRevenueCurve();
 
       const maxStage = Math.max(1, ...data.stageBreakdown.map(s => s.count));
-      document.getElementById('analytics-stages').innerHTML = data.stageBreakdown.map(s => {
-        const meta = STAGE_META[s.stage] || { dot: 'bg-slate-400' };
+      document.getElementById('analytics-stages').innerHTML = data.stageBreakdown.map((s, idx) => {
+        const dotCls = getStageDot(s.stage, idx);
         const pct = Math.round((s.count / maxStage) * 100);
         return `
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="font-semibold text-slate-700 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full ${meta.dot}"></span>
+                <span class="w-2 h-2 rounded-full ${dotCls}"></span>
                 <span>${s.stage}</span>
               </span>
               <span class="tabular-nums font-bold text-slate-800">${s.count} <span class="text-slate-400 font-normal">(₹${Number(s.value).toLocaleString('en-IN')})</span></span>
@@ -2117,25 +2173,7 @@
           `;
         }).join('');
       }
-      // Lead Acquisition by Source
-      const srcEl = document.getElementById('analytics-sources');
-      if (srcEl && data.sourceBreakdown) {
-        srcEl.innerHTML = data.sourceBreakdown.map(s => `
-          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
-            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
-            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
-          </div>
-        `).join('');
-      }
-
       lucide.createIcons();
-    }
-
-    function filterByLeadSource(src) {
-      document.getElementById('lead-filter-source').value = src;
-      switchTab('pipeline');
-      renderPipelineAndTable();
     }
 
     // LEADS & PIPELINE (WITH DRAG & DROP + BULK SELECT)
@@ -2156,25 +2194,7 @@
       document.getElementById('view-btn-table').className = view === 'table'
         ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5'
         : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
-      // Lead Acquisition by Source
-      const srcEl = document.getElementById('analytics-sources');
-      if (srcEl && data.sourceBreakdown) {
-        srcEl.innerHTML = data.sourceBreakdown.map(s => `
-          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
-            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
-            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
-          </div>
-        `).join('');
-      }
-
       lucide.createIcons();
-    }
-
-    function filterByLeadSource(src) {
-      document.getElementById('lead-filter-source').value = src;
-      switchTab('pipeline');
-      renderPipelineAndTable();
     }
 
     function getFilteredLeads() {
@@ -2221,16 +2241,16 @@
       document.getElementById('pipeline-summary-value').innerText = `₹${totalVal.toLocaleString('en-IN')}`;
 
       const kanban = document.getElementById('pipeline-kanban-view');
-      kanban.innerHTML = STAGES.map(stage => {
+      kanban.innerHTML = STAGES.map((stage, idx) => {
         const items = filtered.filter(l => l.crmStatus === stage);
         const stageVal = items.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
-        const meta = STAGE_META[stage] || { dot: 'bg-slate-400' };
+        const dotCls = getStageDot(stage, idx);
         return `
           <div ondragover="onKanbanDragOver(event)" ondragleave="onKanbanDragLeave(event)" ondrop="onKanbanDrop(event, '${stage}')" class="bg-slate-100/90 border border-slate-200/80 rounded-2xl p-3 flex flex-col min-h-[400px] transition-colors">
             <div class="pb-2.5 mb-2.5 border-b border-slate-200/80 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full ${meta.dot}"></span>
+                  <span class="w-2 h-2 rounded-full ${dotCls}"></span>
                   <span>${stage}</span>
                 </span>
                 <span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200 font-mono font-bold">${items.length}</span>
@@ -2306,25 +2326,7 @@
         `).join('');
       }
       updateBulkBar();
-      // Lead Acquisition by Source
-      const srcEl = document.getElementById('analytics-sources');
-      if (srcEl && data.sourceBreakdown) {
-        srcEl.innerHTML = data.sourceBreakdown.map(s => `
-          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
-            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
-            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
-          </div>
-        `).join('');
-      }
-
       lucide.createIcons();
-    }
-
-    function filterByLeadSource(src) {
-      document.getElementById('lead-filter-source').value = src;
-      switchTab('pipeline');
-      renderPipelineAndTable();
     }
 
     function toggleLeadSelection(id, checked) {
@@ -2357,7 +2359,7 @@
       const crmStatus = document.getElementById('bulk-stage-select').value;
       const leadIds = Array.from(selectedLeadIds);
       if (!leadIds.length) return;
-      await fetch('/api/leads/bulk-status', {
+      await fetch(`/api/leads/bulk-status?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ leadIds, crmStatus })
@@ -2368,7 +2370,7 @@
     }
 
     async function updateLeadStage(leadId, crmStatus) {
-      await fetch('/api/leads/update-status', {
+      await fetch(`/api/leads/update-status?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ leadId, crmStatus })
@@ -2474,7 +2476,7 @@
     // FLEET GARAGE & DISPATCH MASTER
     async function fetchFleet() {
       try {
-        const res = await fetch('/api/fleet');
+        const res = await fetch(`/api/fleet?industry=${activeIndustry}`);
         const data = await res.json();
         allFleet = data.fleet || [];
         document.getElementById('fleet-count-badge').innerText = allFleet.length;
@@ -2526,7 +2528,7 @@
     async function addFleetVehicle() {
       const name = document.getElementById('fleet-new-name').value.trim();
       if (!name) return showToast('Enter vehicle model name', 'error');
-      const res = await fetch('/api/fleet', {
+      const res = await fetch(`/api/fleet?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2611,25 +2613,7 @@
       `).join('') : '<p class="text-xs text-slate-400 italic">No communication history yet.</p>';
 
       document.getElementById('lead-drawer').classList.remove('hidden');
-      // Lead Acquisition by Source
-      const srcEl = document.getElementById('analytics-sources');
-      if (srcEl && data.sourceBreakdown) {
-        srcEl.innerHTML = data.sourceBreakdown.map(s => `
-          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
-            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
-            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
-          </div>
-        `).join('');
-      }
-
       lucide.createIcons();
-    }
-
-    function filterByLeadSource(src) {
-      document.getElementById('lead-filter-source').value = src;
-      switchTab('pipeline');
-      renderPipelineAndTable();
     }
 
     function closeLeadDrawer() {
@@ -2713,25 +2697,7 @@
       document.getElementById('quote-balance').innerText = `₹${balance.toLocaleString('en-IN')}`;
 
       document.getElementById('pdf-quote-modal').classList.remove('hidden');
-      // Lead Acquisition by Source
-      const srcEl = document.getElementById('analytics-sources');
-      if (srcEl && data.sourceBreakdown) {
-        srcEl.innerHTML = data.sourceBreakdown.map(s => `
-          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
-            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
-            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
-          </div>
-        `).join('');
-      }
-
       lucide.createIcons();
-    }
-
-    function filterByLeadSource(src) {
-      document.getElementById('lead-filter-source').value = src;
-      switchTab('pipeline');
-      renderPipelineAndTable();
     }
 
     function closePdfQuoteModal() {
@@ -2768,7 +2734,7 @@
       const channel = document.getElementById('drawer-task-channel').value;
       if (!title) return showToast('Enter task title', 'error');
 
-      await fetch('/api/tasks', {
+      await fetch(`/api/tasks?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2909,7 +2875,7 @@
       formData.append('source', document.getElementById('upload-source-select')?.value || 'CSV Import');
       formData.append('file', file);
       try {
-        const res = await fetch('/api/upload', { method: 'POST', body: formData });
+        const res = await fetch(`/api/upload?industry=${activeIndustry}`, { method: 'POST', body: formData });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Upload failed');
 
@@ -2965,25 +2931,7 @@
           </tr>
         `;
       }).join('');
-      // Lead Acquisition by Source
-      const srcEl = document.getElementById('analytics-sources');
-      if (srcEl && data.sourceBreakdown) {
-        srcEl.innerHTML = data.sourceBreakdown.map(s => `
-          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
-            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
-            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
-          </div>
-        `).join('');
-      }
-
       lucide.createIcons();
-    }
-
-    function filterByLeadSource(src) {
-      document.getElementById('lead-filter-source').value = src;
-      switchTab('pipeline');
-      renderPipelineAndTable();
     }
 
     function loadDemoLeads() {
@@ -3083,7 +3031,7 @@
         if (clientCampaign.status === 'stopped') break;
 
         try {
-          const res = await fetch('/api/campaign/step', {
+          const res = await fetch(`/api/campaign/step?industry=${activeIndustry}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -3247,31 +3195,13 @@
           </div>
         </div>
       `).join('');
-      // Lead Acquisition by Source
-      const srcEl = document.getElementById('analytics-sources');
-      if (srcEl && data.sourceBreakdown) {
-        srcEl.innerHTML = data.sourceBreakdown.map(s => `
-          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
-            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
-            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
-          </div>
-        `).join('');
-      }
-
       lucide.createIcons();
-    }
-
-    function filterByLeadSource(src) {
-      document.getElementById('lead-filter-source').value = src;
-      switchTab('pipeline');
-      renderPipelineAndTable();
     }
 
     async function addTask() {
       const input = document.getElementById('new-task-title');
       if (!input.value.trim()) return;
-      await fetch('/api/tasks', {
+      await fetch(`/api/tasks?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -3507,25 +3437,7 @@
       if (!win.classList.contains('hidden')) {
         setTimeout(() => document.getElementById('chatbot-input')?.focus(), 50);
       }
-      // Lead Acquisition by Source
-      const srcEl = document.getElementById('analytics-sources');
-      if (srcEl && data.sourceBreakdown) {
-        srcEl.innerHTML = data.sourceBreakdown.map(s => `
-          <div onclick="filterByLeadSource('${s.source}')" class="p-3 rounded-xl bg-slate-50/80 hover:bg-zepgreen-50/60 border border-slate-200/80 hover:border-zepgreen-300 transition cursor-pointer space-y-1">
-            <p class="text-[11px] font-bold text-slate-800 truncate">${s.source}</p>
-            <p class="text-lg font-extrabold text-slate-900 font-mono">${s.count}</p>
-            <p class="text-[10px] font-mono text-zepgreen-700 font-semibold">₹${Number(s.value || 0).toLocaleString('en-IN')}</p>
-          </div>
-        `).join('');
-      }
-
       lucide.createIcons();
-    }
-
-    function filterByLeadSource(src) {
-      document.getElementById('lead-filter-source').value = src;
-      switchTab('pipeline');
-      renderPipelineAndTable();
     }
 
     function askQuickPrompt(text) {
@@ -3563,7 +3475,7 @@
       box.scrollTop = box.scrollHeight;
 
       try {
-        const res = await fetch('/api/chat', {
+        const res = await fetch(`/api/chat?industry=${activeIndustry}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: msg, history: chatHistory })

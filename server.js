@@ -6,6 +6,7 @@ const nodemailer = require('nodemailer');
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const { INDUSTRY_PROFILES, generateIndustrySeed } = require('./industries');
 require('dotenv').config();
 
 const app = express();
@@ -48,6 +49,36 @@ function getTeam() {
   if (Array.isArray(saved) && saved.length) return saved;
   writeJSON(TEAM_FILE, DEFAULT_TEAM);
   return DEFAULT_TEAM;
+}
+
+function getStore(req) {
+  const rawKey = (req && (req.query?.industry || req.body?.industry)) || 'zepaste_ev';
+  const key = INDUSTRY_PROFILES[rawKey] ? rawKey : 'zepaste_ev';
+  const profile = INDUSTRY_PROFILES[key];
+  if (key === 'zepaste_ev') {
+    return {
+      industry: key,
+      profile,
+      leadsFile: LEADS_FILE,
+      proposalsFile: PROPOSALS_FILE,
+      tasksFile: TASKS_FILE,
+      fleetFile: FLEET_FILE
+    };
+  }
+  const leadsFile = path.join(DATA_DIR, `ind_${key}_leads.json`);
+  const proposalsFile = path.join(DATA_DIR, `ind_${key}_proposals.json`);
+  const tasksFile = path.join(DATA_DIR, `ind_${key}_tasks.json`);
+  const fleetFile = path.join(DATA_DIR, `ind_${key}_fleet.json`);
+  if (!fs.existsSync(leadsFile)) {
+    const seed = generateIndustrySeed(key);
+    if (seed) {
+      writeJSON(leadsFile, seed.leads);
+      writeJSON(proposalsFile, seed.proposals);
+      writeJSON(tasksFile, seed.tasks);
+      writeJSON(fleetFile, seed.fleet);
+    }
+  }
+  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile };
 }
 
 const DEFAULT_FLEET = [
@@ -712,11 +743,18 @@ function matchesGlobalPeriod(dateStr, query = {}) {
   return true;
 }
 
+// Industries Catalog
+app.get('/api/industries', (req, res) => {
+  res.json({ industries: Object.values(INDUSTRY_PROFILES) });
+});
+
 // Dashboard & Sales Analytics
 app.get('/api/dashboard', (req, res) => {
-  const allLeads = readJSON(LEADS_FILE, []);
-  const allProposals = readJSON(PROPOSALS_FILE, []);
-  const allTasks = readJSON(TASKS_FILE, []);
+  const store = getStore(req);
+  const wonStage = store.profile.stages[store.profile.stages.length - 1];
+  const allLeads = readJSON(store.leadsFile, []);
+  const allProposals = readJSON(store.proposalsFile, []);
+  const allTasks = readJSON(store.tasksFile, []);
 
   const leads = allLeads.filter(l => matchesGlobalPeriod(l.updatedAt || l.lastContacted || l.createdAt, req.query));
   const proposals = allProposals.filter(p => matchesGlobalPeriod(p.sentAt, req.query));
@@ -725,7 +763,7 @@ app.get('/api/dashboard', (req, res) => {
   const companies = new Set(leads.map(l => (l.company || '').trim()).filter(Boolean));
   const totalProposalsSent = proposals.length;
   const totalFollowUps = leads.reduce((sum, l) => sum + (l.followUpsSent || 0), 0);
-  const bookedLeads = leads.filter(l => l.crmStatus === 'Booked / Won');
+  const bookedLeads = leads.filter(l => l.crmStatus === wonStage || l.crmStatus === 'Booked / Won');
   const bookedRevenue = bookedLeads.reduce((sum, l) => sum + (Number(l.estimatedValue) || 0), 0);
   const pipelineValue = leads
     .filter(l => l.crmStatus !== 'Lost')
@@ -733,7 +771,7 @@ app.get('/api/dashboard', (req, res) => {
   const conversionRate = leads.length ? Math.round((bookedLeads.length / leads.length) * 100) : 0;
 
   // Stage breakdown
-  const stages = ['New Inquiry', 'Proposal Sent', 'Follow-up 1', 'Follow-up 2', 'Negotiation', 'Booked / Won', 'Lost'];
+  const stages = [...store.profile.stages, 'Lost'];
   const stageBreakdown = stages.map(stage => ({
     stage,
     count: leads.filter(l => l.crmStatus === stage).length,
@@ -1149,9 +1187,13 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
       };
     }).filter(lead => lead.email || lead.phone);
 
-    const existingLeads = readJSON(LEADS_FILE, []);
+    const store = getStore(req);
+    const existingLeads = readJSON(store.leadsFile, []);
     const merged = [...existingLeads];
     extractedLeads.forEach(newLead => {
+      if (!newLead.crmStatus || newLead.crmStatus === 'New Inquiry') {
+        newLead.crmStatus = store.profile.stages[0] || 'New Inquiry';
+      }
       const idx = merged.findIndex(m => (newLead.email && m.email === newLead.email) || (newLead.phone && m.phone === newLead.phone));
       if (idx === -1) {
         merged.unshift(newLead);
@@ -1163,7 +1205,7 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
         newLead.followUpsSent = merged[idx].followUpsSent || 0;
       }
     });
-    writeJSON(LEADS_FILE, merged);
+    writeJSON(store.leadsFile, merged);
 
     res.json({
       success: true,
@@ -1278,7 +1320,8 @@ app.post('/api/campaign/stop', (req, res) => {
 
 // Leads & Companies CRUD (most recent / recently updated always at the top)
 app.get('/api/leads', (req, res) => {
-  const leads = readJSON(LEADS_FILE, []).filter(l =>
+  const store = getStore(req);
+  const leads = readJSON(store.leadsFile, []).filter(l =>
     matchesGlobalPeriod(l.updatedAt || l.lastContacted || l.createdAt, req.query)
   );
   leads.sort((a, b) => {
@@ -1290,11 +1333,12 @@ app.get('/api/leads', (req, res) => {
 });
 
 app.post('/api/leads', (req, res) => {
+  const store = getStore(req);
   const { name, company, email, phone, eventType, vehicleInterest, eventDate, estimatedValue, city, source } = req.body;
   if (!name || (!email && !phone)) {
     return res.status(400).json({ error: 'Name and at least an email or phone number are required.' });
   }
-  const leads = readJSON(LEADS_FILE, []);
+  const leads = readJSON(store.leadsFile, []);
   const newLead = {
     id: `lead_${Date.now()}`,
     name,
@@ -1303,13 +1347,13 @@ app.post('/api/leads', (req, res) => {
     email: (email || '').toLowerCase(),
     phone: normalizePhone(phone),
     company: company || 'Private Client',
-    eventType: eventType || 'Wedding',
-    vehicleInterest: vehicleInterest || 'Luxury & EV Fleet',
+    eventType: eventType || store.profile.categories[0] || 'Inquiry',
+    vehicleInterest: vehicleInterest || 'Standard Package',
     eventDate: eventDate || '',
     estimatedValue: parseInt(estimatedValue, 10) || 250000,
     city: city || 'Delhi NCR',
     source: source || 'Walk-in',
-    crmStatus: 'New Inquiry',
+    crmStatus: store.profile.stages[0] || 'New Inquiry',
     proposalsSent: 0,
     followUpsSent: 0,
     whatsappStatus: phone ? 'Ready' : 'No Phone',
@@ -1320,19 +1364,20 @@ app.post('/api/leads', (req, res) => {
       type: 'lead',
       channel: 'Manual Entry',
       title: 'Lead Created',
-      detail: `Added to Zepaste CRM for ${eventType || 'Wedding'}.`,
+      detail: `Added to ${store.profile.name} CRM.`,
       timestamp: new Date().toISOString()
     }],
     createdAt: new Date().toISOString()
   };
   leads.unshift(newLead);
-  writeJSON(LEADS_FILE, leads);
+  writeJSON(store.leadsFile, leads);
   res.json({ success: true, lead: newLead });
 });
 
 app.post('/api/leads/update-status', (req, res) => {
+  const store = getStore(req);
   const { leadId, crmStatus, notes } = req.body;
-  const leads = readJSON(LEADS_FILE, []);
+  const leads = readJSON(store.leadsFile, []);
   const lead = leads.find(l => l.id === leadId);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
@@ -1348,13 +1393,14 @@ app.post('/api/leads/update-status', (req, res) => {
   if (notes !== undefined) lead.notes = notes;
   lead.updatedAt = new Date().toISOString();
 
-  writeJSON(LEADS_FILE, leads);
+  writeJSON(store.leadsFile, leads);
   res.json({ success: true, lead });
 });
 
 app.post('/api/leads/:id/note', (req, res) => {
+  const store = getStore(req);
   const { text } = req.body;
-  const leads = readJSON(LEADS_FILE, []);
+  const leads = readJSON(store.leadsFile, []);
   const lead = leads.find(l => l.id === req.params.id);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
   if (text) {
@@ -1364,18 +1410,20 @@ app.post('/api/leads/:id/note', (req, res) => {
       title: 'Team Note Added',
       detail: text
     });
-    writeJSON(LEADS_FILE, leads);
+    writeJSON(store.leadsFile, leads);
   }
   res.json({ success: true, lead });
 });
 
 app.delete('/api/leads/clear', (req, res) => {
-  writeJSON(LEADS_FILE, []);
+  const store = getStore(req);
+  writeJSON(store.leadsFile, []);
   res.json({ success: true });
 });
 
 app.put('/api/leads/:id', (req, res) => {
-  const leads = readJSON(LEADS_FILE, []);
+  const store = getStore(req);
+  const leads = readJSON(store.leadsFile, []);
   const lead = leads.find(l => l.id === req.params.id);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
@@ -1403,24 +1451,26 @@ app.put('/api/leads/:id', (req, res) => {
     detail: `Details updated (${lead.crmStatus}, ₹${Number(lead.estimatedValue || 0).toLocaleString('en-IN')}).`
   });
 
-  writeJSON(LEADS_FILE, leads);
+  writeJSON(store.leadsFile, leads);
   res.json({ success: true, lead });
 });
 
 app.delete('/api/leads/:id', (req, res) => {
-  const leads = readJSON(LEADS_FILE, []);
+  const store = getStore(req);
+  const leads = readJSON(store.leadsFile, []);
   const next = leads.filter(l => l.id !== req.params.id);
   if (next.length === leads.length) return res.status(404).json({ error: 'Lead not found' });
-  writeJSON(LEADS_FILE, next);
+  writeJSON(store.leadsFile, next);
   res.json({ success: true });
 });
 
 app.post('/api/leads/bulk-status', (req, res) => {
+  const store = getStore(req);
   const { leadIds, crmStatus } = req.body;
   if (!Array.isArray(leadIds) || !crmStatus) {
     return res.status(400).json({ error: 'leadIds array and crmStatus are required.' });
   }
-  const leads = readJSON(LEADS_FILE, []);
+  const leads = readJSON(store.leadsFile, []);
   let updated = 0;
   leads.forEach(l => {
     if (leadIds.includes(l.id) && l.crmStatus !== crmStatus) {
@@ -1435,15 +1485,16 @@ app.post('/api/leads/bulk-status', (req, res) => {
       updated++;
     }
   });
-  writeJSON(LEADS_FILE, leads);
+  writeJSON(store.leadsFile, leads);
   res.json({ success: true, updated });
 });
 
 app.post('/api/leads/:id/send-message', async (req, res) => {
+  const store = getStore(req);
   const { channel, subject, message, isProposal } = req.body;
   if (!message) return res.status(400).json({ error: 'Message content is required.' });
 
-  const leads = readJSON(LEADS_FILE, []);
+  const leads = readJSON(store.leadsFile, []);
   const lead = leads.find(l => l.id === req.params.id);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
@@ -1474,7 +1525,7 @@ app.post('/api/leads/:id/send-message', async (req, res) => {
       detail: message.slice(0, 140) + (message.length > 140 ? '...' : '')
     });
 
-    writeJSON(LEADS_FILE, leads);
+    writeJSON(store.leadsFile, leads);
     res.json({ success: true, lead });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1483,30 +1534,34 @@ app.post('/api/leads/:id/send-message', async (req, res) => {
 
 // Proposals Management
 app.get('/api/proposals', (req, res) => {
-  const proposals = readJSON(PROPOSALS_FILE, []).filter(p => matchesGlobalPeriod(p.sentAt, req.query));
+  const store = getStore(req);
+  const proposals = readJSON(store.proposalsFile, []).filter(p => matchesGlobalPeriod(p.sentAt, req.query));
   res.json({ proposals });
 });
 
 app.post('/api/proposals/:id/status', (req, res) => {
+  const store = getStore(req);
   const { status } = req.body;
-  const proposals = readJSON(PROPOSALS_FILE, []);
+  const proposals = readJSON(store.proposalsFile, []);
   const prop = proposals.find(p => p.id === req.params.id);
   if (!prop) return res.status(404).json({ error: 'Proposal not found' });
   prop.status = status || prop.status;
-  writeJSON(PROPOSALS_FILE, proposals);
+  writeJSON(store.proposalsFile, proposals);
   res.json({ success: true, proposal: prop });
 });
 
 // Follow-up Tasks Management
 app.get('/api/tasks', (req, res) => {
-  const tasks = readJSON(TASKS_FILE, []).filter(t => matchesGlobalPeriod(t.dueDate || t.createdAt, req.query));
+  const store = getStore(req);
+  const tasks = readJSON(store.tasksFile, []).filter(t => matchesGlobalPeriod(t.dueDate || t.createdAt, req.query));
   res.json({ tasks });
 });
 
 app.post('/api/tasks', (req, res) => {
+  const store = getStore(req);
   const { leadId, leadName, company, title, dueDate, channel, priority } = req.body;
   if (!title) return res.status(400).json({ error: 'Task title is required.' });
-  const tasks = readJSON(TASKS_FILE, []);
+  const tasks = readJSON(store.tasksFile, []);
   const newTask = {
     id: `task_${Date.now()}`,
     leadId: leadId || '',
@@ -1520,24 +1575,26 @@ app.post('/api/tasks', (req, res) => {
     automated: false
   };
   tasks.unshift(newTask);
-  writeJSON(TASKS_FILE, tasks);
+  writeJSON(store.tasksFile, tasks);
   res.json({ success: true, task: newTask });
 });
 
 app.post('/api/tasks/:id/toggle', (req, res) => {
-  const tasks = readJSON(TASKS_FILE, []);
+  const store = getStore(req);
+  const tasks = readJSON(store.tasksFile, []);
   const task = tasks.find(t => t.id === req.params.id);
   if (!task) return res.status(404).json({ error: 'Task not found' });
   task.completed = !task.completed;
-  writeJSON(TASKS_FILE, tasks);
+  writeJSON(store.tasksFile, tasks);
   res.json({ success: true, task });
 });
 
 app.delete('/api/tasks/:id', (req, res) => {
-  const tasks = readJSON(TASKS_FILE, []);
+  const store = getStore(req);
+  const tasks = readJSON(store.tasksFile, []);
   const next = tasks.filter(t => t.id !== req.params.id);
   if (next.length === tasks.length) return res.status(404).json({ error: 'Task not found' });
-  writeJSON(TASKS_FILE, next);
+  writeJSON(store.tasksFile, next);
   res.json({ success: true });
 });
 
@@ -1602,49 +1659,54 @@ app.post('/api/test/email', async (req, res) => {
   }
 });
 
-// Fleet Inventory & Dispatch Master
+// Fleet Inventory & Dispatch Master (or Industry Asset Catalog)
 app.get('/api/fleet', (req, res) => {
-  res.json({ fleet: getFleet() });
+  const store = getStore(req);
+  if (store.industry === 'zepaste_ev') return res.json({ fleet: getFleet() });
+  res.json({ fleet: readJSON(store.fleetFile, []) });
 });
 
 app.post('/api/fleet', (req, res) => {
+  const store = getStore(req);
   const { name, category, regNo, seats, ratePerDay, city, driverName, driverPhone, status } = req.body;
-  if (!name) return res.status(400).json({ error: 'Vehicle name is required.' });
-  const fleet = getFleet();
+  if (!name) return res.status(400).json({ error: 'Item name is required.' });
+  const fleet = store.industry === 'zepaste_ev' ? getFleet() : readJSON(store.fleetFile, []);
   const vehicle = {
     id: `veh_${Date.now()}`,
     name,
-    category: category || 'Luxury Sedan',
-    regNo: regNo || 'DL-01-ZP-NEW',
+    category: category || store.profile.categories[0] || 'Standard',
+    regNo: regNo || 'REF-NEW',
     seats: parseInt(seats, 10) || 4,
     ratePerDay: parseInt(ratePerDay, 10) || 20000,
     city: city || 'Delhi NCR',
-    driverName: driverName || 'Assigned Concierge',
+    driverName: driverName || 'Assigned Lead',
     driverPhone: normalizePhone(driverPhone || ''),
     status: status || 'Available'
   };
   fleet.unshift(vehicle);
-  writeJSON(FLEET_FILE, fleet);
+  writeJSON(store.fleetFile, fleet);
   res.json({ success: true, vehicle });
 });
 
 app.put('/api/fleet/:id', (req, res) => {
-  const fleet = getFleet();
+  const store = getStore(req);
+  const fleet = store.industry === 'zepaste_ev' ? getFleet() : readJSON(store.fleetFile, []);
   const veh = fleet.find(v => v.id === req.params.id);
-  if (!veh) return res.status(404).json({ error: 'Vehicle not found' });
+  if (!veh) return res.status(404).json({ error: 'Item not found' });
   ['name', 'category', 'regNo', 'city', 'driverName', 'driverPhone', 'status'].forEach(f => {
     if (req.body[f] !== undefined) veh[f] = req.body[f];
   });
   if (req.body.seats !== undefined) veh.seats = parseInt(req.body.seats, 10) || 4;
   if (req.body.ratePerDay !== undefined) veh.ratePerDay = parseInt(req.body.ratePerDay, 10) || 0;
-  writeJSON(FLEET_FILE, fleet);
+  writeJSON(store.fleetFile, fleet);
   res.json({ success: true, vehicle: veh });
 });
 
 app.delete('/api/fleet/:id', (req, res) => {
-  const fleet = getFleet();
+  const store = getStore(req);
+  const fleet = store.industry === 'zepaste_ev' ? getFleet() : readJSON(store.fleetFile, []);
   const next = fleet.filter(v => v.id !== req.params.id);
-  writeJSON(FLEET_FILE, next);
+  writeJSON(store.fleetFile, next);
   res.json({ success: true });
 });
 
@@ -1783,15 +1845,17 @@ app.post('/api/chat', async (req, res) => {
     return res.status(400).json({ error: 'Message is required.' });
   }
 
+  const store = getStore(req);
+  const wonStage = store.profile.stages[store.profile.stages.length - 1];
   const text = String(message).trim();
   const q = text.toLowerCase();
-  const leads = readJSON(LEADS_FILE, []);
-  const proposals = readJSON(PROPOSALS_FILE, []);
-  const tasks = readJSON(TASKS_FILE, []);
-  const fleet = getFleet();
+  const leads = readJSON(store.leadsFile, []);
+  const proposals = readJSON(store.proposalsFile, []);
+  const tasks = readJSON(store.tasksFile, []);
+  const fleet = store.industry === 'zepaste_ev' ? getFleet() : readJSON(store.fleetFile, []);
   const cfg = getConfig();
 
-  const bookedLeads = leads.filter(l => l.crmStatus === 'Booked / Won');
+  const bookedLeads = leads.filter(l => l.crmStatus === wonStage || l.crmStatus === 'Booked / Won');
   const bookedRev = bookedLeads.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
   const pipelineVal = leads.filter(l => l.crmStatus !== 'Lost').reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
   const totalAdvance = leads.reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
