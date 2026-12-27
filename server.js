@@ -1427,7 +1427,7 @@ app.put('/api/leads/:id', (req, res) => {
   const lead = leads.find(l => l.id === req.params.id);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
-  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'city', 'source', 'crmStatus', 'notes', 'priority', 'paymentStatus', 'assignedFleetId', 'assignedTo', 'lostReason'];
+  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'city', 'source', 'crmStatus', 'notes', 'priority', 'paymentStatus', 'assignedFleetId', 'assignedTo', 'lostReason', 'customData', 'checklist'];
   fields.forEach(f => {
     if (req.body[f] !== undefined) {
       lead[f] = f === 'phone' ? normalizePhone(req.body[f]) : (f === 'email' ? String(req.body[f]).toLowerCase() : req.body[f]);

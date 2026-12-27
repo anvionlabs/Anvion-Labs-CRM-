@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -72,28 +73,68 @@
       background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
     }
 
-    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #6cb33f; }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
 
-    .dark-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-    .dark-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
-    .dark-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    .dark-scrollbar::-webkit-scrollbar-thumb:hover { background: #6cb33f; }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #6cb33f;
+    }
+
+    .dark-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .dark-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .dark-scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+
+    .dark-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #6cb33f;
+    }
 
     @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     .tab-animate {
       animation: fadeSlideIn 0.22s ease-out forwards;
     }
 
     @keyframes shimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
     }
+
     .progress-shimmer {
       background: linear-gradient(90deg, #589a2e 0%, #84c454 50%, #589a2e 100%);
       background-size: 200% 100%;
@@ -106,8 +147,15 @@
     }
 
     @media print {
-      body * { visibility: hidden !important; }
-      #pdf-quote-printable, #pdf-quote-printable * { visibility: visible !important; }
+      body * {
+        visibility: hidden !important;
+      }
+
+      #pdf-quote-printable,
+      #pdf-quote-printable * {
+        visibility: visible !important;
+      }
+
       #pdf-quote-printable {
         position: fixed !important;
         left: 0 !important;
@@ -118,29 +166,37 @@
         box-shadow: none !important;
         border: none !important;
       }
-      .no-print { display: none !important; }
+
+      .no-print {
+        display: none !important;
+      }
     }
   </style>
 </head>
+
 <body class="min-h-screen flex flex-col lg:flex-row selection:bg-zepgreen-200 selection:text-zepgreen-900">
 
   <!-- MOBILE TOP BAR -->
-  <div class="lg:hidden bg-slate-950 text-white border-b border-slate-800 px-4 h-14 flex items-center justify-between sticky top-0 z-40">
+  <div
+    class="lg:hidden bg-slate-950 text-white border-b border-slate-800 px-4 h-14 flex items-center justify-between sticky top-0 z-40">
     <div class="flex items-center gap-2.5">
       <img src="/anvion-logo.png" alt="Anvion Labs" class="h-6 w-auto object-contain">
       <span class="text-sm font-extrabold tracking-tight text-white">Anvion Labs</span>
       <span class="text-[10px] font-bold tracking-wider uppercase text-zepgreen-400">CRM</span>
     </div>
-    <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+    <button onclick="toggleMobileSidebar()"
+      class="p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
       <i data-lucide="menu" class="w-5 h-5"></i>
     </button>
   </div>
 
   <!-- MOBILE SIDEBAR BACKDROP -->
-  <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+  <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()"
+    class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
   <!-- LEFT SIDEBAR NAVIGATION -->
-  <aside id="left-sidebar" class="hidden lg:flex fixed lg:sticky top-0 left-0 h-screen w-68 lg:w-[268px] sidebar-rail text-slate-300 border-r border-slate-800/80 flex-col justify-between shrink-0 z-40 transition-transform">
+  <aside id="left-sidebar"
+    class="hidden lg:flex fixed lg:sticky top-0 left-0 h-screen w-68 lg:w-[268px] sidebar-rail text-slate-300 border-r border-slate-800/80 flex-col justify-between shrink-0 z-40 transition-transform">
     <div class="p-5 space-y-5 overflow-y-auto dark-scrollbar">
       <!-- Brand Logo Card -->
       <div class="pb-4 border-b border-slate-800/90 space-y-2.5">
@@ -149,11 +205,15 @@
             <img src="/anvion-logo.png" alt="Anvion Labs" class="h-8 w-auto object-contain shrink-0">
             <span class="text-sm font-extrabold text-white tracking-tight truncate">Anvion Labs</span>
           </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zepgreen-500/15 text-zepgreen-400 border border-zepgreen-500/30 tracking-wider shrink-0">PRO CRM</span>
+          <span
+            class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zepgreen-500/15 text-zepgreen-400 border border-zepgreen-500/30 tracking-wider shrink-0">PRO
+            CRM</span>
         </div>
         <div>
-          <p id="sidebar-brand-title" class="text-[11px] font-semibold text-slate-300 tracking-wide">Fleet & Event Command</p>
-          <p id="sidebar-brand-subtitle" class="text-[11px] text-slate-500 mt-0.5">Weddings • Executive • VIP Mobility</p>
+          <p id="sidebar-brand-title" class="text-[11px] font-semibold text-slate-300 tracking-wide">Fleet & Event
+            Command</p>
+          <p id="sidebar-brand-subtitle" class="text-[11px] text-slate-500 mt-0.5">Weddings • Executive • VIP Mobility
+          </p>
         </div>
       </div>
 
@@ -161,48 +221,58 @@
       <div class="space-y-1">
         <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Overview</p>
         <nav class="space-y-1">
-          <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all flex items-center justify-between bg-zepgreen-500 text-white shadow-glow-green">
+          <button onclick="switchTab('dashboard')" id="tab-btn-dashboard"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all flex items-center justify-between bg-zepgreen-500 text-white shadow-glow-green">
             <span class="flex items-center gap-3">
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span>Dashboard</span>
             </span>
           </button>
 
-          <button onclick="switchTab('pipeline')" id="tab-btn-pipeline" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+          <button onclick="switchTab('pipeline')" id="tab-btn-pipeline"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="kanban" class="w-4 h-4"></i>
               <span>Leads & Pipeline</span>
             </span>
-            <span id="leads-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+            <span id="leads-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
 
-          <button onclick="switchTab('accounts')" id="tab-btn-accounts" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+          <button onclick="switchTab('accounts')" id="tab-btn-accounts"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="building-2" class="w-4 h-4"></i>
               <span>Accounts</span>
             </span>
-            <span id="accounts-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+            <span id="accounts-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
 
-          <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+          <button onclick="switchTab('calendar')" id="tab-btn-calendar"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="calendar-days" class="w-4 h-4"></i>
               <span id="nav-calendar-label">Event Schedule</span>
             </span>
           </button>
 
-          <button onclick="switchTab('fleet')" id="tab-btn-fleet" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+          <button onclick="switchTab('fleet')" id="tab-btn-fleet"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="car-front" class="w-4 h-4"></i>
               <span id="nav-fleet-label">Fleet Garage</span>
             </span>
-            <span id="fleet-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+            <span id="fleet-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
         </nav>
 
-        <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Automation & Tasks</p>
+        <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Automation & Tasks
+        </p>
         <nav class="space-y-1">
-          <button onclick="switchTab('proposals')" id="tab-btn-proposals" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+          <button onclick="switchTab('proposals')" id="tab-btn-proposals"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="send" class="w-4 h-4"></i>
               <span>Proposals & Outreach</span>
@@ -210,30 +280,35 @@
             <span id="active-pulse" class="hidden w-2 h-2 rounded-full bg-zeporange-500 animate-pulse"></span>
           </button>
 
-          <button onclick="switchTab('tasks')" id="tab-btn-tasks" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+          <button onclick="switchTab('tasks')" id="tab-btn-tasks"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="check-square" class="w-4 h-4"></i>
               <span>Follow-up Tasks</span>
             </span>
-            <span id="tasks-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+            <span id="tasks-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
         </nav>
 
         <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">System</p>
         <nav class="space-y-1">
-          <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+          <button onclick="switchTab('settings')" id="tab-btn-settings"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
               <span>Integrations</span>
             </span>
           </button>
 
-          <button onclick="switchTab('team')" id="tab-btn-team" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+          <button onclick="switchTab('team')" id="tab-btn-team"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="shield-check" class="w-4 h-4"></i>
               <span>Admin & Team</span>
             </span>
-            <span id="team-count-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+            <span id="team-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
         </nav>
       </div>
@@ -245,14 +320,16 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 text-xs font-semibold text-white">
             <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-zepgreen-400 opacity-75"></span>
+              <span
+                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-zepgreen-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-zepgreen-500"></span>
             </span>
             <span>Omnichannel Ready</span>
           </div>
           <span class="text-[10px] font-mono text-slate-400">WA + SMTP</span>
         </div>
-        <button onclick="switchTab('proposals')" class="w-full py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-1.5">
+        <button onclick="switchTab('proposals')"
+          class="w-full py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-1.5">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Launch Campaign</span>
         </button>
@@ -261,13 +338,17 @@
       <!-- Active Admin / Team Switcher -->
       <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <div id="active-user-avatar" class="w-7 h-7 rounded-lg brand-gradient text-white text-[10px] font-bold flex items-center justify-center shrink-0">AA</div>
+          <div id="active-user-avatar"
+            class="w-7 h-7 rounded-lg brand-gradient text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+            AA</div>
           <div class="min-w-0">
-            <select id="active-operator-select" onchange="switchActiveOperator(this.value)" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer w-full truncate"></select>
+            <select id="active-operator-select" onchange="switchActiveOperator(this.value)"
+              class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer w-full truncate"></select>
             <p id="active-operator-role" class="text-[10px] text-zepgreen-400 font-semibold truncate">Admin</p>
           </div>
         </div>
-        <button onclick="switchTab('team')" title="Manage Admin & Team" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+        <button onclick="switchTab('team')" title="Manage Admin & Team"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
           <i data-lucide="users-round" class="w-3.5 h-3.5"></i>
         </button>
       </div>
@@ -278,42 +359,55 @@
   <div class="flex-1 flex flex-col min-w-0">
 
     <!-- STICKY TOP UTILITY HEADER -->
-    <header class="sticky top-14 lg:top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <header
+      class="sticky top-14 lg:top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="min-w-[140px]">
-        <h2 id="header-page-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Executive Command Center</h2>
-        <p id="header-page-subtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Revenue curves, fleet pipeline velocity & client intelligence</p>
+        <h2 id="header-page-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Executive Command
+          Center</h2>
+        <p id="header-page-subtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Revenue curves, fleet
+          pipeline velocity & client intelligence</p>
       </div>
 
       <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
         <!-- Multi-Industry CRM Switcher (For Live Client Demos) -->
         <div class="flex items-center gap-1.5 bg-zepgreen-50 border border-zepgreen-200 rounded-xl px-2.5 py-1">
           <i data-lucide="layers" class="w-3.5 h-3.5 text-zepgreen-700 shrink-0"></i>
-          <select id="crm-industry-switcher" onchange="switchCrmIndustry(this.value)" title="Switch CRM Business Mode" class="bg-transparent text-[11px] font-bold text-zepgreen-800 focus:outline-none cursor-pointer max-w-[165px] truncate">
+          <select id="crm-industry-switcher" onchange="switchCrmIndustry(this.value)" title="Switch CRM Business Mode"
+            class="bg-transparent text-[11px] font-bold text-zepgreen-800 focus:outline-none cursor-pointer max-w-[165px] truncate">
             <option value="zepaste_ev">Anvion Labs EV &amp; Fleet</option>
           </select>
         </div>
 
         <!-- Global CRM Day / Month / Year Filter -->
-        <div class="hidden xl:flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 rounded-xl px-2 py-1">
+        <div
+          class="hidden xl:flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 rounded-xl px-2 py-1">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-zepgreen-600 ml-1"></i>
-          <select id="global-filter-day" onchange="onGlobalPeriodChange('day')" class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
+          <select id="global-filter-day" onchange="onGlobalPeriodChange('day')"
+            class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
           <span class="text-slate-300">|</span>
-          <select id="global-filter-month" onchange="onGlobalPeriodChange('month')" class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
+          <select id="global-filter-month" onchange="onGlobalPeriodChange('month')"
+            class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
           <span class="text-slate-300">|</span>
-          <select id="global-filter-year" onchange="onGlobalPeriodChange('year')" class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
-          <button onclick="resetGlobalPeriod()" title="Reset to All Time" class="text-[10px] font-bold text-slate-400 hover:text-zepgreen-700 px-1.5 py-0.5 rounded-md hover:bg-white transition">All</button>
+          <select id="global-filter-year" onchange="onGlobalPeriodChange('year')"
+            class="bg-transparent text-[11px] font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1"></select>
+          <button onclick="resetGlobalPeriod()" title="Reset to All Time"
+            class="text-[10px] font-bold text-slate-400 hover:text-zepgreen-700 px-1.5 py-0.5 rounded-md hover:bg-white transition">All</button>
         </div>
 
         <div class="relative hidden md:block">
           <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
-          <input type="text" id="global-quick-search" placeholder="Search leads..." onkeydown="if(event.key==='Enter') jumpToLeadSearch(this.value)" class="bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-36 xl:w-44 transition">
+          <input type="text" id="global-quick-search" placeholder="Search leads..."
+            onkeydown="if(event.key==='Enter') jumpToLeadSearch(this.value)"
+            class="bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-36 xl:w-44 transition">
         </div>
 
-        <button onclick="refreshAllData(); showToast('CRM data synced', 'info')" title="Refresh CRM Data" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition">
+        <button onclick="refreshAllData(); showToast('CRM data synced', 'info')" title="Refresh CRM Data"
+          class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
         </button>
 
-        <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+        <button onclick="openAddLeadModal()"
+          class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
           <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Add Lead</span>
         </button>
@@ -331,24 +425,28 @@
         <div class="hero-mesh rounded-3xl p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden">
           <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div class="space-y-1.5 max-w-2xl">
-              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-zepgreen-300 backdrop-blur-sm">
+              <div
+                class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-zepgreen-300 backdrop-blur-sm">
                 <span class="w-1.5 h-1.5 rounded-full bg-zepgreen-400"></span>
-                <span>Anvion Labs Multi-Industry CRM OS</span>
+                <span id="hero-badge-text">Anvion Labs Multi-Industry CRM OS</span>
               </div>
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              <h1 id="hero-title-text" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                 Revenue Intelligence & Fleet Pipeline
               </h1>
-              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Monitor booked fleet revenue curves, track high-value wedding & corporate inquiries, and automate omnichannel follow-ups.
+              <p id="hero-subtitle-text" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Monitor booked fleet revenue curves, track high-value wedding & corporate inquiries, and automate
+                omnichannel follow-ups.
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button onclick="switchTab('pipeline')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs transition flex items-center gap-2 backdrop-blur-sm">
+              <button onclick="switchTab('pipeline')"
+                class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs transition flex items-center gap-2 backdrop-blur-sm">
                 <i data-lucide="kanban" class="w-4 h-4 text-zeporange-400"></i>
                 <span>Pipeline Board</span>
               </button>
-              <button onclick="switchTab('proposals')" class="px-4 py-2.5 rounded-xl brand-gradient text-white font-bold text-xs sm:text-sm shadow-glow-green hover:opacity-95 transition flex items-center gap-2">
+              <button onclick="switchTab('proposals')"
+                class="px-4 py-2.5 rounded-xl brand-gradient text-white font-bold text-xs sm:text-sm shadow-glow-green hover:opacity-95 transition flex items-center gap-2">
                 <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                 <span>Import & Dispatch</span>
               </button>
@@ -358,7 +456,8 @@
 
         <!-- Primary KPI Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div onclick="switchTab('pipeline')" class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
+          <div onclick="switchTab('pipeline')"
+            class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-500">Captured Leads</span>
               <div class="w-9 h-9 rounded-xl bg-zeporange-50 text-zeporange-600 flex items-center justify-center">
@@ -369,7 +468,8 @@
             <p class="text-[11px] text-slate-500 mt-1">Contacts / Companies</p>
           </div>
 
-          <div onclick="switchTab('proposals')" class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
+          <div onclick="switchTab('proposals')"
+            class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-500">Proposals Sent</span>
               <div class="w-9 h-9 rounded-xl bg-zepgreen-50 text-zepgreen-600 flex items-center justify-center">
@@ -380,7 +480,8 @@
             <p class="text-[11px] text-slate-500 mt-1">Email & WhatsApp quotes</p>
           </div>
 
-          <div onclick="switchTab('tasks')" class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
+          <div onclick="switchTab('tasks')"
+            class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-500">Auto Follow-ups</span>
               <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
@@ -391,7 +492,8 @@
             <p id="kpi-followups-sub" class="text-[11px] text-slate-500 mt-1 truncate">Sent & pending tasks</p>
           </div>
 
-          <div onclick="switchTab('pipeline')" class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
+          <div onclick="switchTab('pipeline')"
+            class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-300 transition-all cursor-pointer">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-500">Active Pipeline</span>
               <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
@@ -402,9 +504,10 @@
             <p class="text-[11px] text-slate-500 mt-1">Open fleet inquiries</p>
           </div>
 
-          <div onclick="switchTab('pipeline')" class="group bg-gradient-to-br from-zepgreen-50/80 via-white to-white border border-zepgreen-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-400 transition-all cursor-pointer">
+          <div onclick="switchTab('pipeline')"
+            class="group bg-gradient-to-br from-zepgreen-50/80 via-white to-white border border-zepgreen-200/90 rounded-2xl p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-zepgreen-400 transition-all cursor-pointer">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-zepgreen-800">Confirmed Bookings</span>
+              <span id="kpi-won-label" class="text-xs font-semibold text-zepgreen-800">Confirmed Bookings</span>
               <div class="w-9 h-9 rounded-xl bg-zepgreen-500 text-white shadow-sm flex items-center justify-center">
                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
               </div>
@@ -415,18 +518,22 @@
         </div>
 
         <!-- Monthly Revenue Target & Advance Collected Strip -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div
+          class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-zepgreen-50 text-zepgreen-600 flex items-center justify-center shrink-0">
+            <div
+              class="w-10 h-10 rounded-xl bg-zepgreen-50 text-zepgreen-600 flex items-center justify-center shrink-0">
               <i data-lucide="target" class="w-5 h-5"></i>
             </div>
             <div>
               <div class="flex items-center gap-2">
                 <h3 class="text-xs font-bold text-slate-900">Monthly Booking Target</h3>
-                <span id="kpi-target-pct" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">0%</span>
+                <span id="kpi-target-pct"
+                  class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">0%</span>
               </div>
               <p class="text-[11px] text-slate-500 mt-0.5">
-                Booked: <strong id="kpi-target-booked" class="text-slate-800 font-mono">₹0</strong> / <span id="kpi-target-goal" class="font-mono">₹25,00,000</span>
+                Booked: <strong id="kpi-target-booked" class="text-slate-800 font-mono">₹0</strong> / <span
+                  id="kpi-target-goal" class="font-mono">₹25,00,000</span>
                 <span class="mx-2 text-slate-300">•</span>
                 Advance Collected: <strong id="kpi-advance-collected" class="text-zepgreen-700 font-mono">₹0</strong>
               </p>
@@ -434,7 +541,8 @@
           </div>
           <div class="flex-1 max-w-md w-full">
             <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-              <div id="kpi-target-bar" class="brand-gradient h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+              <div id="kpi-target-bar" class="brand-gradient h-2.5 rounded-full transition-all duration-500"
+                style="width: 0%"></div>
             </div>
           </div>
         </div>
@@ -443,29 +551,42 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
           <!-- Smooth Bezier Revenue & Pipeline Curve Card -->
-          <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div
+            class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
                   <i data-lucide="trending-up" class="w-5 h-5 text-zepgreen-600"></i>
                   <span>Revenue & Pipeline Growth Curves</span>
                 </h2>
-                <p class="text-[11px] text-slate-500 mt-0.5">Smooth trajectory of active fleet pipeline vs. confirmed bookings</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Smooth trajectory of active fleet pipeline vs. confirmed
+                  bookings</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
                 <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
-                  <button onclick="setCurveMetric('revenue')" id="curve-metric-revenue" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">Revenue (₹)</button>
-                  <button onclick="setCurveMetric('volume')" id="curve-metric-volume" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Leads & Proposals</button>
+                  <button onclick="setCurveMetric('revenue')" id="curve-metric-revenue"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">Revenue
+                    (₹)</button>
+                  <button onclick="setCurveMetric('volume')" id="curve-metric-volume"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Leads
+                    & Proposals</button>
                 </div>
                 <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
-                  <button onclick="setCurveRange('daily')" id="curve-range-daily" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Day</button>
-                  <button onclick="setCurveRange('monthly')" id="curve-range-monthly" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">Month</button>
-                  <button onclick="setCurveRange('yearly')" id="curve-range-yearly" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Year</button>
+                  <button onclick="setCurveRange('daily')" id="curve-range-daily"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Day</button>
+                  <button onclick="setCurveRange('monthly')" id="curve-range-monthly"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">Month</button>
+                  <button onclick="setCurveRange('yearly')" id="curve-range-yearly"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Year</button>
                 </div>
-                <select id="curve-select-day" onchange="fetchDashboard()" class="hidden bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
-                <select id="curve-select-month" onchange="fetchDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
-                <select id="curve-select-year" onchange="fetchDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
+                <select id="curve-select-day" onchange="fetchDashboard()"
+                  class="hidden bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
+                <select id="curve-select-month" onchange="fetchDashboard()"
+                  class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
+                <select id="curve-select-year" onchange="fetchDashboard()"
+                  class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-zepgreen-500"></select>
               </div>
             </div>
 
@@ -489,7 +610,8 @@
           </div>
 
           <!-- Revenue Mix Donut & Category Breakdown -->
-          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
+          <div
+            class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -519,13 +641,15 @@
                 </h2>
                 <p class="text-[11px] text-slate-500">Deals & value by stage</p>
               </div>
-              <button onclick="switchTab('pipeline')" class="text-[11px] font-semibold text-zepgreen-700 hover:underline">Open Board →</button>
+              <button onclick="switchTab('pipeline')"
+                class="text-[11px] font-semibold text-zepgreen-700 hover:underline">Open Board →</button>
             </div>
             <div id="analytics-stages" class="space-y-3"></div>
           </div>
 
           <!-- Priority High-Value Deals -->
-          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col space-y-4">
+          <div
+            class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
               <div>
                 <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -534,13 +658,16 @@
                 </h2>
                 <p class="text-[11px] text-slate-500">Top active opportunities</p>
               </div>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zeporange-50 text-zeporange-600 border border-zeporange-200">Top 6</span>
+              <span
+                class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zeporange-50 text-zeporange-600 border border-zeporange-200">Top
+                6</span>
             </div>
             <div id="dashboard-top-deals" class="space-y-2.5 overflow-y-auto max-h-80 custom-scrollbar pr-1"></div>
           </div>
 
           <!-- Recent Communication Timeline -->
-          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col space-y-4">
+          <div
+            class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
               <div>
                 <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -564,20 +691,24 @@
       <!-- ======================================================== -->
       <div id="tab-pipeline" class="tab-content tab-animate hidden space-y-5">
 
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div
+          class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
             <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
-              <button onclick="setPipelineView('kanban')" id="view-btn-kanban" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5">
+              <button onclick="setPipelineView('kanban')" id="view-btn-kanban"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5">
                 <i data-lucide="columns-3" class="w-3.5 h-3.5 text-zepgreen-600"></i>
                 <span>Drag & Drop Board</span>
               </button>
-              <button onclick="setPipelineView('table')" id="view-btn-table" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+              <button onclick="setPipelineView('table')" id="view-btn-table"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
                 <i data-lucide="table" class="w-3.5 h-3.5"></i>
                 <span>Table</span>
               </button>
             </div>
 
-            <div class="hidden sm:flex items-center gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+            <div
+              class="hidden sm:flex items-center gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
               <span class="font-semibold text-slate-900" id="pipeline-summary-count">0 deals</span>
               <span class="text-slate-300">•</span>
               <span class="font-mono font-bold text-zepgreen-700" id="pipeline-summary-value">₹0</span>
@@ -587,16 +718,20 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-              <input type="text" id="lead-search" placeholder="Search client, company, phone..." oninput="renderPipelineAndTable()" class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-56 transition">
+              <input type="text" id="lead-search" placeholder="Search client, company, phone..."
+                oninput="renderPipelineAndTable()"
+                class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-56 transition">
             </div>
-            <select id="lead-filter-event" onchange="renderPipelineAndTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-zepgreen-500">
+            <select id="lead-filter-event" onchange="renderPipelineAndTable()"
+              class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-zepgreen-500">
               <option value="all">All Event Types</option>
               <option value="Wedding">Wedding</option>
               <option value="Corporate Travel">Corporate Travel</option>
               <option value="Corporate Event">Corporate Event</option>
               <option value="Other Event">Other Event</option>
             </select>
-            <select id="lead-filter-source" onchange="renderPipelineAndTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-zepgreen-500">
+            <select id="lead-filter-source" onchange="renderPipelineAndTable()"
+              class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-zepgreen-500">
               <option value="all">All Sources</option>
               <option value="Website Form">Website Form</option>
               <option value="Meta Ads (CSV)">Meta Ads (CSV)</option>
@@ -607,11 +742,13 @@
               <option value="CSV Import">CSV Import</option>
               <option value="Simulated Discovery">Simulated Discovery</option>
             </select>
-            <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition flex items-center gap-1.5">
+            <button onclick="openAddLeadModal()"
+              class="px-3.5 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition flex items-center gap-1.5">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Add Lead</span>
             </button>
-            <button onclick="exportLeadsCSV()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition flex items-center gap-1.5">
+            <button onclick="exportLeadsCSV()"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               <span>Export CSV</span>
             </button>
@@ -619,13 +756,15 @@
         </div>
 
         <!-- Bulk Action Bar (visible when table checkboxes selected) -->
-        <div id="bulk-action-bar" class="hidden bg-slate-900 text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div id="bulk-action-bar"
+          class="hidden bg-slate-900 text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
           <div class="flex items-center gap-2 text-xs">
             <span class="px-2 py-0.5 rounded-md bg-zepgreen-500 text-white font-bold" id="bulk-selected-count">0</span>
             <span class="font-medium">leads selected</span>
           </div>
           <div class="flex items-center gap-2">
-            <select id="bulk-stage-select" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none">
+            <select id="bulk-stage-select"
+              class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none">
               <option value="New Inquiry">New Inquiry</option>
               <option value="Proposal Sent">Proposal Sent</option>
               <option value="Follow-up 1">Follow-up 1</option>
@@ -633,22 +772,29 @@
               <option value="Negotiation">Negotiation</option>
               <option value="Booked / Won">Booked / Won</option>
             </select>
-            <button onclick="applyBulkStage()" class="px-3.5 py-1.5 rounded-xl bg-zepgreen-500 hover:bg-zepgreen-600 text-white text-xs font-bold transition">Update Stage</button>
-            <button onclick="clearBulkSelection()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">Clear</button>
+            <button onclick="applyBulkStage()"
+              class="px-3.5 py-1.5 rounded-xl bg-zepgreen-500 hover:bg-zepgreen-600 text-white text-xs font-bold transition">Update
+              Stage</button>
+            <button onclick="clearBulkSelection()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">Clear</button>
           </div>
         </div>
 
         <!-- Kanban Pipeline View -->
-        <div id="pipeline-kanban-view" class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3.5 overflow-x-auto pb-2"></div>
+        <div id="pipeline-kanban-view"
+          class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3.5 overflow-x-auto pb-2"></div>
 
         <!-- Table View -->
-        <div id="pipeline-table-view" class="hidden bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden">
+        <div id="pipeline-table-view"
+          class="hidden bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden">
           <div class="overflow-x-auto custom-scrollbar">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50/90 text-slate-500 border-b border-slate-200 uppercase tracking-wider text-[10px]">
+              <thead
+                class="bg-slate-50/90 text-slate-500 border-b border-slate-200 uppercase tracking-wider text-[10px]">
                 <tr>
                   <th class="py-3.5 px-4 w-8">
-                    <input type="checkbox" id="select-all-leads" onchange="toggleAllLeadsSelection(this.checked)" class="w-3.5 h-3.5 accent-zepgreen-600 rounded cursor-pointer">
+                    <input type="checkbox" id="select-all-leads" onchange="toggleAllLeadsSelection(this.checked)"
+                      class="w-3.5 h-3.5 accent-zepgreen-600 rounded cursor-pointer">
                   </th>
                   <th class="py-3.5 px-4 font-bold">Lead & Company</th>
                   <th class="py-3.5 px-4 font-bold">Event & Fleet</th>
@@ -670,14 +816,17 @@
       <!-- TAB: ACCOUNTS / COMPANIES DIRECTORY -->
       <!-- ======================================================== -->
       <div id="tab-accounts" class="tab-content tab-animate hidden space-y-5">
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div
+          class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Client Accounts & Organizations</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Aggregated view of corporate clients, wedding planners, and event agencies</p>
+            <p class="text-xs text-slate-500 mt-0.5">Aggregated view of corporate clients, wedding planners, and event
+              agencies</p>
           </div>
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-            <input type="text" id="account-search" oninput="renderAccounts()" placeholder="Filter accounts..." class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500 w-56">
+            <input type="text" id="account-search" oninput="renderAccounts()" placeholder="Filter accounts..."
+              class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500 w-56">
           </div>
         </div>
 
@@ -688,15 +837,22 @@
       <!-- TAB: EVENT & FLEET DEPLOYMENT SCHEDULE -->
       <!-- ======================================================== -->
       <div id="tab-calendar" class="tab-content tab-animate hidden space-y-5">
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div
+          class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Fleet & Event Deployment Schedule</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Track confirmed bookings, upcoming event dates, and fleet vehicle allocations</p>
+            <p class="text-xs text-slate-500 mt-0.5">Track confirmed bookings, upcoming event dates, and fleet vehicle
+              allocations</p>
           </div>
           <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
-            <button onclick="setCalendarFilter('all')" id="cal-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs">All Scheduled</button>
-            <button onclick="setCalendarFilter('booked')" id="cal-filter-booked" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Booked / Won</button>
-            <button onclick="setCalendarFilter('negotiation')" id="cal-filter-negotiation" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Negotiation</button>
+            <button onclick="setCalendarFilter('all')" id="cal-filter-all"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs">All
+              Scheduled</button>
+            <button onclick="setCalendarFilter('booked')" id="cal-filter-booked"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Booked /
+              Won</button>
+            <button onclick="setCalendarFilter('negotiation')" id="cal-filter-negotiation"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Negotiation</button>
           </div>
         </div>
 
@@ -707,23 +863,32 @@
       <!-- TAB: FLEET GARAGE & DISPATCH MASTER -->
       <!-- ======================================================== -->
       <div id="tab-fleet" class="tab-content tab-animate hidden space-y-5">
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div
+          class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h2 id="fleet-tab-title" class="text-base font-bold text-slate-900">Anvion Labs Fleet Garage & Chauffeur Master</h2>
-            <p id="fleet-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Manage luxury & EV vehicles, daily rates, chauffeur contacts, and availability</p>
+            <h2 id="fleet-tab-title" class="text-base font-bold text-slate-900">Anvion Labs Fleet Garage & Chauffeur
+              Master</h2>
+            <p id="fleet-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Manage luxury & EV vehicles, daily rates,
+              chauffeur contacts, and availability</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <input type="text" id="fleet-new-name" placeholder="Item / Model Name" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-44 focus:outline-none focus:border-zepgreen-500">
-            <select id="fleet-new-cat" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-zepgreen-500">
+            <input type="text" id="fleet-new-name" placeholder="Item / Model Name"
+              class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-44 focus:outline-none focus:border-zepgreen-500">
+            <select id="fleet-new-cat"
+              class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-zepgreen-500">
               <option value="Luxury Sedan">Luxury Sedan</option>
               <option value="EV Luxury">EV Luxury</option>
               <option value="Executive MPV">Executive MPV</option>
               <option value="Wedding Bridal">Wedding Bridal</option>
               <option value="Group & Delegation">Group & Delegation</option>
             </select>
-            <input type="number" id="fleet-new-rate" placeholder="Price / Rate ₹" value="25000" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-28 font-mono focus:outline-none focus:border-zepgreen-500">
-            <input type="text" id="fleet-new-driver" placeholder="Manager / Driver" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-36 focus:outline-none focus:border-zepgreen-500">
-            <button id="fleet-add-btn" onclick="addFleetVehicle()" class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold shadow-sm hover:opacity-95 transition">+ Add Vehicle</button>
+            <input type="number" id="fleet-new-rate" placeholder="Price / Rate ₹" value="25000"
+              class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-28 font-mono focus:outline-none focus:border-zepgreen-500">
+            <input type="text" id="fleet-new-driver" placeholder="Manager / Driver"
+              class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-36 focus:outline-none focus:border-zepgreen-500">
+            <button id="fleet-add-btn" onclick="addFleetVehicle()"
+              class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold shadow-sm hover:opacity-95 transition">+
+              Add Vehicle</button>
           </div>
         </div>
 
@@ -738,19 +903,24 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
           <!-- Step 1: CSV / Excel Upload -->
-          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-5">
+          <div
+            class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-5">
             <div>
               <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-lg brand-gradient text-white text-xs flex items-center justify-center font-bold shadow-sm">1</span>
+                  <span
+                    class="w-6 h-6 rounded-lg brand-gradient text-white text-xs flex items-center justify-center font-bold shadow-sm">1</span>
                   <span>Upload Lead List</span>
                 </h2>
-                <span class="text-[10px] font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">.CSV / .XLSX / .TXT</span>
+                <span
+                  class="text-[10px] font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">.CSV /
+                  .XLSX / .TXT</span>
               </div>
 
               <div class="mb-3">
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lead Source Tag</label>
-                <select id="upload-source-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
+                <select id="upload-source-select"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
                   <option value="CSV Import">CSV Import</option>
                   <option value="Meta Ads (CSV)">Meta Ads (CSV)</option>
                   <option value="Google Ads (CSV)">Google Ads (CSV)</option>
@@ -762,9 +932,12 @@
                 </select>
               </div>
 
-              <div id="dropzone" class="border-2 border-dashed border-slate-300 hover:border-zepgreen-500 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50/70 hover:bg-zepgreen-50/40 group">
-                <input type="file" id="file-input" accept=".csv,.xlsx,.xls,.tsv,.txt,.json" class="hidden" onchange="handleFileSelect(event)">
-                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 group-hover:border-zepgreen-300 group-hover:scale-105 text-slate-500 group-hover:text-zepgreen-600 flex items-center justify-center mx-auto mb-3 shadow-sm transition-all">
+              <div id="dropzone"
+                class="border-2 border-dashed border-slate-300 hover:border-zepgreen-500 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50/70 hover:bg-zepgreen-50/40 group">
+                <input type="file" id="file-input" accept=".csv,.xlsx,.xls,.tsv,.txt,.json" class="hidden"
+                  onchange="handleFileSelect(event)">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-white border border-slate-200 group-hover:border-zepgreen-300 group-hover:scale-105 text-slate-500 group-hover:text-zepgreen-600 flex items-center justify-center mx-auto mb-3 shadow-sm transition-all">
                   <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
                 </div>
                 <p class="text-xs font-bold text-slate-800">Drag & drop any CSV, Excel, TXT, or JSON file</p>
@@ -772,20 +945,24 @@
               </div>
 
               <div class="flex items-center justify-between gap-2 mt-3.5">
-                <a href="/sample-leads.csv" download class="text-xs font-medium text-slate-500 hover:text-zepgreen-600 flex items-center gap-1 transition">
+                <a href="/sample-leads.csv" download
+                  class="text-xs font-medium text-slate-500 hover:text-zepgreen-600 flex items-center gap-1 transition">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
                   <span>Sample CSV</span>
                 </a>
-                <button onclick="loadDemoLeads()" class="px-3 py-1.5 rounded-xl bg-zepgreen-50 hover:bg-zepgreen-100 border border-zepgreen-200 text-xs font-semibold text-zepgreen-700 transition">
+                <button onclick="loadDemoLeads()"
+                  class="px-3 py-1.5 rounded-xl bg-zepgreen-50 hover:bg-zepgreen-100 border border-zepgreen-200 text-xs font-semibold text-zepgreen-700 transition">
                   Load Demo Event Leads
                 </button>
               </div>
 
               <!-- File Status -->
-              <div id="file-status-card" class="hidden mt-4 p-3.5 rounded-xl bg-zepgreen-50/70 border border-zepgreen-200">
+              <div id="file-status-card"
+                class="hidden mt-4 p-3.5 rounded-xl bg-zepgreen-50/70 border border-zepgreen-200">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-lg bg-zepgreen-500 text-white flex items-center justify-center shrink-0">
+                    <div
+                      class="w-8 h-8 rounded-lg bg-zepgreen-500 text-white flex items-center justify-center shrink-0">
                       <i data-lucide="check" class="w-4 h-4"></i>
                     </div>
                     <div class="truncate">
@@ -793,7 +970,9 @@
                       <p id="file-count" class="text-[11px] text-slate-600">0 contacts extracted</p>
                     </div>
                   </div>
-                  <button onclick="resetFile()" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg hover:bg-white transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+                  <button onclick="resetFile()"
+                    class="text-slate-400 hover:text-rose-600 p-1 rounded-lg hover:bg-white transition"><i
+                      data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
                 <div class="flex items-center gap-3 mt-2.5 pt-2.5 border-t border-zepgreen-200/70 text-[11px]">
                   <span class="text-zepgreen-700 font-semibold" id="badge-wa-count">0 WhatsApp</span>
@@ -807,19 +986,22 @@
             <div class="pt-4 border-t border-slate-100 space-y-3.5">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Delivery Channels</label>
-                <select id="channel-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
+                <select id="channel-select"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
                   <option value="both">Both WhatsApp & Email</option>
                   <option value="whatsapp">WhatsApp Only</option>
                   <option value="email">Email Only</option>
                 </select>
               </div>
 
-              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-zepgreen-300 transition">
+              <label
+                class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-zepgreen-300 transition">
                 <div>
                   <span class="text-xs font-semibold text-slate-900 block">Automated Proposal Follow-ups</span>
                   <span class="text-[11px] text-slate-500">Sends Follow-up #1 (WA) & #2 (Email)</span>
                 </div>
-                <input type="checkbox" id="toggle-followups" checked class="w-4 h-4 accent-zepgreen-600 rounded cursor-pointer">
+                <input type="checkbox" id="toggle-followups" checked
+                  class="w-4 h-4 accent-zepgreen-600 rounded cursor-pointer">
               </label>
 
               <div>
@@ -827,20 +1009,26 @@
                   <span class="text-slate-600 font-medium">Dispatch Safety Delay</span>
                   <span id="throttle-label" class="font-mono text-zepgreen-700 font-bold">2s / lead</span>
                 </div>
-                <input type="range" id="throttle-range" min="1" max="10" value="2" class="w-full accent-zepgreen-600 cursor-pointer" oninput="document.getElementById('throttle-label').innerText = this.value + 's / lead'">
+                <input type="range" id="throttle-range" min="1" max="10" value="2"
+                  class="w-full accent-zepgreen-600 cursor-pointer"
+                  oninput="document.getElementById('throttle-label').innerText = this.value + 's / lead'">
               </div>
             </div>
           </div>
 
           <!-- Step 2: Proposal & Follow-up Templates -->
-          <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
+          <div
+            class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4">
             <div>
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-4 border-b border-slate-100">
+              <div
+                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-4 border-b border-slate-100">
                 <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-lg brand-gradient text-white text-xs flex items-center justify-center font-bold shadow-sm">2</span>
+                  <span
+                    class="w-6 h-6 rounded-lg brand-gradient text-white text-xs flex items-center justify-center font-bold shadow-sm">2</span>
                   <span>Proposal & Follow-up Sequence</span>
                 </h2>
-                <select id="preset-selector" onchange="loadPreset(this.value)" class="bg-zepgreen-50 border border-zepgreen-200 text-zepgreen-800 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none">
+                <select id="preset-selector" onchange="loadPreset(this.value)"
+                  class="bg-zepgreen-50 border border-zepgreen-200 text-zepgreen-800 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none">
                   <option value="wedding">Wedding Luxury & EV Fleet Proposal</option>
                   <option value="corporate">Corporate Travel & Executive Mobility</option>
                   <option value="events">VIP Events, Conferences & Delegations</option>
@@ -853,7 +1041,8 @@
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                     <span>Initial Proposal (WhatsApp)</span>
                   </label>
-                  <textarea id="template-wa" rows="4" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
+                  <textarea id="template-wa" rows="4"
+                    class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
                 </div>
 
                 <div class="space-y-1.5">
@@ -861,7 +1050,8 @@
                     <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                     <span>Automated Follow-up #1 (WhatsApp)</span>
                   </label>
-                  <textarea id="template-fu1-wa" rows="4" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
+                  <textarea id="template-fu1-wa" rows="4"
+                    class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
                 </div>
               </div>
 
@@ -870,26 +1060,36 @@
                   <i data-lucide="mail" class="w-3.5 h-3.5"></i>
                   <span>Initial Proposal Email Subject & Body</span>
                 </label>
-                <input type="text" id="template-email-subject" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition">
-                <textarea id="template-email-body" rows="4" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
+                <input type="text" id="template-email-subject"
+                  class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition">
+                <textarea id="template-email-body" rows="4"
+                  class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
               </div>
 
               <div class="mt-3.5 space-y-1.5">
                 <label class="text-xs font-semibold text-slate-700">Automated Follow-up #2 (Email)</label>
-                <textarea id="template-fu2-email" rows="2" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
+                <textarea id="template-fu2-email" rows="2"
+                  class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 transition"></textarea>
               </div>
             </div>
 
-            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div
+              class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                 <span>Tokens:</span>
-                <button type="button" onclick="copyToken('{{first_name}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{first_name}}</button>
-                <button type="button" onclick="copyToken('{{company}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{company}}</button>
-                <button type="button" onclick="copyToken('{{event_type}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{event_type}}</button>
-                <button type="button" onclick="copyToken('{{vehicle}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{vehicle}}</button>
-                <button type="button" onclick="copyToken('{{value}}')" class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{value}}</button>
+                <button type="button" onclick="copyToken('{{first_name}}')"
+                  class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{first_name}}</button>
+                <button type="button" onclick="copyToken('{{company}}')"
+                  class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{company}}</button>
+                <button type="button" onclick="copyToken('{{event_type}}')"
+                  class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{event_type}}</button>
+                <button type="button" onclick="copyToken('{{vehicle}}')"
+                  class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{vehicle}}</button>
+                <button type="button" onclick="copyToken('{{value}}')"
+                  class="px-1.5 py-0.5 rounded bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 font-mono font-semibold border border-zepgreen-200/70 transition">{{value}}</button>
               </div>
-              <button id="btn-start-automation" onclick="startOutreachAutomation()" disabled class="px-5 py-2.5 rounded-xl brand-gradient text-white font-bold text-xs sm:text-sm shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed shrink-0">
+              <button id="btn-start-automation" onclick="startOutreachAutomation()" disabled
+                class="px-5 py-2.5 rounded-xl brand-gradient text-white font-bold text-xs sm:text-sm shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed shrink-0">
                 <i data-lucide="play" class="w-4 h-4 fill-white"></i>
                 <span>Send Proposals & Start Follow-ups</span>
               </button>
@@ -898,16 +1098,21 @@
         </div>
 
         <!-- Extracted Contacts Preview & 1-Click WhatsApp Follow-up -->
-        <div id="extracted-preview-card" class="hidden bg-white border border-zepgreen-200 rounded-2xl p-5 shadow-card space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div id="extracted-preview-card"
+          class="hidden bg-white border border-zepgreen-200 rounded-2xl p-5 shadow-card space-y-3">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <i data-lucide="check-circle-2" class="w-4 h-4 text-zepgreen-600"></i>
                 <span>Extracted Contacts Ready for WhatsApp Follow-up</span>
               </h3>
-              <p class="text-[11px] text-slate-500">Auto-detected Name, Company, WhatsApp Number & Email from your uploaded file</p>
+              <p class="text-[11px] text-slate-500">Auto-detected Name, Company, WhatsApp Number & Email from your
+                uploaded file</p>
             </div>
-            <span id="extracted-preview-badge" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">0 contacts</span>
+            <span id="extracted-preview-badge"
+              class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">0
+              contacts</span>
           </div>
           <div class="overflow-x-auto max-h-64 overflow-y-auto custom-scrollbar border border-slate-200 rounded-xl">
             <table class="w-full text-left text-xs">
@@ -933,19 +1138,24 @@
                 <i data-lucide="terminal" class="w-5 h-5 text-zepgreen-600"></i>
                 <span>Live Proposal & Follow-up Monitor</span>
               </h2>
-              <span id="monitor-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">IDLE</span>
+              <span id="monitor-status-pill"
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">IDLE</span>
             </div>
             <div class="flex items-center gap-2">
-              <button id="btn-pause" onclick="pauseCampaign()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">Pause</button>
-              <button id="btn-resume" onclick="resumeCampaign()" class="hidden px-3 py-1.5 rounded-xl bg-zepgreen-600 hover:bg-zepgreen-700 text-xs font-semibold text-white transition">Resume</button>
-              <button id="btn-stop" onclick="stopCampaign()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 border border-rose-200 transition">Stop</button>
+              <button id="btn-pause" onclick="pauseCampaign()"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">Pause</button>
+              <button id="btn-resume" onclick="resumeCampaign()"
+                class="hidden px-3 py-1.5 rounded-xl bg-zepgreen-600 hover:bg-zepgreen-700 text-xs font-semibold text-white transition">Resume</button>
+              <button id="btn-stop" onclick="stopCampaign()"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 border border-rose-200 transition">Stop</button>
             </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
               <span class="text-[11px] font-semibold text-slate-500">Progress</span>
-              <p class="text-lg font-extrabold text-slate-900 font-mono mt-0.5"><span id="monitor-percent">0%</span> <span id="monitor-ratio" class="text-xs font-medium text-slate-500">(0/0)</span></p>
+              <p class="text-lg font-extrabold text-slate-900 font-mono mt-0.5"><span id="monitor-percent">0%</span>
+                <span id="monitor-ratio" class="text-xs font-medium text-slate-500">(0/0)</span></p>
             </div>
             <div class="bg-zepgreen-50/70 border border-zepgreen-200 rounded-xl p-3.5">
               <span class="text-[11px] font-semibold text-zepgreen-700">Proposals Sent</span>
@@ -957,12 +1167,14 @@
             </div>
             <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5">
               <span class="text-[11px] font-semibold text-sky-700">WhatsApp / Email</span>
-              <p class="text-lg font-extrabold text-sky-900 font-mono mt-0.5"><span id="monitor-sent-wa">0</span> / <span id="monitor-sent-email">0</span></p>
+              <p class="text-lg font-extrabold text-sky-900 font-mono mt-0.5"><span id="monitor-sent-wa">0</span> /
+                <span id="monitor-sent-email">0</span></p>
             </div>
           </div>
 
           <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-            <div id="monitor-progress-bar" class="brand-gradient h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            <div id="monitor-progress-bar" class="brand-gradient h-2.5 rounded-full transition-all duration-300"
+              style="width: 0%"></div>
           </div>
 
           <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-inner">
@@ -975,8 +1187,10 @@
               </div>
               <span class="text-[10px] font-mono text-slate-500">live stdout</span>
             </div>
-            <div id="terminal-logs" class="text-slate-200 p-4 h-52 overflow-y-auto dark-scrollbar font-mono text-xs space-y-1.5">
-              <div class="text-slate-400 italic">Ready. Upload a CSV or Excel file above and click "Send Proposals & Start Follow-ups".</div>
+            <div id="terminal-logs"
+              class="text-slate-200 p-4 h-52 overflow-y-auto dark-scrollbar font-mono text-xs space-y-1.5">
+              <div class="text-slate-400 italic">Ready. Upload a CSV or Excel file above and click "Send Proposals &
+                Start Follow-ups".</div>
             </div>
           </div>
         </div>
@@ -988,7 +1202,9 @@
               <h2 class="text-base font-bold text-slate-900">Proposals Sent Registry</h2>
               <p class="text-[11px] text-slate-500">Track proposal acceptance & automated follow-ups</p>
             </div>
-            <span id="proposals-registry-count" class="text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full">0 proposals</span>
+            <span id="proposals-registry-count"
+              class="text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full">0
+              proposals</span>
           </div>
           <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl">
             <table class="w-full text-left text-xs">
@@ -1014,25 +1230,36 @@
       <!-- ======================================================== -->
       <div id="tab-tasks" class="tab-content tab-animate hidden space-y-6">
         <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-5">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
+          <div
+            class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
               <h2 class="text-base font-bold text-slate-900">Follow-up Task Management</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Track scheduled follow-up calls, WhatsApp check-ins, and proposal confirmations.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Track scheduled follow-up calls, WhatsApp check-ins, and proposal
+                confirmations.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
-                <button onclick="setTaskFilter('all')" id="task-filter-all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs">All</button>
-                <button onclick="setTaskFilter('pending')" id="task-filter-pending" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900">Pending</button>
-                <button onclick="setTaskFilter('completed')" id="task-filter-completed" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900">Done</button>
+                <button onclick="setTaskFilter('all')" id="task-filter-all"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs">All</button>
+                <button onclick="setTaskFilter('pending')" id="task-filter-pending"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900">Pending</button>
+                <button onclick="setTaskFilter('completed')" id="task-filter-completed"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900">Done</button>
               </div>
-              <input type="text" id="new-task-title" onkeydown="if(event.key==='Enter') addTask()" placeholder="New follow-up task..." class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 w-48 focus:outline-none focus:border-zepgreen-500">
-              <input type="date" id="new-task-due" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-zepgreen-500">
-              <select id="new-task-priority" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-zepgreen-500">
+              <input type="text" id="new-task-title" onkeydown="if(event.key==='Enter') addTask()"
+                placeholder="New follow-up task..."
+                class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 w-48 focus:outline-none focus:border-zepgreen-500">
+              <input type="date" id="new-task-due"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-zepgreen-500">
+              <select id="new-task-priority"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-zepgreen-500">
                 <option value="High">High Priority</option>
                 <option value="Medium" selected>Medium</option>
                 <option value="Low">Low</option>
               </select>
-              <button onclick="addTask()" class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Add Task</button>
+              <button onclick="addTask()"
+                class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Add
+                Task</button>
             </div>
           </div>
 
@@ -1058,12 +1285,14 @@
                   <p class="text-[11px] text-slate-500">Meta Cloud API, Twilio, or Simulation</p>
                 </div>
               </div>
-              <span class="text-[11px] bg-zepgreen-50 text-zepgreen-700 px-2.5 py-0.5 rounded-full border border-zepgreen-200 font-semibold">WhatsApp</span>
+              <span
+                class="text-[11px] bg-zepgreen-50 text-zepgreen-700 px-2.5 py-0.5 rounded-full border border-zepgreen-200 font-semibold">WhatsApp</span>
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Provider Mode</label>
-              <select id="cfg-wa-provider" onchange="toggleWhatsAppConfigFields()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
+              <select id="cfg-wa-provider" onchange="toggleWhatsAppConfigFields()"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
                 <option value="simulation">Demo Simulation Mode (Zero-Config)</option>
                 <option value="meta_cloud">Meta WhatsApp Cloud API</option>
                 <option value="twilio">Twilio WhatsApp</option>
@@ -1071,19 +1300,27 @@
             </div>
 
             <div id="meta-fields" class="hidden space-y-3">
-              <input type="text" id="cfg-meta-phone-id" placeholder="Meta Phone Number ID" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
-              <input type="password" id="cfg-meta-token" placeholder="Permanent System Access Token" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="text" id="cfg-meta-phone-id" placeholder="Meta Phone Number ID"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="password" id="cfg-meta-token" placeholder="Permanent System Access Token"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
             </div>
 
             <div id="twilio-fields" class="hidden space-y-3">
-              <input type="text" id="cfg-twilio-sid" placeholder="Twilio Account SID" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
-              <input type="password" id="cfg-twilio-token" placeholder="Twilio Auth Token" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
-              <input type="text" id="cfg-twilio-from" placeholder="Twilio From (+14155238886)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="text" id="cfg-twilio-sid" placeholder="Twilio Account SID"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="password" id="cfg-twilio-token" placeholder="Twilio Auth Token"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="text" id="cfg-twilio-from" placeholder="Twilio From (+14155238886)"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-              <input type="text" id="test-wa-phone" placeholder="Test number (+9198...)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono">
-              <button onclick="sendTestWhatsApp()" class="px-4 py-2 bg-zepgreen-600 hover:bg-zepgreen-700 rounded-xl text-xs font-semibold text-white transition">Send Test</button>
+              <input type="text" id="test-wa-phone" placeholder="Test number (+9198...)"
+                class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono">
+              <button onclick="sendTestWhatsApp()"
+                class="px-4 py-2 bg-zepgreen-600 hover:bg-zepgreen-700 rounded-xl text-xs font-semibold text-white transition">Send
+                Test</button>
             </div>
           </div>
 
@@ -1099,32 +1336,44 @@
                   <p class="text-[11px] text-slate-500">Automated proposal & follow-up delivery</p>
                 </div>
               </div>
-              <span class="text-[11px] bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-full border border-sky-200 font-semibold">SMTP</span>
+              <span
+                class="text-[11px] bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-full border border-sky-200 font-semibold">SMTP</span>
             </div>
 
             <div class="grid grid-cols-3 gap-3">
-              <input type="text" id="cfg-smtp-host" placeholder="SMTP Host (e.g. smtp.gmail.com)" class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
-              <input type="number" id="cfg-smtp-port" placeholder="587" value="587" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="text" id="cfg-smtp-host" placeholder="SMTP Host (e.g. smtp.gmail.com)"
+                class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="number" id="cfg-smtp-port" placeholder="587" value="587"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
             </div>
             <div class="grid grid-cols-2 gap-3">
-              <input type="text" id="cfg-smtp-user" placeholder="SMTP Username" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
-              <input type="password" id="cfg-smtp-pass" placeholder="SMTP Password / App Password" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="text" id="cfg-smtp-user" placeholder="SMTP Username"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="password" id="cfg-smtp-pass" placeholder="SMTP Password / App Password"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
             </div>
             <div class="grid grid-cols-2 gap-3">
-              <input type="text" id="cfg-from-email" placeholder="bookings@zepaste.com" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
-              <input type="text" id="cfg-from-name" placeholder="Anvion Labs Concierge" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800">
+              <input type="text" id="cfg-from-email" placeholder="bookings@zepaste.com"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
+              <input type="text" id="cfg-from-name" placeholder="Anvion Labs Concierge"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800">
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-              <input type="email" id="test-email-address" placeholder="Test recipient email" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono">
-              <button onclick="sendTestEmail()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 rounded-xl text-xs font-semibold text-white transition">Send Test</button>
+              <input type="email" id="test-email-address" placeholder="Test recipient email"
+                class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono">
+              <button onclick="sendTestEmail()"
+                class="px-4 py-2 bg-sky-600 hover:bg-sky-700 rounded-xl text-xs font-semibold text-white transition">Send
+                Test</button>
             </div>
           </div>
 
         </div>
 
         <div class="flex justify-end">
-          <button onclick="saveConfig()" class="px-6 py-2.5 rounded-xl brand-gradient text-white font-bold text-sm shadow-glow-green hover:opacity-95 transition">Save Integration Settings</button>
+          <button onclick="saveConfig()"
+            class="px-6 py-2.5 rounded-xl brand-gradient text-white font-bold text-sm shadow-glow-green hover:opacity-95 transition">Save
+            Integration Settings</button>
         </div>
       </div>
 
@@ -1140,21 +1389,28 @@
               <p class="text-[11px] text-slate-500 mt-0.5">Grant Admin, Sales Executive, or Fleet Manager access</p>
             </div>
             <div class="space-y-3 text-xs">
-              <input type="text" id="team-new-name" placeholder="Full Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-zepgreen-500">
-              <input type="email" id="team-new-email" placeholder="Work Email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-zepgreen-500">
-              <select id="team-new-role" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+              <input type="text" id="team-new-name" placeholder="Full Name *"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-zepgreen-500">
+              <input type="email" id="team-new-email" placeholder="Work Email"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-zepgreen-500">
+              <select id="team-new-role"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
                 <option value="Admin">Admin</option>
                 <option value="Sales Executive" selected>Sales Executive</option>
                 <option value="Fleet Manager">Fleet Manager</option>
               </select>
-              <button onclick="addTeamMember()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+ Add Member</button>
+              <button onclick="addTeamMember()"
+                class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+
+                Add Member</button>
             </div>
 
             <div class="pt-4 border-t border-slate-100 space-y-2.5 text-xs">
               <h3 class="font-bold text-slate-900">Admin Monthly Target (₹)</h3>
               <div class="flex items-center gap-2">
-                <input type="number" id="admin-monthly-target" value="2500000" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono font-semibold focus:outline-none focus:border-zepgreen-500">
-                <button onclick="saveMonthlyTarget()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">Update</button>
+                <input type="number" id="admin-monthly-target" value="2500000"
+                  class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono font-semibold focus:outline-none focus:border-zepgreen-500">
+                <button onclick="saveMonthlyTarget()"
+                  class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">Update</button>
               </div>
             </div>
           </div>
@@ -1166,7 +1422,9 @@
                 <h2 class="text-sm font-bold text-slate-900">Team Directory & Sales Leaderboard</h2>
                 <p class="text-[11px] text-slate-500">Assigned deals, active pipeline & booked revenue per member</p>
               </div>
-              <span id="team-active-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Admin View</span>
+              <span id="team-active-pill"
+                class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Admin
+                View</span>
             </div>
             <div id="team-list" class="space-y-3"></div>
           </div>
@@ -1179,20 +1437,29 @@
   <!-- ENHANCED LEAD DETAIL & 1-ON-1 COMMUNICATION DRAWER -->
   <div id="lead-drawer" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs" onclick="closeLeadDrawer()"></div>
-    <div class="absolute right-0 top-0 bottom-0 w-full max-w-xl bg-white border-l border-slate-200 p-6 flex flex-col shadow-2xl">
+    <div
+      class="absolute right-0 top-0 bottom-0 w-full max-w-xl bg-white border-l border-slate-200 p-6 flex flex-col shadow-2xl">
       <!-- Drawer Header -->
       <div class="flex items-start justify-between border-b border-slate-100 pb-4 gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div id="drawer-avatar" class="w-11 h-11 rounded-2xl brand-gradient text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">ZC</div>
+          <div id="drawer-avatar"
+            class="w-11 h-11 rounded-2xl brand-gradient text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+            ZC</div>
           <div class="min-w-0">
             <h3 id="drawer-name" class="text-base font-bold text-slate-900 truncate">Client Name</h3>
             <p id="drawer-company" class="text-xs text-slate-500 truncate">Company • Event Type</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openEditCurrentLead()" title="Edit Lead" class="p-2 rounded-lg text-slate-500 hover:text-zepgreen-700 hover:bg-zepgreen-50 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-          <button onclick="deleteCurrentLead()" title="Delete Lead" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          <button onclick="closeLeadDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <button onclick="openEditCurrentLead()" title="Edit Lead"
+            class="p-2 rounded-lg text-slate-500 hover:text-zepgreen-700 hover:bg-zepgreen-50 transition"><i
+              data-lucide="pencil" class="w-4 h-4"></i></button>
+          <button onclick="deleteCurrentLead()" title="Delete Lead"
+            class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"><i
+              data-lucide="trash-2" class="w-4 h-4"></i></button>
+          <button onclick="closeLeadDrawer()"
+            class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"><i data-lucide="x"
+              class="w-5 h-5"></i></button>
         </div>
       </div>
 
@@ -1204,15 +1471,18 @@
             <span id="drawer-email" class="text-sky-600 font-mono break-all font-medium">-</span>
           </div>
           <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-0.5">Phone / WhatsApp</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-0.5">Phone /
+              WhatsApp</span>
             <span id="drawer-phone" class="text-zepgreen-700 font-mono font-medium">-</span>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Pipeline Stage</label>
-            <select id="drawer-stage-select" onchange="updateLeadStage(currentDrawerLeadId, this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Pipeline
+              Stage</label>
+            <select id="drawer-stage-select" onchange="updateLeadStage(currentDrawerLeadId, this.value)"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
               <option value="New Inquiry">New Inquiry</option>
               <option value="Proposal Sent">Proposal Sent</option>
               <option value="Follow-up 1">Follow-up 1</option>
@@ -1223,8 +1493,10 @@
             </select>
           </div>
           <div>
-            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Deal Priority</label>
-            <select id="drawer-priority-select" onchange="updateLeadPriority(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Deal
+              Priority</label>
+            <select id="drawer-priority-select" onchange="updateLeadPriority(this.value)"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
               <option value="High">🔥 High Priority</option>
               <option value="Medium">⚡ Medium</option>
               <option value="Low">❄️ Low</option>
@@ -1232,8 +1504,10 @@
           </div>
         </div>
         <div>
-          <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Lead Source</label>
-          <select id="drawer-source-select" onchange="updateLeadSource(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Lead
+            Source</label>
+          <select id="drawer-source-select" onchange="updateLeadSource(this.value)"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
             <option value="Website Form">Website Form</option>
             <option value="Meta Ads (CSV)">Meta Ads (CSV)</option>
             <option value="Google Ads (CSV)">Google Ads (CSV)</option>
@@ -1247,15 +1521,18 @@
 
         <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
           <div class="min-w-0">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Fleet & Event Date</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Fleet & Event
+              Date</span>
             <span id="drawer-vehicle" class="text-slate-900 font-semibold truncate block">-</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="openPdfQuoteModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold flex items-center gap-1.5 shadow-sm transition">
+            <button onclick="openPdfQuoteModal()"
+              class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold flex items-center gap-1.5 shadow-sm transition">
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
               <span>PDF Quote</span>
             </button>
-            <a id="drawer-wa-btn" href="#" target="_blank" class="px-3 py-1.5 rounded-xl bg-zepgreen-600 hover:bg-zepgreen-700 text-white font-semibold flex items-center gap-1.5 shadow-sm transition">
+            <a id="drawer-wa-btn" href="#" target="_blank"
+              class="px-3 py-1.5 rounded-xl bg-zepgreen-600 hover:bg-zepgreen-700 text-white font-semibold flex items-center gap-1.5 shadow-sm transition">
               <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
               <span>WA</span>
             </a>
@@ -1265,30 +1542,39 @@
         <!-- Payment & Fleet Allocation Row -->
         <div class="grid grid-cols-3 gap-2 pt-1">
           <div>
-            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Advance Paid (₹)</label>
-            <input type="number" id="drawer-advance-input" onchange="updateLeadPayment()" placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Advance Paid
+              (₹)</label>
+            <input type="number" id="drawer-advance-input" onchange="updateLeadPayment()" placeholder="0"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
           </div>
           <div>
-            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Payment Status</label>
-            <select id="drawer-payment-select" onchange="updateLeadPayment()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Payment
+              Status</label>
+            <select id="drawer-payment-select" onchange="updateLeadPayment()"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
               <option value="Unpaid">Unpaid</option>
               <option value="Deposit Paid">Deposit Paid</option>
               <option value="Settled">Settled</option>
             </select>
           </div>
           <div>
-            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Assign Vehicle</label>
-            <select id="drawer-fleet-select" onchange="assignLeadFleet(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Assign
+              Vehicle</label>
+            <select id="drawer-fleet-select" onchange="assignLeadFleet(this.value)"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
               <option value="">Unassigned</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Assigned Owner (Admin / Team)</label>
-          <select id="drawer-owner-select" onchange="assignLeadOwner(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Assigned Owner
+            (Admin / Team)</label>
+          <select id="drawer-owner-select" onchange="assignLeadOwner(this.value)"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-zepgreen-500">
             <option value="">Unassigned</option>
           </select>
         </div>
+        <div id="drawer-industry-extras" class="space-y-2.5 pt-1"></div>
 
         <!-- ROW 5: LEADS BY SOURCE BREAKDOWN -->
         <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
@@ -1300,7 +1586,8 @@
               </h2>
               <p class="text-[11px] text-slate-500">Click any source to filter Leads & Pipeline</p>
             </div>
-            <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">8 Channels</span>
+            <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">8
+              Channels</span>
           </div>
           <div id="analytics-sources" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div>
         </div>
@@ -1308,37 +1595,52 @@
 
       <!-- Drawer Sub-Tabs -->
       <div class="flex items-center gap-1.5 py-2.5 border-b border-slate-100">
-        <button onclick="setDrawerTab('timeline')" id="dtab-btn-timeline" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Timeline</button>
-        <button onclick="setDrawerTab('send')" id="dtab-btn-send" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">1-on-1 Quick Send</button>
-        <button onclick="setDrawerTab('task')" id="dtab-btn-task" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Schedule Task</button>
+        <button onclick="setDrawerTab('timeline')" id="dtab-btn-timeline"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Timeline</button>
+        <button onclick="setDrawerTab('send')" id="dtab-btn-send"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">1-on-1 Quick
+          Send</button>
+        <button onclick="setDrawerTab('task')" id="dtab-btn-task"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Schedule
+          Task</button>
       </div>
 
       <!-- Drawer Tab 1: Timeline -->
       <div id="dtab-timeline" class="flex-1 flex flex-col min-h-0">
         <div id="drawer-timeline" class="flex-1 overflow-y-auto custom-scrollbar py-4 space-y-3"></div>
         <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-          <input type="text" id="drawer-note-input" onkeydown="if(event.key==='Enter') addLeadNote()" placeholder="Add a call note or follow-up update..." class="flex-1 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500">
-          <button onclick="addLeadNote()" class="px-4 py-2.5 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Add Note</button>
+          <input type="text" id="drawer-note-input" onkeydown="if(event.key==='Enter') addLeadNote()"
+            placeholder="Add a call note or follow-up update..."
+            class="flex-1 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <button onclick="addLeadNote()"
+            class="px-4 py-2.5 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Add
+            Note</button>
         </div>
       </div>
 
       <!-- Drawer Tab 2: 1-on-1 Quick Send -->
       <div id="dtab-send" class="hidden flex-1 py-4 space-y-3 overflow-y-auto custom-scrollbar text-xs">
         <div class="grid grid-cols-2 gap-2">
-          <select id="drawer-send-channel" onchange="document.getElementById('drawer-send-subject-wrap').classList.toggle('hidden', this.value !== 'email')" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
+          <select id="drawer-send-channel"
+            onchange="document.getElementById('drawer-send-subject-wrap').classList.toggle('hidden', this.value !== 'email')"
+            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
             <option value="whatsapp">WhatsApp Direct</option>
             <option value="email">Email Direct</option>
           </select>
-          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <label
+            class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
             <input type="checkbox" id="drawer-send-proposal" class="accent-zepgreen-600">
             <span class="font-medium text-slate-700">Log as Proposal</span>
           </label>
         </div>
         <div id="drawer-send-subject-wrap" class="hidden">
-          <input type="text" id="drawer-send-subject" placeholder="Email Subject..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+          <input type="text" id="drawer-send-subject" placeholder="Email Subject..."
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
         </div>
-        <textarea id="drawer-send-message" rows="6" placeholder="Write a personalized message or fleet quote..." class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:border-zepgreen-500"></textarea>
-        <button onclick="sendDirectLeadMessage()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-2">
+        <textarea id="drawer-send-message" rows="6" placeholder="Write a personalized message or fleet quote..."
+          class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:border-zepgreen-500"></textarea>
+        <button onclick="sendDirectLeadMessage()"
+          class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-2">
           <i data-lucide="send" class="w-3.5 h-3.5"></i>
           <span>Send Instant Message</span>
         </button>
@@ -1346,16 +1648,21 @@
 
       <!-- Drawer Tab 3: Schedule Task -->
       <div id="dtab-task" class="hidden flex-1 py-4 space-y-3 text-xs">
-        <input type="text" id="drawer-task-title" placeholder="Follow-up action (e.g. Confirm bridal car color)..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800">
+        <input type="text" id="drawer-task-title" placeholder="Follow-up action (e.g. Confirm bridal car color)..."
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800">
         <div class="grid grid-cols-2 gap-2.5">
-          <input type="date" id="drawer-task-date" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
-          <select id="drawer-task-channel" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+          <input type="date" id="drawer-task-date"
+            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+          <select id="drawer-task-channel"
+            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
             <option value="WhatsApp">WhatsApp</option>
             <option value="Email">Email</option>
             <option value="Phone Call">Phone Call</option>
           </select>
         </div>
-        <button onclick="createLeadTask()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">Create Follow-up Task</button>
+        <button onclick="createLeadTask()"
+          class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">Create
+          Follow-up Task</button>
       </div>
     </div>
   </div>
@@ -1366,34 +1673,46 @@
     <div class="relative bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 id="lead-modal-title" class="text-base font-bold text-slate-900">Add New Lead & Company</h3>
-        <button onclick="closeAddLeadModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeAddLeadModal()"
+          class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x"
+            class="w-5 h-5"></i></button>
       </div>
       <div class="space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-2.5">
-          <input type="text" id="new-lead-name" placeholder="Contact Name *" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
-          <input type="text" id="new-lead-company" placeholder="Company / Planner Name" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="text" id="new-lead-name" placeholder="Contact Name *"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="text" id="new-lead-company" placeholder="Company / Planner Name"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <input type="email" id="new-lead-email" placeholder="Email Address" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
-          <input type="text" id="new-lead-phone" placeholder="WhatsApp / Phone" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="email" id="new-lead-email" placeholder="Email Address"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="text" id="new-lead-phone" placeholder="WhatsApp / Phone"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
         </div>
         <div class="grid grid-cols-3 gap-2.5">
-          <select id="new-lead-event" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <select id="new-lead-event"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
             <option value="Wedding">Wedding</option>
             <option value="Corporate Travel">Corporate Travel</option>
             <option value="Corporate Event">Corporate Event</option>
             <option value="Other Event">Other Event</option>
           </select>
-          <input type="number" id="new-lead-value" placeholder="Est. Value (INR)" value="250000" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
-          <input type="text" id="new-lead-city" placeholder="City (e.g. Delhi NCR)" value="Delhi NCR" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="number" id="new-lead-value" placeholder="Est. Value (INR)" value="250000"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="text" id="new-lead-city" placeholder="City (e.g. Delhi NCR)" value="Delhi NCR"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <input type="text" id="new-lead-vehicle" placeholder="Fleet Requirement (e.g. 10 EV Sedans)" class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
-          <input type="date" id="new-lead-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="text" id="new-lead-vehicle" placeholder="Fleet Requirement (e.g. 10 EV Sedans)"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <input type="date" id="new-lead-date"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lead Source</label>
-          <select id="new-lead-source" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          <select id="new-lead-source"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-zepgreen-500">
             <option value="Website Form">Website Form</option>
             <option value="Meta Ads (CSV)">Meta Ads (CSV)</option>
             <option value="Google Ads (CSV)">Google Ads (CSV)</option>
@@ -1406,8 +1725,11 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-        <button onclick="closeAddLeadModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition">Cancel</button>
-        <button onclick="saveNewLead()" id="lead-modal-save-btn" class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Save Lead</button>
+        <button onclick="closeAddLeadModal()"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition">Cancel</button>
+        <button onclick="saveNewLead()" id="lead-modal-save-btn"
+          class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold text-xs shadow-sm hover:opacity-95 transition">Save
+          Lead</button>
       </div>
     </div>
   </div>
@@ -1415,7 +1737,8 @@
   <!-- PRINTABLE PDF QUOTE MODAL -->
   <div id="pdf-quote-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs no-print" onclick="closePdfQuoteModal()"></div>
-    <div id="pdf-quote-printable" class="relative bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-2xl shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
+    <div id="pdf-quote-printable"
+      class="relative bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-2xl shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-start justify-between border-b border-slate-200 pb-5">
         <div>
           <div class="inline-flex items-center gap-2.5 mb-2">
@@ -1426,7 +1749,9 @@
           <p class="text-[11px] text-slate-500">anvion.lab@gmail.com • Delhi NCR | Gurugram | Jaipur | Udaipur</p>
         </div>
         <div class="text-right">
-          <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Proforma Quotation</span>
+          <span
+            class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Proforma
+            Quotation</span>
           <p id="quote-ref" class="text-xs font-mono font-bold text-slate-900 mt-2">#ZP-QUOTE</p>
           <p id="quote-date" class="text-[11px] text-slate-500"></p>
         </div>
@@ -1440,7 +1765,8 @@
           <p id="quote-contact" class="text-slate-500 font-mono text-[11px] mt-1">-</p>
         </div>
         <div class="text-right">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Event & Mobility Scope</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Event & Mobility
+            Scope</span>
           <p id="quote-event" class="font-bold text-slate-900">-</p>
           <p id="quote-city" class="text-slate-600">-</p>
           <p id="quote-event-date" class="text-zepgreen-700 font-semibold mt-1">-</p>
@@ -1458,7 +1784,8 @@
           <tr>
             <td class="py-3 px-4">
               <p id="quote-vehicle" class="font-bold text-slate-900">Luxury & EV Fleet Allocation</p>
-              <p class="text-[11px] text-slate-500">Includes uniformed chauffeurs, fuel/EV charging & on-ground marshal</p>
+              <p class="text-[11px] text-slate-500">Includes uniformed chauffeurs, fuel/EV charging & on-ground marshal
+              </p>
             </td>
             <td id="quote-base" class="py-3 px-4 text-right font-mono font-bold text-slate-900">₹0</td>
           </tr>
@@ -1484,8 +1811,10 @@
       <div class="text-[11px] text-slate-500 border-t border-slate-100 pt-4 flex items-center justify-between">
         <span>Valid for 7 days • Subject to fleet availability at confirmation.</span>
         <div class="flex items-center gap-2 no-print">
-          <button onclick="closePdfQuoteModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Close</button>
-          <button onclick="window.print()" class="px-4 py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-1.5">
+          <button onclick="closePdfQuoteModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Close</button>
+          <button onclick="window.print()"
+            class="px-4 py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-1.5">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
             <span>Print / Save PDF</span>
           </button>
@@ -1497,7 +1826,9 @@
   <!-- ZEPASTE AI CONCIERGE CHATBOT WIDGET -->
   <div id="crm-chatbot-root" class="fixed bottom-5 right-5 z-40 no-print">
     <!-- Chat Window -->
-    <div id="chatbot-window" class="hidden mb-3 w-[350px] sm:w-[390px] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col" style="height: 490px;">
+    <div id="chatbot-window"
+      class="hidden mb-3 w-[350px] sm:w-[390px] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+      style="height: 490px;">
       <!-- Header -->
       <div class="hero-mesh text-white px-4 py-3.5 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
@@ -1512,7 +1843,8 @@
             <p class="text-[10px] text-slate-300">Live CRM Assistant • Leads, Fleet & Tasks</p>
           </div>
         </div>
-        <button onclick="toggleChatbot()" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+        <button onclick="toggleChatbot()"
+          class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1523,40 +1855,54 @@
           <div class="w-6 h-6 rounded-lg brand-gradient text-white flex items-center justify-center shrink-0 mt-0.5">
             <i data-lucide="sparkles" class="w-3 h-3"></i>
           </div>
-          <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-xs space-y-1.5">
+          <div
+            class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-xs space-y-1.5">
             <p class="font-semibold text-slate-900">Hello! I'm your Anvion Labs CRM Assistant.</p>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Ask me about pipeline revenue, top deals, available fleet vehicles, pending tasks, or say <strong>"Add task: Call Rahul"</strong>.</p>
+            <p class="text-[11px] text-slate-600 leading-relaxed">Ask me about pipeline revenue, top deals, available
+              fleet vehicles, pending tasks, or say <strong>"Add task: Call Rahul"</strong>.</p>
           </div>
         </div>
       </div>
 
       <!-- Quick Prompts -->
-      <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
-        <button onclick="askQuickPrompt('Summarize pipeline')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Summary</button>
-        <button onclick="askQuickPrompt('Show top deals')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Top Deals</button>
-        <button onclick="askQuickPrompt('Check available fleet')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Fleet</button>
-        <button onclick="askQuickPrompt('Pending tasks')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Tasks</button>
-        <button onclick="askQuickPrompt('Draft WhatsApp pitch')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Pitch</button>
+      <div
+        class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
+        <button onclick="askQuickPrompt('Summarize pipeline')"
+          class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Summary</button>
+        <button onclick="askQuickPrompt('Show top deals')"
+          class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Top
+          Deals</button>
+        <button onclick="askQuickPrompt('Check available fleet')"
+          class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Fleet</button>
+        <button onclick="askQuickPrompt('Pending tasks')"
+          class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Tasks</button>
+        <button onclick="askQuickPrompt('Draft WhatsApp pitch')"
+          class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-zepgreen-50 hover:text-zepgreen-700 text-[10px] font-semibold text-slate-700 whitespace-nowrap transition">Pitch</button>
       </div>
 
       <!-- Input -->
       <div class="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2 shrink-0">
-        <input type="text" id="chatbot-input" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Ask CRM or create a task..." class="flex-1 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500">
-        <button onclick="sendChatMessage()" class="p-2 rounded-xl brand-gradient text-white shadow-sm hover:opacity-95 transition">
+        <input type="text" id="chatbot-input" onkeydown="if(event.key==='Enter') sendChatMessage()"
+          placeholder="Ask CRM or create a task..."
+          class="flex-1 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500">
+        <button onclick="sendChatMessage()"
+          class="p-2 rounded-xl brand-gradient text-white shadow-sm hover:opacity-95 transition">
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
     <!-- Floating Launcher Button -->
-    <button onclick="toggleChatbot()" id="chatbot-launcher" class="ml-auto w-13 h-13 px-4 py-3 rounded-2xl brand-gradient text-white shadow-glow-green hover:scale-105 transition-all flex items-center gap-2 font-bold text-xs">
+    <button onclick="toggleChatbot()" id="chatbot-launcher"
+      class="ml-auto w-13 h-13 px-4 py-3 rounded-2xl brand-gradient text-white shadow-glow-green hover:scale-105 transition-all flex items-center gap-2 font-bold text-xs">
       <i data-lucide="message-square-text" class="w-5 h-5"></i>
       <span class="hidden sm:inline">AI Assistant</span>
     </button>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="toast"
+    class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-800 flex items-center gap-3">
       <i id="toast-icon" data-lucide="info" class="w-4 h-4 text-zepgreen-400"></i>
       <span id="toast-message" class="text-xs font-medium">Message</span>
@@ -1658,7 +2004,7 @@
           sel.innerHTML = industryProfiles.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
           sel.value = activeIndustry;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     async function switchCrmIndustry(key) {
@@ -1669,8 +2015,16 @@
         const isDefault = activeIndustry === 'zepaste_ev';
         document.getElementById('sidebar-brand-title').innerText = isDefault ? 'Fleet & Event Command' : p.name;
         document.getElementById('sidebar-brand-subtitle').innerText = p.subtitle || '';
-        document.getElementById('nav-calendar-label').innerText = isDefault ? 'Event Schedule' : 'Schedule';
+        document.getElementById('nav-calendar-label').innerText = p.scheduleLabel || (isDefault ? 'Event Schedule' : 'Schedule');
         document.getElementById('nav-fleet-label').innerText = p.assetTabName || 'Fleet Garage';
+        const hBadge = document.getElementById('hero-badge-text');
+        const hTitle = document.getElementById('hero-title-text');
+        const hSub = document.getElementById('hero-subtitle-text');
+        const kpiWon = document.getElementById('kpi-won-label');
+        if (hBadge) hBadge.innerText = p.heroBadge || 'Anvion Labs Multi-Industry CRM OS';
+        if (hTitle) hTitle.innerText = p.heroTitle || 'Revenue Intelligence & Pipeline';
+        if (hSub) hSub.innerText = p.heroSubtitle || p.subtitle || '';
+        if (kpiWon) kpiWon.innerText = p.wonLabel || 'Confirmed Bookings';
         document.getElementById('header-page-subtitle').innerText = p.subtitle || '';
         PAGE_HEADERS.fleet.title = p.assetTabName || 'Fleet Garage & Dispatch Master';
         PAGE_HEADERS.fleet.subtitle = p.subtitle || '';
@@ -2225,9 +2579,9 @@
       const src = document.getElementById('lead-filter-source')?.value || 'all';
       return allLeads.filter(l => {
         const matchQ = (l.name || '').toLowerCase().includes(q) ||
-                       (l.company || '').toLowerCase().includes(q) ||
-                       (l.email || '').toLowerCase().includes(q) ||
-                       (l.phone || '').includes(q);
+          (l.company || '').toLowerCase().includes(q) ||
+          (l.email || '').toLowerCase().includes(q) ||
+          (l.phone || '').includes(q);
         const matchEv = ev === 'all' || (l.eventType || '').toLowerCase() === ev.toLowerCase();
         const matchSrc = src === 'all' || (l.source || 'CSV Import') === src;
         return matchQ && matchEv && matchSrc;
@@ -2503,7 +2857,7 @@
         allFleet = data.fleet || [];
         document.getElementById('fleet-count-badge').innerText = allFleet.length;
         renderFleet();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function renderFleet() {
@@ -2574,7 +2928,7 @@
     }
 
     async function updateFleetStatus(id, status) {
-      await fetch(`/api/fleet/${id}`, {
+      await fetch(`/api/fleet/${id}?industry=${activeIndustry}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
@@ -2584,7 +2938,7 @@
     }
 
     async function deleteFleetVehicle(id) {
-      await fetch(`/api/fleet/${id}`, { method: 'DELETE' });
+      await fetch(`/api/fleet/${id}?industry=${activeIndustry}`, { method: 'DELETE' });
       showToast('Vehicle removed', 'info');
       fetchFleet();
     }
@@ -2622,6 +2976,33 @@
       const ownerSel = document.getElementById('drawer-owner-select');
       ownerSel.innerHTML = `<option value="">Unassigned</option>` +
         allTeam.map(m => `<option value="${m.name}" ${lead.assignedTo === m.name ? 'selected' : ''}>${m.name} (${m.role})</option>`).join('');
+
+      // Render Industry-Specific Custom Fields & Checklist
+      const extrasEl = document.getElementById('drawer-industry-extras');
+      const curProfile = industryProfiles.find(x => x.id === activeIndustry);
+      if (extrasEl && curProfile) {
+        const cData = lead.customData || {};
+        const cList = lead.checklist || [];
+        const fieldsHtml = (curProfile.customFields || []).map(f => `
+          <div>
+            <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-0.5">${f.label}</label>
+            <input type="text" value="${(cData[f.key] || '').replace(/"/g, '&quot;')}" onchange="updateLeadCustomField('${f.key}', this.value)" placeholder="Enter ${f.label}..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] font-medium text-slate-800 focus:outline-none focus:border-zepgreen-500">
+          </div>
+        `).join('');
+        const checksHtml = (curProfile.checklistItems || []).map((item, idx) => `
+          <label class="flex items-center gap-2 text-[11px] text-slate-700 cursor-pointer">
+            <input type="checkbox" ${cList[idx] ? 'checked' : ''} onchange="toggleLeadChecklist(${idx}, this.checked)" class="w-3.5 h-3.5 accent-zepgreen-600 rounded">
+            <span class="${cList[idx] ? 'line-through text-slate-400' : ''}">${item}</span>
+          </label>
+        `).join('');
+        extrasEl.innerHTML = `
+          <div class="grid grid-cols-3 gap-2">${fieldsHtml}</div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">${curProfile.checklistTitle || 'Workflow Checklist'}</span>
+            <div class="grid grid-cols-2 gap-1.5">${checksHtml}</div>
+          </div>
+        `;
+      }
       document.getElementById('drawer-wa-btn').href = lead.phone
         ? `https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello ' + (lead.firstName || lead.name) + ', following up from Zepaste Fleet Concierge.')}`
         : '#';
@@ -2650,7 +3031,7 @@
 
     async function updateLeadPriority(priority) {
       if (!currentDrawerLeadId) return;
-      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ priority })
@@ -2659,9 +3040,39 @@
       refreshAllData();
     }
 
+    async function updateLeadCustomField(key, val) {
+      if (!currentDrawerLeadId) return;
+      const lead = allLeads.find(l => l.id === currentDrawerLeadId);
+      if (!lead) return;
+      const customData = { ...(lead.customData || {}), [key]: val };
+      lead.customData = customData;
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customData })
+      });
+      showToast('Field updated', 'success');
+    }
+
+    async function toggleLeadChecklist(idx, checked) {
+      if (!currentDrawerLeadId) return;
+      const lead = allLeads.find(l => l.id === currentDrawerLeadId);
+      if (!lead) return;
+      const checklist = [...(lead.checklist || [])];
+      checklist[idx] = checked;
+      lead.checklist = checklist;
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checklist })
+      });
+      openLeadDrawer(currentDrawerLeadId);
+      showToast('Checklist updated', 'success');
+    }
+
     async function updateLeadSource(source) {
       if (!currentDrawerLeadId) return;
-      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ source })
@@ -2674,7 +3085,7 @@
       if (!currentDrawerLeadId) return;
       const advancePaid = parseInt(document.getElementById('drawer-advance-input').value, 10) || 0;
       const paymentStatus = document.getElementById('drawer-payment-select').value;
-      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ advancePaid, paymentStatus })
@@ -2686,7 +3097,7 @@
     async function assignLeadFleet(assignedFleetId) {
       if (!currentDrawerLeadId) return;
       const veh = allFleet.find(v => v.id === assignedFleetId);
-      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2739,7 +3150,7 @@
       const isProposal = document.getElementById('drawer-send-proposal').checked;
       if (!message) return showToast('Enter a message to send', 'error');
 
-      const res = await fetch(`/api/leads/${currentDrawerLeadId}/send-message`, {
+      const res = await fetch(`/api/leads/${currentDrawerLeadId}/send-message?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ channel, subject, message, isProposal })
@@ -2784,7 +3195,7 @@
       const input = document.getElementById('drawer-note-input');
       const text = input.value.trim();
       if (!text || !currentDrawerLeadId) return;
-      await fetch(`/api/leads/${currentDrawerLeadId}/note`, {
+      await fetch(`/api/leads/${currentDrawerLeadId}/note?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text })
@@ -2798,7 +3209,7 @@
     async function deleteCurrentLead() {
       if (!currentDrawerLeadId) return;
       if (!confirm('Delete this lead permanently from Anvion Labs CRM?')) return;
-      await fetch(`/api/leads/${currentDrawerLeadId}`, { method: 'DELETE' });
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, { method: 'DELETE' });
       closeLeadDrawer();
       showToast('Lead deleted', 'info');
       refreshAllData();
@@ -2852,7 +3263,7 @@
         source: document.getElementById('new-lead-source').value
       };
 
-      const url = editingLeadId ? `/api/leads/${editingLeadId}` : '/api/leads';
+      const url = editingLeadId ? `/api/leads/${editingLeadId}?industry=${activeIndustry}` : '/api/leads';
       const method = editingLeadId ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
@@ -2952,8 +3363,8 @@
             <td class="py-2.5 px-3 font-mono text-sky-600">${l.email || '<span class="text-slate-400">—</span>'}</td>
             <td class="py-2.5 px-3 text-right">
               ${waLink
-                ? `<a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zepgreen-600 hover:bg-zepgreen-700 text-white text-[11px] font-semibold transition"><i data-lucide="message-circle" class="w-3 h-3"></i> WhatsApp</a>`
-                : `<span class="text-[10px] text-slate-400 italic">No phone</span>`}
+            ? `<a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zepgreen-600 hover:bg-zepgreen-700 text-white text-[11px] font-semibold transition"><i data-lucide="message-circle" class="w-3 h-3"></i> WhatsApp</a>`
+            : `<span class="text-[10px] text-slate-400 italic">No phone</span>`}
             </td>
           </tr>
         `;
@@ -3163,7 +3574,7 @@
     }
 
     async function updateProposalStatus(id, status) {
-      await fetch(`/api/proposals/${id}/status`, {
+      await fetch(`/api/proposals/${id}/status?industry=${activeIndustry}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
@@ -3243,12 +3654,12 @@
     }
 
     async function toggleTask(id) {
-      await fetch(`/api/tasks/${id}/toggle`, { method: 'POST' });
+      await fetch(`/api/tasks/${id}/toggle?industry=${activeIndustry}`, { method: 'POST' });
       fetchTasks();
     }
 
     async function deleteTask(id) {
-      await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      await fetch(`/api/tasks/${id}?industry=${activeIndustry}`, { method: 'DELETE' });
       fetchTasks();
       showToast('Task removed', 'info');
     }
@@ -3286,7 +3697,7 @@
           }
         }
         renderTeam();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function switchActiveOperator(id) {
@@ -3367,7 +3778,7 @@
 
     async function assignLeadOwner(assignedTo) {
       if (!currentDrawerLeadId) return;
-      await fetch(`/api/leads/${currentDrawerLeadId}`, {
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ assignedTo })
@@ -3539,4 +3950,5 @@
     }
   </script>
 </body>
+
 </html>
