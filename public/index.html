@@ -18,16 +18,16 @@
           },
           colors: {
             zepgreen: {
-              50: '#ecfeff',
-              100: '#cffafe',
-              200: '#a5f3fc',
-              300: '#67e8f9',
-              400: '#22d3ee',
-              500: '#0099cc',
-              600: '#0077b6',
-              700: '#035388',
-              800: '#07426b',
-              900: '#0a3252'
+              50: '#f3f9ed',
+              100: '#e4f2d6',
+              200: '#c9e5b0',
+              300: '#a5d480',
+              400: '#84c454',
+              500: '#6cb33f',
+              600: '#589a2e',
+              700: '#457b23',
+              800: '#38611f',
+              900: '#2f511c'
             },
             zeporange: {
               50: '#fff8ed',
@@ -41,7 +41,7 @@
           boxShadow: {
             'card': '0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.05)',
             'card-hover': '0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 12px 24px -6px rgba(15, 23, 42, 0.08)',
-            'glow-green': '0 4px 14px 0 rgba(0, 153, 204, 0.35)'
+            'glow-green': '0 4px 14px 0 rgba(108, 179, 63, 0.35)'
           }
         }
       }
@@ -58,14 +58,14 @@
     }
 
     .brand-gradient {
-      background: linear-gradient(135deg, #0077b6 0%, #0099cc 55%, #00c49a 100%);
+      background: linear-gradient(135deg, #6cb33f 0%, #4e8c27 100%);
     }
 
     .hero-mesh {
       background-color: #0b1120;
       background-image:
-        radial-gradient(at 88% 12%, rgba(0, 153, 204, 0.28) 0px, transparent 50%),
-        radial-gradient(at 15% 85%, rgba(0, 196, 154, 0.16) 0px, transparent 45%),
+        radial-gradient(at 88% 12%, rgba(108, 179, 63, 0.24) 0px, transparent 50%),
+        radial-gradient(at 15% 85%, rgba(242, 140, 40, 0.14) 0px, transparent 45%),
         radial-gradient(at 50% 50%, rgba(30, 41, 59, 0.6) 0px, transparent 70%);
     }
 
@@ -88,7 +88,7 @@
     }
 
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #0099cc;
+      background: #6cb33f;
     }
 
     .dark-scrollbar::-webkit-scrollbar {
@@ -106,7 +106,7 @@
     }
 
     .dark-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #0099cc;
+      background: #6cb33f;
     }
 
     body.dark-theme {
@@ -188,14 +188,14 @@
     }
 
     .progress-shimmer {
-      background: linear-gradient(90deg, #0077b6 0%, #00c49a 50%, #0077b6 100%);
+      background: linear-gradient(90deg, #589a2e 0%, #84c454 50%, #589a2e 100%);
       background-size: 200% 100%;
       animation: shimmer 2s infinite linear;
     }
 
     .kanban-drop-active {
-      background-color: rgba(0, 153, 204, 0.08);
-      border-color: #0099cc !important;
+      background-color: rgba(108, 179, 63, 0.08);
+      border-color: #6cb33f !important;
     }
 
     @media print {
@@ -757,6 +757,87 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- ROW 5: BUSINESS HEALTH & UNIT ECONOMICS STRIP -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">Avg. Deal Ticket Size</span>
+              <i data-lucide="calculator" class="w-4 h-4 text-zepgreen-600"></i>
+            </div>
+            <p id="an-avg-deal" class="text-xl font-extrabold text-slate-900 mt-2 tabular-nums">₹0</p>
+            <p id="an-avg-won" class="text-[11px] text-slate-500 mt-0.5">Won avg: ₹0</p>
+          </div>
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">Weighted Forecast</span>
+              <i data-lucide="sparkles" class="w-4 h-4 text-sky-600"></i>
+            </div>
+            <p id="an-weighted-forecast" class="text-xl font-extrabold text-sky-700 mt-2 tabular-nums">₹0</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Stage-probability adjusted</p>
+          </div>
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">Follow-up Coverage</span>
+              <i data-lucide="activity" class="w-4 h-4 text-amber-600"></i>
+            </div>
+            <p id="an-followup-coverage" class="text-xl font-extrabold text-slate-900 mt-2 tabular-nums">0%</p>
+            <p id="an-followup-sub" class="text-[11px] text-slate-500 mt-0.5">Leads with active touchpoints</p>
+          </div>
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">Balance Receivable / Loss</span>
+              <i data-lucide="wallet" class="w-4 h-4 text-rose-600"></i>
+            </div>
+            <p id="an-balance-due" class="text-xl font-extrabold text-slate-900 mt-2 tabular-nums">₹0</p>
+            <p id="an-loss-rate" class="text-[11px] text-rose-600 font-semibold mt-0.5">0% lost deals</p>
+          </div>
+        </div>
+
+        <!-- ROW 6: SOURCE ROI + CITY PERFORMANCE + TEAM & LOSS ANALYSIS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Channel / Source ROI -->
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="megaphone" class="w-4 h-4 text-zeporange-500"></i>
+                  <span>Lead Source & Channel ROI</span>
+                </h2>
+                <p class="text-[11px] text-slate-500">Volume, pipeline ₹ & conversion by channel</p>
+              </div>
+            </div>
+            <div id="an-source-roi" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1"></div>
+          </div>
+
+          <!-- Geography / City Revenue -->
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-sky-600"></i>
+                  <span>City / Territory Revenue</span>
+                </h2>
+                <p class="text-[11px] text-slate-500">Top performing regions by deal value</p>
+              </div>
+            </div>
+            <div id="an-city-breakdown" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1"></div>
+          </div>
+
+          <!-- Team Performance & Loss Reasons -->
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="award" class="w-4 h-4 text-zepgreen-600"></i>
+                  <span>Owner Leaderboard & Drop Reasons</span>
+                </h2>
+                <p class="text-[11px] text-slate-500">Top rep revenue + why deals are lost</p>
+              </div>
+            </div>
+            <div id="an-team-loss" class="space-y-3 max-h-72 overflow-y-auto custom-scrollbar pr-1"></div>
+          </div>
         </div>
       </div>
 
@@ -2210,6 +2291,7 @@
     async function refreshAllData() {
       await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs()]);
       renderNotifications();
+      renderDashboardDeepAnalytics();
     }
 
     function switchTab(tabId) {
@@ -2466,7 +2548,7 @@
           <g class="curve-hover-group cursor-pointer" onmouseenter="showCurveTooltip(${i}, ${x})" onmouseleave="hideCurveTooltip()">
             <line id="curve-guide-${i}" x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1" class="opacity-0 transition-opacity"/>
             <circle cx="${x}" cy="${ptsSecondary[i].y}" r="4" fill="#0ea5e9" stroke="#ffffff" stroke-width="2" class="transition-transform"/>
-            <circle cx="${x}" cy="${ptsPrimary[i].y}" r="4.5" fill="#0099cc" stroke="#ffffff" stroke-width="2" class="transition-transform"/>
+            <circle cx="${x}" cy="${ptsPrimary[i].y}" r="4.5" fill="#6cb33f" stroke="#ffffff" stroke-width="2" class="transition-transform"/>
             <rect x="${x - colW / 2}" y="${padT}" width="${colW}" height="${plotH}" fill="transparent"/>
           </g>
         `;
@@ -2476,8 +2558,8 @@
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible" preserveAspectRatio="none">
           <defs>
             <linearGradient id="grad-zepgreen" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0099cc" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#00c49a" stop-opacity="0.01"/>
+              <stop offset="0%" stop-color="#6cb33f" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#6cb33f" stop-opacity="0.01"/>
             </linearGradient>
             <linearGradient id="grad-sky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.18"/>
@@ -2488,7 +2570,7 @@
           <path d="${areaSecondary}" fill="url(#grad-sky)"/>
           <path d="${lineSecondary}" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round"/>
           <path d="${areaPrimary}" fill="url(#grad-zepgreen)"/>
-          <path d="${linePrimary}" fill="none" stroke="#0099cc" stroke-width="3" stroke-linecap="round"/>
+          <path d="${linePrimary}" fill="none" stroke="#6cb33f" stroke-width="3" stroke-linecap="round"/>
           ${xLabels}
           ${nodes}
         </svg>
@@ -2579,7 +2661,7 @@
       }).join('');
 
       // SVG Donut Chart + Category Breakdown
-      const palette = ['#0099cc', '#00c49a', '#0ea5e9', '#8b5cf6', '#64748b'];
+      const palette = ['#6cb33f', '#f28c28', '#0ea5e9', '#8b5cf6', '#64748b'];
       const totalEventVal = data.eventBreakdown.reduce((acc, e) => acc + (Number(e.value) || 0), 0);
       const donutWrap = document.getElementById('analytics-donut-wrap');
 
@@ -4113,6 +4195,134 @@
       } catch (err) {
         document.getElementById(typingId)?.remove();
         box.insertAdjacentHTML('beforeend', `<div class="text-rose-500 text-[11px]">Error: ${err.message}</div>`);
+      }
+    }
+
+    // EXECUTIVE BUSINESS ANALYTICS (UNIT ECONOMICS, SOURCE ROI, CITY, TEAM & LOSS)
+    function renderDashboardDeepAnalytics() {
+      const leads = allLeads || [];
+      const wonStage = STAGES[STAGES.length - 1];
+      const isWon = l => l.crmStatus === wonStage || l.crmStatus === 'Booked / Won';
+      const activeLeads = leads.filter(l => l.crmStatus !== 'Lost');
+      const wonLeads = leads.filter(isWon);
+      const lostLeads = leads.filter(l => l.crmStatus === 'Lost');
+
+      const totalPipe = activeLeads.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+      const totalWon = wonLeads.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+      const totalAdv = wonLeads.reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
+      const avgDeal = activeLeads.length ? Math.round(totalPipe / activeLeads.length) : 0;
+      const avgWon = wonLeads.length ? Math.round(totalWon / wonLeads.length) : 0;
+
+      // Weighted Forecast by stage index
+      const weighted = activeLeads.reduce((s, l) => {
+        const idx = STAGES.indexOf(l.crmStatus);
+        const weight = isWon(l) ? 1 : (idx >= 0 ? Math.min(0.85, 0.15 + idx * 0.15) : 0.15);
+        return s + (Number(l.estimatedValue) || 0) * weight;
+      }, 0);
+
+      // Follow-up coverage
+      const touchedIds = new Set([
+        ...(allProposals || []).map(p => p.leadId),
+        ...(allTasks || []).map(t => t.leadId),
+        ...leads.filter(l => (l.timeline || []).length > 1).map(l => l.id)
+      ]);
+      const coverage = leads.length ? Math.round((leads.filter(l => touchedIds.has(l.id)).length / leads.length) * 100) : 0;
+      const lossRate = leads.length ? Math.round((lostLeads.length / leads.length) * 100) : 0;
+      const balanceDue = Math.max(0, totalWon - totalAdv);
+
+      const el = id => document.getElementById(id);
+      if (el('an-avg-deal')) el('an-avg-deal').innerText = `₹${avgDeal.toLocaleString('en-IN')}`;
+      if (el('an-avg-won')) el('an-avg-won').innerText = `Won avg: ₹${avgWon.toLocaleString('en-IN')}`;
+      if (el('an-weighted-forecast')) el('an-weighted-forecast').innerText = `₹${Math.round(weighted).toLocaleString('en-IN')}`;
+      if (el('an-followup-coverage')) el('an-followup-coverage').innerText = `${coverage}%`;
+      if (el('an-followup-sub')) el('an-followup-sub').innerText = `${touchedIds.size} of ${leads.length} leads engaged`;
+      if (el('an-balance-due')) el('an-balance-due').innerText = `₹${balanceDue.toLocaleString('en-IN')}`;
+      if (el('an-loss-rate')) el('an-loss-rate').innerText = `${lossRate}% lost (${lostLeads.length} deals)`;
+
+      // 1. Source ROI
+      const srcBox = el('an-source-roi');
+      if (srcBox) {
+        const srcMap = {};
+        leads.forEach(l => {
+          const s = l.source || 'Direct';
+          if (!srcMap[s]) srcMap[s] = { name: s, count: 0, won: 0, val: 0 };
+          srcMap[s].count++;
+          if (isWon(l)) srcMap[s].won++;
+          if (l.crmStatus !== 'Lost') srcMap[s].val += Number(l.estimatedValue) || 0;
+        });
+        const srcList = Object.values(srcMap).sort((a, b) => b.val - a.val);
+        const maxSrcVal = Math.max(1, ...srcList.map(x => x.val));
+        srcBox.innerHTML = srcList.length ? srcList.map(s => {
+          const pct = Math.round((s.val / maxSrcVal) * 100);
+          const conv = s.count ? Math.round((s.won / s.count) * 100) : 0;
+          return `
+            <div onclick="document.getElementById('lead-filter-source').value='${s.name}'; switchTab('pipeline'); renderPipelineAndTable();" class="cursor-pointer group">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700 group-hover:text-zepgreen-700 truncate">${s.name}</span>
+                <span class="font-mono text-[11px] font-bold text-slate-900 shrink-0">${s.count} leads • ${conv}% won</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div class="bg-zeporange-500 h-1.5 rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('') : '<p class="text-xs text-slate-400 italic">No source data yet.</p>';
+      }
+
+      // 2. City / Territory Revenue
+      const cityBox = el('an-city-breakdown');
+      if (cityBox) {
+        const cMap = {};
+        leads.forEach(l => {
+          const c = (l.city || 'Unspecified').trim();
+          if (!cMap[c]) cMap[c] = { city: c, count: 0, val: 0, wonVal: 0 };
+          cMap[c].count++;
+          if (l.crmStatus !== 'Lost') cMap[c].val += Number(l.estimatedValue) || 0;
+          if (isWon(l)) cMap[c].wonVal += Number(l.estimatedValue) || 0;
+        });
+        const cList = Object.values(cMap).sort((a, b) => b.val - a.val).slice(0, 8);
+        const maxC = Math.max(1, ...cList.map(x => x.val));
+        cityBox.innerHTML = cList.length ? cList.map(c => `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700 truncate">${c.city} (${c.count})</span>
+              <span class="font-mono text-[11px] font-bold text-slate-900 shrink-0">₹${c.val.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-sky-500 h-1.5 rounded-full" style="width:${Math.round((c.val / maxC) * 100)}%"></div>
+            </div>
+          </div>`).join('') : '<p class="text-xs text-slate-400 italic">No city data yet.</p>';
+      }
+
+      // 3. Team Leaderboard & Loss Reasons
+      const tlBox = el('an-team-loss');
+      if (tlBox) {
+        const teamHtml = (allTeam || []).map(m => {
+          const owned = leads.filter(l => l.assignedTo === m.name);
+          const wVal = owned.filter(isWon).reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+          return { name: m.name, count: owned.length, wonVal: wVal };
+        }).sort((a, b) => b.wonVal - a.wonVal || b.count - a.count).slice(0, 4).map(m => `
+          <div class="flex items-center justify-between text-xs py-1">
+            <span class="font-semibold text-slate-800 truncate">${m.name} <span class="text-slate-400 font-normal">(${m.count})</span></span>
+            <span class="font-mono font-bold text-zepgreen-700">₹${m.wonVal.toLocaleString('en-IN')}</span>
+          </div>`).join('');
+
+        const lossMap = {};
+        lostLeads.forEach(l => {
+          const r = l.lostReason || 'Unspecified';
+          lossMap[r] = (lossMap[r] || 0) + 1;
+        });
+        const lossHtml = Object.entries(lossMap).map(([r, cnt]) => `
+          <div class="flex items-center justify-between text-[11px] bg-rose-50/70 border border-rose-200/70 rounded-lg px-2.5 py-1.5">
+            <span class="text-rose-800 font-medium truncate">${r}</span>
+            <span class="font-mono font-bold text-rose-700">${cnt}</span>
+          </div>`).join('');
+
+        tlBox.innerHTML = `
+          <div class="space-y-1">${teamHtml || '<p class="text-xs text-slate-400 italic">No team data</p>'}</div>
+          <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Lost Deal Reasons (${lostLeads.length})</span>
+            ${lossHtml || '<p class="text-[11px] text-slate-400 italic">0 lost deals in this period</p>'}
+          </div>`;
       }
     }
 
