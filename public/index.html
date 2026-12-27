@@ -18,16 +18,16 @@
           },
           colors: {
             zepgreen: {
-              50: '#f3f9ed',
-              100: '#e4f2d6',
-              200: '#c9e5b0',
-              300: '#a5d480',
-              400: '#84c454',
-              500: '#6cb33f',
-              600: '#589a2e',
-              700: '#457b23',
-              800: '#38611f',
-              900: '#2f511c'
+              50: '#ecfeff',
+              100: '#cffafe',
+              200: '#a5f3fc',
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#0099cc',
+              600: '#0077b6',
+              700: '#035388',
+              800: '#07426b',
+              900: '#0a3252'
             },
             zeporange: {
               50: '#fff8ed',
@@ -41,7 +41,7 @@
           boxShadow: {
             'card': '0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.05)',
             'card-hover': '0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 12px 24px -6px rgba(15, 23, 42, 0.08)',
-            'glow-green': '0 4px 14px 0 rgba(108, 179, 63, 0.35)'
+            'glow-green': '0 4px 14px 0 rgba(0, 153, 204, 0.35)'
           }
         }
       }
@@ -58,14 +58,14 @@
     }
 
     .brand-gradient {
-      background: linear-gradient(135deg, #6cb33f 0%, #4e8c27 100%);
+      background: linear-gradient(135deg, #0077b6 0%, #0099cc 55%, #00c49a 100%);
     }
 
     .hero-mesh {
       background-color: #0b1120;
       background-image:
-        radial-gradient(at 88% 12%, rgba(108, 179, 63, 0.24) 0px, transparent 50%),
-        radial-gradient(at 15% 85%, rgba(242, 140, 40, 0.14) 0px, transparent 45%),
+        radial-gradient(at 88% 12%, rgba(0, 153, 204, 0.28) 0px, transparent 50%),
+        radial-gradient(at 15% 85%, rgba(0, 196, 154, 0.16) 0px, transparent 45%),
         radial-gradient(at 50% 50%, rgba(30, 41, 59, 0.6) 0px, transparent 70%);
     }
 
@@ -88,7 +88,7 @@
     }
 
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #6cb33f;
+      background: #0099cc;
     }
 
     .dark-scrollbar::-webkit-scrollbar {
@@ -106,7 +106,7 @@
     }
 
     .dark-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #6cb33f;
+      background: #0099cc;
     }
 
     body.dark-theme {
@@ -188,14 +188,14 @@
     }
 
     .progress-shimmer {
-      background: linear-gradient(90deg, #589a2e 0%, #84c454 50%, #589a2e 100%);
+      background: linear-gradient(90deg, #0077b6 0%, #00c49a 50%, #0077b6 100%);
       background-size: 200% 100%;
       animation: shimmer 2s infinite linear;
     }
 
     .kanban-drop-active {
-      background-color: rgba(108, 179, 63, 0.08);
-      border-color: #6cb33f !important;
+      background-color: rgba(0, 153, 204, 0.08);
+      border-color: #0099cc !important;
     }
 
     @media print {
@@ -2466,7 +2466,7 @@
           <g class="curve-hover-group cursor-pointer" onmouseenter="showCurveTooltip(${i}, ${x})" onmouseleave="hideCurveTooltip()">
             <line id="curve-guide-${i}" x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1" class="opacity-0 transition-opacity"/>
             <circle cx="${x}" cy="${ptsSecondary[i].y}" r="4" fill="#0ea5e9" stroke="#ffffff" stroke-width="2" class="transition-transform"/>
-            <circle cx="${x}" cy="${ptsPrimary[i].y}" r="4.5" fill="#6cb33f" stroke="#ffffff" stroke-width="2" class="transition-transform"/>
+            <circle cx="${x}" cy="${ptsPrimary[i].y}" r="4.5" fill="#0099cc" stroke="#ffffff" stroke-width="2" class="transition-transform"/>
             <rect x="${x - colW / 2}" y="${padT}" width="${colW}" height="${plotH}" fill="transparent"/>
           </g>
         `;
@@ -2476,8 +2476,8 @@
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible" preserveAspectRatio="none">
           <defs>
             <linearGradient id="grad-zepgreen" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#6cb33f" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#6cb33f" stop-opacity="0.01"/>
+              <stop offset="0%" stop-color="#0099cc" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#00c49a" stop-opacity="0.01"/>
             </linearGradient>
             <linearGradient id="grad-sky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.18"/>
@@ -2488,7 +2488,7 @@
           <path d="${areaSecondary}" fill="url(#grad-sky)"/>
           <path d="${lineSecondary}" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round"/>
           <path d="${areaPrimary}" fill="url(#grad-zepgreen)"/>
-          <path d="${linePrimary}" fill="none" stroke="#6cb33f" stroke-width="3" stroke-linecap="round"/>
+          <path d="${linePrimary}" fill="none" stroke="#0099cc" stroke-width="3" stroke-linecap="round"/>
           ${xLabels}
           ${nodes}
         </svg>
@@ -2579,7 +2579,7 @@
       }).join('');
 
       // SVG Donut Chart + Category Breakdown
-      const palette = ['#6cb33f', '#f28c28', '#0ea5e9', '#8b5cf6', '#64748b'];
+      const palette = ['#0099cc', '#00c49a', '#0ea5e9', '#8b5cf6', '#64748b'];
       const totalEventVal = data.eventBreakdown.reduce((acc, e) => acc + (Number(e.value) || 0), 0);
       const donutWrap = document.getElementById('analytics-donut-wrap');
 
