@@ -295,7 +295,7 @@
             class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="building-2" class="w-4 h-4"></i>
-              <span>Accounts</span>
+              <span id="nav-accounts-label">Accounts</span>
             </span>
             <span id="accounts-count-badge"
               class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
@@ -898,8 +898,8 @@
         <div
           class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Client Accounts & Organizations</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Aggregated view of corporate clients, wedding planners, and event
+            <h2 id="accounts-tab-title" class="text-base font-bold text-slate-900">Client Accounts & Organizations</h2>
+            <p id="accounts-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Aggregated view of corporate clients, wedding planners, and event
               agencies</p>
           </div>
           <div class="relative">
@@ -2148,6 +2148,22 @@
           catFilter.innerHTML = `<option value="all">All Categories</option>` +
             p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
         }
+
+        const accMeta = ACCOUNT_META[activeIndustry] || ACCOUNT_META.zepaste_ev;
+        const navAccEl = document.getElementById('nav-accounts-label');
+        if (navAccEl) navAccEl.innerText = accMeta.nav;
+        PAGE_HEADERS.accounts.title = accMeta.title;
+        PAGE_HEADERS.accounts.subtitle = accMeta.subtitle;
+        const accTitleEl = document.getElementById('accounts-tab-title');
+        const accSubEl = document.getElementById('accounts-tab-subtitle');
+        const accSearchEl = document.getElementById('account-search');
+        if (accTitleEl) accTitleEl.innerText = accMeta.title;
+        if (accSubEl) accSubEl.innerText = accMeta.subtitle;
+        if (accSearchEl) accSearchEl.placeholder = accMeta.search;
+        if (document.getElementById('tab-accounts') && !document.getElementById('tab-accounts').classList.contains('hidden')) {
+          document.getElementById('header-page-title').innerText = accMeta.title;
+          document.getElementById('header-page-subtitle').innerText = accMeta.subtitle;
+        }
         const newCat = document.getElementById('new-lead-event');
         if (newCat) {
           newCat.innerHTML = p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -2859,9 +2875,26 @@
       refreshAllData();
     }
 
+    const ACCOUNT_META = {
+      zepaste_ev: { nav: 'Accounts', title: 'Client Accounts & Organizations', subtitle: 'Aggregated view of corporate clients, wedding planners, and event agencies', search: 'Filter accounts...', unit: 'leads', pipelineLabel: 'Total Pipeline', wonLabel: 'Won Revenue' },
+      loan_dsa: { nav: 'Borrowers & Firms', title: 'Borrowers & Corporate Applicants', subtitle: 'Company & individual loan pipeline, active files & disbursed volume', search: 'Filter borrowers or firms...', unit: 'files', pipelineLabel: 'Loan Pipeline', wonLabel: 'Disbursed Volume' },
+      logistics: { nav: 'Shippers & Clients', title: 'Shippers, Consignors & Freight Accounts', subtitle: 'Enterprise freight lanes, consignment volume & delivered revenue', search: 'Filter shippers...', unit: 'shipments', pipelineLabel: 'Freight Pipeline', wonLabel: 'Delivered Value' },
+      solar: { nav: 'Solar Clients', title: 'Residential & Commercial Solar Accounts', subtitle: 'Aggregated rooftop EPC enquiries, kW capacity & net-metered value', search: 'Filter solar clients...', unit: 'sites', pipelineLabel: 'EPC Pipeline', wonLabel: 'Installed Value' },
+      manufacturing: { nav: 'B2B Buyers', title: 'OEM & Industrial Buyer Accounts', subtitle: 'Factory buyers, repeat bulk orders & dispatched batch revenue', search: 'Filter B2B buyers...', unit: 'orders', pipelineLabel: 'Order Pipeline', wonLabel: 'Dispatched Value' },
+      real_estate: { nav: 'Buyers & Partners', title: 'Property Buyers & Channel Partners', subtitle: 'Investor portfolios, site visits & closed real estate bookings', search: 'Filter buyers or brokers...', unit: 'deals', pipelineLabel: 'Property Pipeline', wonLabel: 'Closed Value' },
+      coaching: { nav: 'Students & Parents', title: 'Student & Parent Accounts', subtitle: 'Admission enquiries, batch enrollments & collected course fees', search: 'Filter students...', unit: 'enquiries', pipelineLabel: 'Fee Pipeline', wonLabel: 'Enrolled Fees' },
+      travel: { nav: 'Travelers & Groups', title: 'Travelers, Families & Corporate Groups', subtitle: 'Tour package quotes, visa files & confirmed holiday bookings', search: 'Filter travelers...', unit: 'bookings', pipelineLabel: 'Package Pipeline', wonLabel: 'Confirmed Value' },
+      recruitment: { nav: 'Hiring Clients', title: 'Employer & Hiring Company Accounts', subtitle: 'Active job mandates, candidate pipelines & placement fee revenue', search: 'Filter hiring clients...', unit: 'mandates', pipelineLabel: 'Fee Pipeline', wonLabel: 'Placed Revenue' },
+      automobile: { nav: 'Car Buyers', title: 'Showroom Buyers & Fleet Accounts', subtitle: 'Test-drive leads, auto finance applications & delivered vehicles', search: 'Filter car buyers...', unit: 'inquiries', pipelineLabel: 'Vehicle Pipeline', wonLabel: 'Delivered Value' },
+      insurance: { nav: 'Policyholders', title: 'Policyholders & Corporate Clients', subtitle: 'Active policy renewals, multi-line cover & issued premium volume', search: 'Filter policyholders...', unit: 'policies', pipelineLabel: 'Premium Pipeline', wonLabel: 'Issued Premium' },
+      distributor: { nav: 'Retailers & Dealers', title: 'Retailer & Sub-Dealer Accounts', subtitle: 'Outlet-wise credit limits, repeat stock orders & settled billing', search: 'Filter retailers...', unit: 'orders', pipelineLabel: 'Order Pipeline', wonLabel: 'Supplied Value' }
+    };
+
     // ACCOUNTS DIRECTORY
     function renderAccounts() {
       const q = (document.getElementById('account-search')?.value || '').toLowerCase();
+      const accMeta = ACCOUNT_META[activeIndustry] || ACCOUNT_META.zepaste_ev;
+      const wonStage = STAGES[STAGES.length - 1];
       const map = {};
       allLeads.forEach(l => {
         const comp = (l.company || 'Private Client').trim();
@@ -2870,7 +2903,7 @@
         }
         map[comp].count++;
         map[comp].pipeline += Number(l.estimatedValue) || 0;
-        if (l.crmStatus === 'Booked / Won') map[comp].won += Number(l.estimatedValue) || 0;
+        if (l.crmStatus === wonStage || l.crmStatus === 'Booked / Won') map[comp].won += Number(l.estimatedValue) || 0;
         if (l.city) map[comp].cities.add(l.city);
         map[comp].leads.push(l);
       });
@@ -2881,7 +2914,7 @@
 
       const grid = document.getElementById('accounts-grid');
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-slate-400 italic">No client accounts found.</div>`;
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-slate-400 italic">No accounts found.</div>`;
         return;
       }
 
@@ -2892,18 +2925,18 @@
               <div class="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">${getInitials(a.company)}</div>
               <div class="min-w-0">
                 <h3 class="text-sm font-bold text-slate-900 truncate">${a.company}</h3>
-                <p class="text-[11px] text-slate-500 truncate">${Array.from(a.cities).join(', ') || 'Delhi NCR'}</p>
+                <p class="text-[11px] text-slate-500 truncate">${Array.from(a.cities).join(', ') || 'All India'}</p>
               </div>
             </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 font-semibold shrink-0">${a.count} leads</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 font-semibold shrink-0">${a.count} ${accMeta.unit}</span>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
             <div>
-              <span class="text-[10px] text-slate-400 block">Total Pipeline</span>
+              <span class="text-[10px] text-slate-400 block">${accMeta.pipelineLabel}</span>
               <span class="font-mono font-bold text-slate-900">₹${a.pipeline.toLocaleString('en-IN')}</span>
             </div>
             <div>
-              <span class="text-[10px] text-slate-400 block">Won Revenue</span>
+              <span class="text-[10px] text-slate-400 block">${accMeta.wonLabel}</span>
               <span class="font-mono font-bold text-zepgreen-700">₹${a.won.toLocaleString('en-IN')}</span>
             </div>
           </div>
