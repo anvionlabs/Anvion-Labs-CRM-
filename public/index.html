@@ -274,8 +274,8 @@
   <div class="flex-1 flex flex-col min-w-0">
 
     <!-- STICKY TOP UTILITY HEADER -->
-    <header class="sticky top-14 lg:top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="min-w-0">
+    <header class="sticky top-14 lg:top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="min-w-[140px]">
         <h2 id="header-page-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Executive Command Center</h2>
         <p id="header-page-subtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Revenue curves, fleet pipeline velocity & client intelligence</p>
       </div>
@@ -302,7 +302,7 @@
 
         <div class="relative hidden md:block">
           <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
-          <input type="text" id="global-quick-search" placeholder="Search leads, companies..." onkeydown="if(event.key==='Enter') jumpToLeadSearch(this.value)" class="bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-44 lg:w-52 transition">
+          <input type="text" id="global-quick-search" placeholder="Search leads..." onkeydown="if(event.key==='Enter') jumpToLeadSearch(this.value)" class="bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zepgreen-500/20 focus:border-zepgreen-500 w-36 xl:w-44 transition">
         </div>
 
         <button onclick="refreshAllData(); showToast('CRM data synced', 'info')" title="Refresh CRM Data" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition">
@@ -705,11 +705,11 @@
       <div id="tab-fleet" class="tab-content tab-animate hidden space-y-5">
         <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Zepaste Fleet Garage & Chauffeur Master</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Manage luxury & EV vehicles, daily rates, chauffeur contacts, and availability</p>
+            <h2 id="fleet-tab-title" class="text-base font-bold text-slate-900">Zepaste Fleet Garage & Chauffeur Master</h2>
+            <p id="fleet-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Manage luxury & EV vehicles, daily rates, chauffeur contacts, and availability</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <input type="text" id="fleet-new-name" placeholder="Vehicle Model (e.g. BMW i7)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-44 focus:outline-none focus:border-zepgreen-500">
+            <input type="text" id="fleet-new-name" placeholder="Item / Model Name" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-44 focus:outline-none focus:border-zepgreen-500">
             <select id="fleet-new-cat" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-zepgreen-500">
               <option value="Luxury Sedan">Luxury Sedan</option>
               <option value="EV Luxury">EV Luxury</option>
@@ -717,9 +717,9 @@
               <option value="Wedding Bridal">Wedding Bridal</option>
               <option value="Group & Delegation">Group & Delegation</option>
             </select>
-            <input type="number" id="fleet-new-rate" placeholder="Rate ₹/day" value="25000" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-28 font-mono focus:outline-none focus:border-zepgreen-500">
-            <input type="text" id="fleet-new-driver" placeholder="Chauffeur Name" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-36 focus:outline-none focus:border-zepgreen-500">
-            <button onclick="addFleetVehicle()" class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold shadow-sm hover:opacity-95 transition">+ Add Vehicle</button>
+            <input type="number" id="fleet-new-rate" placeholder="Price / Rate ₹" value="25000" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-28 font-mono focus:outline-none focus:border-zepgreen-500">
+            <input type="text" id="fleet-new-driver" placeholder="Manager / Driver" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-36 focus:outline-none focus:border-zepgreen-500">
+            <button id="fleet-add-btn" onclick="addFleetVehicle()" class="px-4 py-2 rounded-xl brand-gradient text-white font-semibold shadow-sm hover:opacity-95 transition">+ Add Vehicle</button>
           </div>
         </div>
 
@@ -1521,9 +1521,7 @@
             <p class="text-[11px] text-slate-600 leading-relaxed">Ask me about pipeline revenue, top deals, available fleet vehicles, pending tasks, or say <strong>"Add task: Call Rahul"</strong>.</p>
           </div>
         </div>
-
-          </div>
-        </div>
+      </div>
 
       <!-- Quick Prompts -->
       <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
@@ -1663,6 +1661,19 @@
         STAGES = [...p.stages];
         document.getElementById('nav-fleet-label').innerText = p.assetTabName || 'Fleet Garage';
         document.getElementById('header-page-subtitle').innerText = p.subtitle || '';
+        PAGE_HEADERS.fleet.title = p.assetTabName || 'Fleet Garage & Dispatch Master';
+        PAGE_HEADERS.fleet.subtitle = p.subtitle || '';
+        const ftTitle = document.getElementById('fleet-tab-title');
+        const ftSub = document.getElementById('fleet-tab-subtitle');
+        const ftBtn = document.getElementById('fleet-add-btn');
+        const ftCat = document.getElementById('fleet-new-cat');
+        if (ftTitle) ftTitle.innerText = activeIndustry === 'zepaste_ev' ? 'Zepaste Fleet Garage & Chauffeur Master' : `${p.name} — ${p.assetTabName}`;
+        if (ftSub) ftSub.innerText = p.subtitle || '';
+        if (ftBtn) ftBtn.innerText = activeIndustry === 'zepaste_ev' ? '+ Add Vehicle' : '+ Add Item';
+        if (ftCat) ftCat.innerHTML = p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        if (document.getElementById('tab-fleet') && !document.getElementById('tab-fleet').classList.contains('hidden')) {
+          document.getElementById('header-page-title').innerText = PAGE_HEADERS.fleet.title;
+        }
 
         const stageOpts = p.stages.map(s => `<option value="${s}">${s}</option>`).join('');
         const drawerSt = document.getElementById('drawer-stage-select');
@@ -2491,6 +2502,11 @@
         grid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-slate-400 italic">No vehicles in fleet garage yet.</div>`;
         return;
       }
+      const isEv = activeIndustry === 'zepaste_ev';
+      const ownerLabel = isEv ? 'Chauffeur' : 'Lead / Manager';
+      const rateLabel = isEv ? 'Daily Rate' : 'Price / Rate';
+      const rateSuffix = isEv ? '/day' : '';
+      const removeLabel = isEv ? 'Remove Vehicle' : 'Remove Item';
       grid.innerHTML = allFleet.map(v => {
         const stBadge = v.status === 'Available'
           ? 'bg-zepgreen-50 text-zepgreen-700 border-zepgreen-200'
@@ -2501,7 +2517,7 @@
               <div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-zepgreen-700 bg-zepgreen-50 px-2 py-0.5 rounded-md">${v.category}</span>
                 <h3 class="text-sm font-bold text-slate-900 mt-1.5">${v.name}</h3>
-                <p class="text-[11px] font-mono text-slate-500">${v.regNo} • ${v.seats} Seats • ${v.city}</p>
+                <p class="text-[11px] font-mono text-slate-500">${v.regNo} • ${v.city}</p>
               </div>
               <select onchange="updateFleetStatus('${v.id}', this.value)" class="text-[11px] font-semibold px-2.5 py-1 rounded-full border ${stBadge} focus:outline-none">
                 ${['Available', 'Booked', 'Maintenance'].map(s => `<option value="${s}" ${v.status === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -2509,16 +2525,16 @@
             </div>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
               <div>
-                <span class="text-[10px] text-slate-400 block">Chauffeur</span>
+                <span class="text-[10px] text-slate-400 block">${ownerLabel}</span>
                 <span class="font-semibold text-slate-800">${v.driverName || 'Unassigned'}</span>
               </div>
               <div class="text-right">
-                <span class="text-[10px] text-slate-400 block">Daily Rate</span>
-                <span class="font-mono font-bold text-zepgreen-700">₹${Number(v.ratePerDay || 0).toLocaleString('en-IN')}/day</span>
+                <span class="text-[10px] text-slate-400 block">${rateLabel}</span>
+                <span class="font-mono font-bold text-zepgreen-700">₹${Number(v.ratePerDay || 0).toLocaleString('en-IN')}${rateSuffix}</span>
               </div>
             </div>
             <div class="flex justify-end">
-              <button onclick="deleteFleetVehicle('${v.id}')" class="text-[11px] text-slate-400 hover:text-rose-600 transition">Remove Vehicle</button>
+              <button onclick="deleteFleetVehicle('${v.id}')" class="text-[11px] text-slate-400 hover:text-rose-600 transition">${removeLabel}</button>
             </div>
           </div>
         `;
