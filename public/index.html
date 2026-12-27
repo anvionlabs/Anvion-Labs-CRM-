@@ -143,13 +143,17 @@
     <div class="p-5 space-y-5 overflow-y-auto dark-scrollbar">
       <!-- Brand Logo Card -->
       <div class="pb-4 border-b border-slate-800/90 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <img src="/zepaste-logo.png" alt="Zepaste Electric" class="h-8 w-auto object-contain">
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zepgreen-500/15 text-zepgreen-400 border border-zepgreen-500/30 tracking-wider">PRO CRM</span>
+        <div class="flex items-center justify-between gap-2">
+          <img id="sidebar-brand-logo" src="/zepaste-logo.png" alt="Zepaste Electric" class="h-8 w-auto object-contain">
+          <div id="sidebar-industry-badge" class="hidden items-center gap-2 min-w-0">
+            <div id="sidebar-industry-initials" class="w-8 h-8 rounded-xl brand-gradient text-white font-extrabold text-xs flex items-center justify-center shrink-0">CRM</div>
+            <span id="sidebar-industry-short" class="text-xs font-extrabold text-white truncate">CRM</span>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zepgreen-500/15 text-zepgreen-400 border border-zepgreen-500/30 tracking-wider shrink-0">PRO CRM</span>
         </div>
         <div>
-          <p class="text-[11px] font-semibold text-slate-300 tracking-wide">Fleet & Event Command</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Weddings • Executive • VIP Mobility</p>
+          <p id="sidebar-brand-title" class="text-[11px] font-semibold text-slate-300 tracking-wide">Fleet & Event Command</p>
+          <p id="sidebar-brand-subtitle" class="text-[11px] text-slate-500 mt-0.5">Weddings • Executive • VIP Mobility</p>
         </div>
       </div>
 
@@ -183,7 +187,7 @@
           <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="calendar-days" class="w-4 h-4"></i>
-              <span>Event Schedule</span>
+              <span id="nav-calendar-label">Event Schedule</span>
             </span>
           </button>
 
@@ -1659,6 +1663,18 @@
       const p = industryProfiles.find(x => x.id === activeIndustry);
       if (p) {
         STAGES = [...p.stages];
+        const isDefault = activeIndustry === 'zepaste_ev';
+        document.getElementById('sidebar-brand-logo').classList.toggle('hidden', !isDefault);
+        const indBadge = document.getElementById('sidebar-industry-badge');
+        indBadge.classList.toggle('hidden', isDefault);
+        indBadge.classList.toggle('flex', !isDefault);
+        if (!isDefault) {
+          document.getElementById('sidebar-industry-initials').innerText = getInitials(p.name);
+          document.getElementById('sidebar-industry-short').innerText = p.name.split('(')[0].trim();
+        }
+        document.getElementById('sidebar-brand-title').innerText = isDefault ? 'Fleet & Event Command' : p.name;
+        document.getElementById('sidebar-brand-subtitle').innerText = p.subtitle || '';
+        document.getElementById('nav-calendar-label').innerText = isDefault ? 'Event Schedule' : 'Schedule';
         document.getElementById('nav-fleet-label').innerText = p.assetTabName || 'Fleet Garage';
         document.getElementById('header-page-subtitle').innerText = p.subtitle || '';
         PAGE_HEADERS.fleet.title = p.assetTabName || 'Fleet Garage & Dispatch Master';
