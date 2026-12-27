@@ -1,13 +1,13 @@
 const INDUSTRY_PROFILES = {
   zepaste_ev: {
     id: 'zepaste_ev',
-    name: 'Zepaste EV & Fleet',
+    name: 'Anvion Labs EV & Fleet',
     subtitle: 'Luxury Weddings • Executive Travel • VIP Events',
     assetTabName: 'Fleet Garage',
     stages: ['New Inquiry', 'Proposal Sent', 'Follow-up 1', 'Follow-up 2', 'Negotiation', 'Booked / Won'],
     categories: ['Wedding', 'Corporate Travel', 'Corporate Event', 'Other Event'],
-    waTemplate: "Warm greetings {{first_name}} from Zepaste Concierge. We have curated a bespoke {{vehicle}} convoy proposal for {{company}}'s upcoming {{event_type}} on {{event_date}} in {{city}} (Est. {{value}}). Shall we reserve your fleet allocation?",
-    emailSubject: 'Bespoke Fleet Proposal — {{vehicle}} | Zepaste x {{company}}'
+    waTemplate: "Warm greetings {{first_name}} from Anvion Labs Concierge. We have curated a bespoke {{vehicle}} convoy proposal for {{company}}'s upcoming {{event_type}} on {{event_date}} in {{city}} (Est. {{value}}). Shall we reserve your fleet allocation?",
+    emailSubject: 'Bespoke Fleet Proposal — {{vehicle}} | Anvion Labs x {{company}}'
   },
   loan_dsa: {
     id: 'loan_dsa',

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zepaste CRM — Executive Fleet & Event Automation</title>
+  <title>Anvion Labs CRM — Multi-Industry Sales & Automation OS</title>
   <link rel="icon" type="image/png" href="/zepaste-logo.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -127,7 +127,8 @@
   <!-- MOBILE TOP BAR -->
   <div class="lg:hidden bg-slate-950 text-white border-b border-slate-800 px-4 h-14 flex items-center justify-between sticky top-0 z-40">
     <div class="flex items-center gap-2.5">
-      <img src="/zepaste-logo.png" alt="Zepaste Electric" class="h-6 w-auto object-contain">
+      <div class="w-7 h-7 rounded-lg brand-gradient text-white font-extrabold text-xs flex items-center justify-center">AL</div>
+      <span class="text-sm font-extrabold tracking-tight text-white">Anvion Labs</span>
       <span class="text-[10px] font-bold tracking-wider uppercase text-zepgreen-400">CRM</span>
     </div>
     <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -144,7 +145,10 @@
       <!-- Brand Logo Card -->
       <div class="pb-4 border-b border-slate-800/90 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <img id="sidebar-brand-logo" src="/zepaste-logo.png" alt="Zepaste Electric" class="h-8 w-auto object-contain">
+          <div id="sidebar-brand-logo" class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl brand-gradient text-white font-extrabold text-xs flex items-center justify-center shadow-sm shrink-0">AL</div>
+            <span class="text-sm font-extrabold text-white tracking-tight truncate">Anvion Labs</span>
+          </div>
           <div id="sidebar-industry-badge" class="hidden items-center gap-2 min-w-0">
             <div id="sidebar-industry-initials" class="w-8 h-8 rounded-xl brand-gradient text-white font-extrabold text-xs flex items-center justify-center shrink-0">CRM</div>
             <span id="sidebar-industry-short" class="text-xs font-extrabold text-white truncate">CRM</span>
@@ -289,7 +293,7 @@
         <div class="flex items-center gap-1.5 bg-zepgreen-50 border border-zepgreen-200 rounded-xl px-2.5 py-1">
           <i data-lucide="layers" class="w-3.5 h-3.5 text-zepgreen-700 shrink-0"></i>
           <select id="crm-industry-switcher" onchange="switchCrmIndustry(this.value)" title="Switch CRM Business Mode" class="bg-transparent text-[11px] font-bold text-zepgreen-800 focus:outline-none cursor-pointer max-w-[165px] truncate">
-            <option value="zepaste_ev">Zepaste EV &amp; Fleet</option>
+            <option value="zepaste_ev">Anvion Labs EV &amp; Fleet</option>
           </select>
         </div>
 
@@ -333,7 +337,7 @@
             <div class="space-y-1.5 max-w-2xl">
               <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-zepgreen-300 backdrop-blur-sm">
                 <span class="w-1.5 h-1.5 rounded-full bg-zepgreen-400"></span>
-                <span>Zepaste Luxury & EV Fleet OS</span>
+                <span>Anvion Labs Multi-Industry CRM OS</span>
               </div>
               <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                 Revenue Intelligence & Fleet Pipeline
@@ -709,7 +713,7 @@
       <div id="tab-fleet" class="tab-content tab-animate hidden space-y-5">
         <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h2 id="fleet-tab-title" class="text-base font-bold text-slate-900">Zepaste Fleet Garage & Chauffeur Master</h2>
+            <h2 id="fleet-tab-title" class="text-base font-bold text-slate-900">Anvion Labs Fleet Garage & Chauffeur Master</h2>
             <p id="fleet-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Manage luxury & EV vehicles, daily rates, chauffeur contacts, and availability</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -971,7 +975,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
-                <span class="ml-2 text-[11px] font-mono text-slate-400">zepaste-dispatch-stream</span>
+                <span class="ml-2 text-[11px] font-mono text-slate-400">anvion-labs-dispatch-stream</span>
               </div>
               <span class="text-[10px] font-mono text-slate-500">live stdout</span>
             </div>
@@ -1112,7 +1116,7 @@
             </div>
             <div class="grid grid-cols-2 gap-3">
               <input type="text" id="cfg-from-email" placeholder="bookings@zepaste.com" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-mono">
-              <input type="text" id="cfg-from-name" placeholder="Zepaste Fleet Concierge" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800">
+              <input type="text" id="cfg-from-name" placeholder="Anvion Labs Concierge" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800">
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
@@ -1418,9 +1422,12 @@
     <div id="pdf-quote-printable" class="relative bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-2xl shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-start justify-between border-b border-slate-200 pb-5">
         <div>
-          <img src="/zepaste-logo.png" alt="Zepaste Electric" class="h-9 w-auto object-contain mb-2">
-          <p class="text-xs font-bold text-slate-900">Zepaste Luxury & EV Fleet Concierge</p>
-          <p class="text-[11px] text-slate-500">bookings@zepaste.com • Delhi NCR | Gurugram | Jaipur | Udaipur</p>
+          <div class="inline-flex items-center gap-2 mb-2">
+            <div class="w-8 h-8 rounded-xl brand-gradient text-white font-extrabold text-xs flex items-center justify-center">AL</div>
+            <span class="text-base font-extrabold text-slate-900">Anvion Labs</span>
+          </div>
+          <p class="text-xs font-bold text-slate-900">Anvion Labs Luxury & EV Fleet Concierge</p>
+          <p class="text-[11px] text-slate-500">anvion.lab@gmail.com • Delhi NCR | Gurugram | Jaipur | Udaipur</p>
         </div>
         <div class="text-right">
           <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Proforma Quotation</span>
@@ -1503,7 +1510,7 @@
           </div>
           <div>
             <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
-              <span>Zepaste AI Concierge</span>
+              <span>Anvion Labs AI Concierge</span>
               <span class="w-1.5 h-1.5 rounded-full bg-zepgreen-400 animate-pulse"></span>
             </h4>
             <p class="text-[10px] text-slate-300">Live CRM Assistant • Leads, Fleet & Tasks</p>
@@ -1521,7 +1528,7 @@
             <i data-lucide="sparkles" class="w-3 h-3"></i>
           </div>
           <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-xs space-y-1.5">
-            <p class="font-semibold text-slate-900">Hello! I'm your Zepaste CRM Assistant.</p>
+            <p class="font-semibold text-slate-900">Hello! I'm your Anvion Labs CRM Assistant.</p>
             <p class="text-[11px] text-slate-600 leading-relaxed">Ask me about pipeline revenue, top deals, available fleet vehicles, pending tasks, or say <strong>"Add task: Call Rahul"</strong>.</p>
           </div>
         </div>
@@ -1683,7 +1690,7 @@
         const ftSub = document.getElementById('fleet-tab-subtitle');
         const ftBtn = document.getElementById('fleet-add-btn');
         const ftCat = document.getElementById('fleet-new-cat');
-        if (ftTitle) ftTitle.innerText = activeIndustry === 'zepaste_ev' ? 'Zepaste Fleet Garage & Chauffeur Master' : `${p.name} — ${p.assetTabName}`;
+        if (ftTitle) ftTitle.innerText = activeIndustry === 'zepaste_ev' ? 'Anvion Labs Fleet Garage & Chauffeur Master' : `${p.name} — ${p.assetTabName}`;
         if (ftSub) ftSub.innerText = p.subtitle || '';
         if (ftBtn) ftBtn.innerText = activeIndustry === 'zepaste_ev' ? '+ Add Vehicle' : '+ Add Item';
         if (ftCat) ftCat.innerHTML = p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -2802,7 +2809,7 @@
 
     async function deleteCurrentLead() {
       if (!currentDrawerLeadId) return;
-      if (!confirm('Delete this lead permanently from Zepaste CRM?')) return;
+      if (!confirm('Delete this lead permanently from Anvion Labs CRM?')) return;
       await fetch(`/api/leads/${currentDrawerLeadId}`, { method: 'DELETE' });
       closeLeadDrawer();
       showToast('Lead deleted', 'info');
@@ -2867,7 +2874,7 @@
       const data = await res.json();
       if (!res.ok) return showToast(data.error, 'error');
       closeAddLeadModal();
-      showToast(editingLeadId ? 'Lead updated!' : 'Lead added to Zepaste CRM', 'success');
+      showToast(editingLeadId ? 'Lead updated!' : 'Lead added to Anvion Labs CRM', 'success');
       await refreshAllData();
       if (editingLeadId && currentDrawerLeadId === editingLeadId) openLeadDrawer(editingLeadId);
     }
@@ -3501,7 +3508,7 @@
       box.insertAdjacentHTML('beforeend', `
         <div id="${typingId}" class="flex items-center gap-2 text-[11px] text-slate-400 italic pl-1">
           <span class="w-2 h-2 rounded-full bg-zepgreen-500 animate-ping"></span>
-          <span>Zepaste AI thinking...</span>
+          <span>Anvion Labs AI thinking...</span>
         </div>
       `);
       box.scrollTop = box.scrollHeight;
