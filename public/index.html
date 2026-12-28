@@ -415,15 +415,6 @@
             <span id="support-count-badge"
               class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
-
-          <button onclick="switchTab('receptionist')" id="tab-btn-receptionist"
-            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
-            <span class="flex items-center gap-3">
-              <i data-lucide="bot" class="w-4 h-4"></i>
-              <span>AI Receptionist</span>
-            </span>
-            <span class="text-[10px] bg-zepgreen-500/20 text-zepgreen-400 border border-zepgreen-500/30 px-2 py-0.5 rounded-full font-bold">LIVE</span>
-          </button>
         </nav>
 
         <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">System</p>
@@ -2552,7 +2543,6 @@
       finance: { title: 'Invoices, Advances & Payouts', subtitle: 'Track deal value, collected advances, pending balances & payouts' },
       docs: { title: 'Documents & Compliance Vault', subtitle: 'Verify industry-specific checklists, KYC & milestone documents' },
       support: { title: 'Support Tickets & SLA', subtitle: 'Manage customer complaints, SLA timers & resolution feedback' },
-      receptionist: { title: 'AI Receptionist CRM', subtitle: 'Voice AI agents, inbound call logs, appointments & receptionist workspace' },
       settings: { title: 'Channel Integrations', subtitle: 'Configure WhatsApp Cloud API, Twilio & SMTP email delivery' },
       team: { title: 'Admin & Team Management', subtitle: 'Manage team roles, lead ownership, and monthly revenue targets' }
     };
@@ -2812,7 +2802,7 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchInvoices(), fetchReceptionist()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchInvoices()]);
       renderNotifications();
       renderDashboardDeepAnalytics();
       renderFinanceTab();
