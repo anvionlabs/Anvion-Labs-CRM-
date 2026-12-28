@@ -2336,11 +2336,28 @@ function getReceptionistData(store) {
         businessHours: 'Mon–Sat: 09:00 AM – 07:00 PM IST',
         afterHoursMessage: `We are currently closed. Our AI Receptionist has logged your request and our team will call you back at 09:00 AM.`,
         transferNumber: '+91-98110-00000',
+        calendarProvider: 'Google Calendar',
         faqs: `Q: What are your working hours? A: Mon-Sat 9 AM to 7 PM.\nQ: How can I get a quote? A: Share your requirement and our team sends a proposal within 15 minutes.`
+      },
+      phoneNumbers: [
+        { id: `ph_${now}_1`, number: '+91-80-4568-1001', region: 'India (Bengaluru)', capability: 'Voice + SIP', assignedAgent: `${store.profile.name.split(' ')[0]} Front Desk AI`, monthlyCost: '₹499/mo', status: 'Active' },
+        { id: `ph_${now}_2`, number: '+91-22-6100-2002', region: 'India (Mumbai)', capability: 'Voice + IVR', assignedAgent: 'After-Hours & VIP Concierge', monthlyCost: '₹499/mo', status: 'Active' }
+      ],
+      restaurant: {
+        menu: [
+          { id: `mn_${now}_1`, name: 'Paneer Tikka Platter', category: 'Starters', price: 320, available: true },
+          { id: `mn_${now}_2`, name: 'Dal Makhani & Butter Naan', category: 'Main Course', price: 380, available: true },
+          { id: `mn_${now}_3`, name: 'Hyderabadi Veg Biryani', category: 'Rice & Biryani', price: 350, available: true }
+        ],
+        orders: [
+          { id: `ORD-${now.toString().slice(-4)}`, customerName: 'Rohan Kapoor', phone: '+919811002233', items: '2x Paneer Tikka Platter, 1x Dal Makhani', total: 1020, status: 'Preparing', source: 'AI Voice Order' }
+        ]
       }
     };
     writeJSON(store.receptionistFile, data);
   }
+  if (!Array.isArray(data.phoneNumbers)) data.phoneNumbers = [];
+  if (!data.restaurant) data.restaurant = { menu: [], orders: [] };
   return data;
 }
 
@@ -2464,6 +2481,103 @@ app.post('/api/receptionist/settings', (req, res) => {
   writeJSON(store.receptionistFile, data);
   logAudit('Receptionist Settings', 'Updated business hours, transfer & FAQs', store.industry);
   res.json({ success: true, settings: data.settings });
+});
+
+app.post('/api/receptionist/phone/purchase', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  const { number, region, assignedAgent } = req.body;
+  if (!number) return res.status(400).json({ error: 'Phone number required' });
+  const item = {
+    id: `ph_${Date.now()}`,
+    number,
+    region: region || 'India',
+    capability: 'Voice + SIP',
+    assignedAgent: assignedAgent || data.agents[0]?.name || 'Front Desk AI',
+    monthlyCost: '₹499/mo',
+    status: 'Active'
+  };
+  data.phoneNumbers.unshift(item);
+  writeJSON(store.receptionistFile, data);
+  logAudit('Phone Purchased', `${number} linked to ${item.assignedAgent}`, store.industry);
+  res.json({ success: true, phone: item });
+});
+
+app.delete('/api/receptionist/phone/:id', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  data.phoneNumbers = data.phoneNumbers.filter(p => p.id !== req.params.id);
+  writeJSON(store.receptionistFile, data);
+  res.json({ success: true });
+});
+
+app.post('/api/receptionist/restaurant/menu', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  const { name, category, price } = req.body;
+  if (!name) return res.status(400).json({ error: 'Item name required' });
+  const item = { id: `mn_${Date.now()}`, name, category: category || 'Main Course', price: Number(price) || 250, available: true };
+  data.restaurant.menu.unshift(item);
+  writeJSON(store.receptionistFile, data);
+  res.json({ success: true, item });
+});
+
+app.post('/api/receptionist/restaurant/orders', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  const { customerName, phone, items, total } = req.body;
+  if (!customerName || !items) return res.status(400).json({ error: 'Customer & items required' });
+  const order = {
+    id: `ORD-${Date.now().toString().slice(-4)}`,
+    customerName,
+    phone: normalizePhone(phone || ''),
+    items,
+    total: Number(total) || 500,
+    status: 'New',
+    source: 'AI Voice Order'
+  };
+  data.restaurant.orders.unshift(order);
+  writeJSON(store.receptionistFile, data);
+  res.json({ success: true, order });
+});
+
+app.put('/api/receptionist/restaurant/orders/:id', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  const ord = data.restaurant.orders.find(o => o.id === req.params.id);
+  if (!ord) return res.status(404).json({ error: 'Order not found' });
+  if (req.body.status) ord.status = req.body.status;
+  writeJSON(store.receptionistFile, data);
+  res.json({ success: true, order: ord });
+});
+
+app.post('/api/receptionist/live-test', async (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  const { message } = req.body;
+  if (!message) return res.status(400).json({ error: 'Message required' });
+  const cfg = getConfig();
+  const groqKey = cfg.groqApiKey || process.env.GROQ_API_KEY;
+  let reply = `${data.agents[0]?.greeting || 'Hello!'} Regarding "${message}", our hours are ${data.settings.businessHours}. Would you like me to book an appointment or connect you to ${data.settings.transferNumber}?`;
+  if (groqKey) {
+    try {
+      const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
+        body: JSON.stringify({
+          model: cfg.groqModel || 'llama-3.3-70b-versatile',
+          messages: [
+            { role: 'system', content: `You are ${data.agents[0]?.name || 'AI Receptionist'} for ${store.profile.name}. Hours: ${data.settings.businessHours}. FAQs: ${data.settings.faqs}. Reply in 2 concise sentences.` },
+            { role: 'user', content: message }
+          ],
+          temperature: 0.4
+        })
+      });
+      const gData = await gRes.json();
+      if (gData?.choices?.[0]?.message?.content) reply = gData.choices[0].message.content;
+    } catch (e) { }
+  }
+  res.json({ success: true, reply });
 });
 
 // Config & Test Endpoints

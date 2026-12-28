@@ -1853,10 +1853,14 @@
               class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">AI Agents</button>
             <button onclick="setReceptionistView('calls')" id="rec-nav-calls"
               class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Call Logs</button>
+            <button onclick="setReceptionistView('phone')" id="rec-nav-phone"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Phone Numbers</button>
             <button onclick="setReceptionistView('appointments')" id="rec-nav-appointments"
               class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Appointments</button>
+            <button onclick="setReceptionistView('restaurant')" id="rec-nav-restaurant"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Restaurant</button>
             <button onclick="setReceptionistView('settings')" id="rec-nav-settings"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Hours & FAQs</button>
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Hours & Billing</button>
           </div>
         </div>
 
@@ -1890,17 +1894,28 @@
               <div id="rec-overview-calls" class="space-y-2.5 text-xs"></div>
             </div>
 
-            <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs">
-              <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Simulate Inbound AI Call</h3>
-              <input type="text" id="rec-sim-name" placeholder="Caller Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-              <input type="text" id="rec-sim-phone" placeholder="Phone (+9198...)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
-              <select id="rec-sim-outcome" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold">
-                <option value="Appointment Booked">Appointment Booked</option>
-                <option value="FAQ Answered">FAQ Answered</option>
-                <option value="Message Taken">Message Taken</option>
-              </select>
-              <textarea id="rec-sim-summary" rows="2" placeholder="AI call summary..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5"></textarea>
-              <button onclick="simulateReceptionistCall()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">Log AI Call</button>
+            <div class="lg:col-span-4 space-y-4">
+              <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs">
+                <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Live AI Receptionist Test</h3>
+                <div class="flex gap-2">
+                  <input type="text" id="rec-live-q" onkeydown="if(event.key==='Enter') testLiveReceptionist()" placeholder="Ask as a caller (e.g. Are you open?)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                  <button onclick="testLiveReceptionist()" class="px-3 py-2 rounded-xl bg-slate-900 text-white font-semibold shrink-0">Test</button>
+                </div>
+                <p id="rec-live-reply" class="hidden p-2.5 rounded-xl bg-zepgreen-50 border border-zepgreen-200 text-[11px] text-zepgreen-900"></p>
+              </div>
+
+              <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs">
+                <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Simulate Inbound AI Call</h3>
+                <input type="text" id="rec-sim-name" placeholder="Caller Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <input type="text" id="rec-sim-phone" placeholder="Phone (+9198...)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
+                <select id="rec-sim-outcome" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold">
+                  <option value="Appointment Booked">Appointment Booked</option>
+                  <option value="FAQ Answered">FAQ Answered</option>
+                  <option value="Message Taken">Message Taken</option>
+                </select>
+                <textarea id="rec-sim-summary" rows="2" placeholder="AI call summary..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5"></textarea>
+                <button onclick="simulateReceptionistCall()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">Log AI Call</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1932,7 +1947,40 @@
           <div id="rec-calls-list" class="space-y-2.5 text-xs"></div>
         </div>
 
-        <!-- View 4: Appointments -->
+        <!-- View 4: Phone Numbers -->
+        <div id="rec-view-phone" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs h-fit">
+            <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Provision Virtual Number</h3>
+            <select id="rec-ph-num" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
+              <option value="+91-11-4050-8811">+91-11-4050-8811 (Delhi NCR)</option>
+              <option value="+91-80-4568-9922">+91-80-4568-9922 (Bengaluru)</option>
+              <option value="+91-22-6100-7744">+91-22-6100-7744 (Mumbai)</option>
+              <option value="+1-415-890-3321">+1-415-890-3321 (US Toll/Local)</option>
+            </select>
+            <select id="rec-ph-agent" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold"></select>
+            <button onclick="purchaseRecPhone()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+ Purchase & Link Number</button>
+          </div>
+          <div id="rec-phone-list" class="lg:col-span-8 space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- View 5: Restaurant & Kitchen Orders -->
+        <div id="rec-view-restaurant" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs h-fit">
+            <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Menu Catalog</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <input type="text" id="rec-menu-name" placeholder="Dish Name" class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+              <input type="number" id="rec-menu-price" placeholder="₹" value="299" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-mono">
+            </div>
+            <button onclick="addRecMenuItem()" class="w-full py-2 rounded-xl bg-slate-900 text-white font-semibold">+ Add Menu Item</button>
+            <div id="rec-menu-list" class="space-y-1.5 pt-2"></div>
+          </div>
+          <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs">
+            <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">AI Phone Orders & Kitchen Display</h3>
+            <div id="rec-orders-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- View 6: Appointments -->
         <div id="rec-view-appointments" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs h-fit">
             <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Book Appointment</h3>
@@ -1948,10 +1996,13 @@
           <div id="rec-apts-list" class="lg:col-span-8 space-y-2.5 text-xs"></div>
         </div>
 
-        <!-- View 5: Business Hours & FAQs -->
+        <!-- View 7: Business Hours, Calendar Sync, FAQs & Billing -->
         <div id="rec-view-settings" class="hidden bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4 text-xs">
-          <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Business Hours, Call Transfer & FAQ Knowledge Base</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <h3 class="text-sm font-bold text-slate-900">Business Hours, Calendar Sync, FAQs & Voice Plan</h3>
+            <span class="px-3 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 font-bold">Pro Voice Plan • Active (18% Used)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label class="text-[11px] font-semibold text-slate-500 block mb-1">Business Hours</label>
               <input type="text" id="rec-set-hours" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
@@ -1959,6 +2010,15 @@
             <div>
               <label class="text-[11px] font-semibold text-slate-500 block mb-1">Human Transfer Number</label>
               <input type="text" id="rec-set-transfer" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1">Calendar Sync</label>
+              <select id="rec-set-cal" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold">
+                <option value="Google Calendar">Google Calendar</option>
+                <option value="Cal.com">Cal.com</option>
+                <option value="Calendly">Calendly</option>
+                <option value="Acuity Scheduling">Acuity Scheduling</option>
+              </select>
             </div>
           </div>
           <div>
@@ -5223,7 +5283,7 @@
     // NATIVE AI RECEPTIONIST WORKSPACE (PORT 3000)
     let recData = { agents: [], calls: [], appointments: [], settings: {}, stats: {} };
     function setReceptionistView(view) {
-      ['overview', 'agents', 'calls', 'appointments', 'settings'].forEach(v => {
+      ['overview', 'agents', 'calls', 'phone', 'appointments', 'restaurant', 'settings'].forEach(v => {
         document.getElementById(`rec-view-${v}`)?.classList.toggle('hidden', v !== view);
         const btn = document.getElementById(`rec-nav-${v}`);
         if (btn) btn.className = v === view
@@ -5249,17 +5309,20 @@
       set('rec-kpi-dur', st.avgDuration || '0m 0s');
 
       const renderCallCard = c => `
-        <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="space-y-0.5 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-slate-900">${c.callerName}</span>
-              <span class="font-mono text-[11px] text-slate-500">${c.phone}</span>
-              <span class="px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 text-[10px] font-semibold">${c.outcome}</span>
+        <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-slate-900">${c.callerName}</span>
+                <span class="font-mono text-[11px] text-slate-500">${c.phone}</span>
+                <span class="px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 text-[10px] font-semibold">${c.outcome}</span>
+              </div>
+              <p class="text-[11px] text-slate-600">${c.summary}</p>
+              <p class="text-[10px] text-slate-400">Agent: ${c.agentName} • ${c.durationSec}s • Sentiment: ${c.sentiment}</p>
             </div>
-            <p class="text-[11px] text-slate-600">${c.summary}</p>
-            <p class="text-[10px] text-slate-400">Agent: ${c.agentName} • ${c.durationSec}s • Sentiment: ${c.sentiment}</p>
+            <button onclick="convertRecCallToLead('${c.callerName.replace(/'/g, "\\'")}', '${c.phone}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold shrink-0">+ Add to CRM</button>
           </div>
-          <button onclick="convertRecCallToLead('${c.callerName.replace(/'/g, "\\'")}', '${c.phone}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold shrink-0">+ Add to CRM</button>
+          <audio controls preload="none" src="/voice.mp3" class="w-full h-8"></audio>
         </div>`;
 
       const ovCalls = document.getElementById('rec-overview-calls');
@@ -5308,6 +5371,47 @@
         document.getElementById('rec-set-transfer').value = s.transferNumber || '';
         document.getElementById('rec-set-after').value = s.afterHoursMessage || '';
         document.getElementById('rec-set-faqs').value = s.faqs || '';
+        if (document.getElementById('rec-set-cal')) document.getElementById('rec-set-cal').value = s.calendarProvider || 'Google Calendar';
+      }
+
+      const phAgent = document.getElementById('rec-ph-agent');
+      if (phAgent) phAgent.innerHTML = (recData.agents || []).map(a => `<option value="${a.name}">${a.name}</option>`).join('');
+      const phList = document.getElementById('rec-phone-list');
+      if (phList) {
+        phList.innerHTML = (recData.phoneNumbers || []).map(p => `
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-mono font-bold text-slate-900">${p.number} <span class="text-[10px] font-sans px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 ml-1">${p.status}</span></p>
+              <p class="text-[11px] text-slate-500">${p.region} • Linked to: <strong>${p.assignedAgent}</strong> • ${p.monthlyCost}</p>
+            </div>
+            <button onclick="deleteRecPhone('${p.id}')" class="text-rose-600 hover:underline font-semibold">Release</button>
+          </div>`).join('') || '<p class="text-slate-400 italic">No phone numbers provisioned.</p>';
+      }
+
+      const rest = recData.restaurant || { menu: [], orders: [] };
+      const mList = document.getElementById('rec-menu-list');
+      if (mList) {
+        mList.innerHTML = (rest.menu || []).map(m => `
+          <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-200/70">
+            <span class="font-semibold text-slate-800">${m.name}</span>
+            <span class="font-mono font-bold text-zepgreen-700">₹${m.price}</span>
+          </div>`).join('');
+      }
+      const oList = document.getElementById('rec-orders-list');
+      if (oList) {
+        oList.innerHTML = (rest.orders || []).map(o => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-slate-900">${o.id} — ${o.customerName} <span class="font-mono text-zepgreen-700 ml-1">₹${o.total}</span></p>
+              <p class="text-[11px] text-slate-600">${o.items}</p>
+            </div>
+            <select onchange="updateRecOrderStatus('${o.id}', this.value)" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold">
+              <option value="New" ${o.status === 'New' ? 'selected' : ''}>New</option>
+              <option value="Preparing" ${o.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
+              <option value="Ready" ${o.status === 'Ready' ? 'selected' : ''}>Ready</option>
+              <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
+            </select>
+          </div>`).join('') || '<p class="text-slate-400 italic">No kitchen orders yet.</p>';
       }
       lucide.createIcons();
     }
@@ -5402,11 +5506,72 @@
         body: JSON.stringify({
           businessHours: document.getElementById('rec-set-hours').value,
           transferNumber: document.getElementById('rec-set-transfer').value,
+          calendarProvider: document.getElementById('rec-set-cal')?.value || 'Google Calendar',
           afterHoursMessage: document.getElementById('rec-set-after').value,
           faqs: document.getElementById('rec-set-faqs').value
         })
       });
       showToast('Voice & FAQ settings saved!', 'success');
+    }
+
+    async function testLiveReceptionist() {
+      const msg = document.getElementById('rec-live-q')?.value.trim();
+      if (!msg) return;
+      const box = document.getElementById('rec-live-reply');
+      box.classList.remove('hidden');
+      box.innerText = 'AI Receptionist thinking...';
+      const res = await fetch(`/api/receptionist/live-test?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg })
+      });
+      const data = await res.json();
+      box.innerText = data.reply || 'Ready to assist!';
+    }
+
+    async function purchaseRecPhone() {
+      const number = document.getElementById('rec-ph-num').value;
+      const assignedAgent = document.getElementById('rec-ph-agent').value;
+      const res = await fetch(`/api/receptionist/phone/purchase?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ number, region: 'India', assignedAgent })
+      });
+      if (res.ok) {
+        showToast(`${number} provisioned!`, 'success');
+        fetchReceptionist();
+      }
+    }
+
+    async function deleteRecPhone(id) {
+      await fetch(`/api/receptionist/phone/${id}?industry=${activeIndustry}`, { method: 'DELETE' });
+      fetchReceptionist();
+    }
+
+    async function addRecMenuItem() {
+      const name = document.getElementById('rec-menu-name').value.trim();
+      const price = document.getElementById('rec-menu-price').value;
+      if (!name) return showToast('Enter dish name', 'error');
+      const res = await fetch(`/api/receptionist/restaurant/menu?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, price })
+      });
+      if (res.ok) {
+        document.getElementById('rec-menu-name').value = '';
+        showToast('Menu item added!', 'success');
+        fetchReceptionist();
+      }
+    }
+
+    async function updateRecOrderStatus(id, status) {
+      await fetch(`/api/receptionist/restaurant/orders/${id}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      showToast(`Order ${id} -> ${status}`, 'success');
+      fetchReceptionist();
     }
 
     async function convertRecCallToLead(name, phone) {
