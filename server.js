@@ -76,13 +76,15 @@ function getStore(req) {
       leadsFile: LEADS_FILE,
       proposalsFile: PROPOSALS_FILE,
       tasksFile: TASKS_FILE,
-      fleetFile: FLEET_FILE
+      fleetFile: FLEET_FILE,
+      ticketsFile: path.join(DATA_DIR, 'tickets.json')
     };
   }
   const leadsFile = path.join(DATA_DIR, `ind_${key}_leads.json`);
   const proposalsFile = path.join(DATA_DIR, `ind_${key}_proposals.json`);
   const tasksFile = path.join(DATA_DIR, `ind_${key}_tasks.json`);
   const fleetFile = path.join(DATA_DIR, `ind_${key}_fleet.json`);
+  const ticketsFile = path.join(DATA_DIR, `ind_${key}_tickets.json`);
   if (!fs.existsSync(leadsFile)) {
     const seed = generateIndustrySeed(key);
     if (seed) {
@@ -92,7 +94,7 @@ function getStore(req) {
       writeJSON(fleetFile, seed.fleet);
     }
   }
-  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile };
+  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile, ticketsFile };
 }
 
 const DEFAULT_FLEET = [
@@ -1333,11 +1335,28 @@ app.post('/api/campaign/stop', (req, res) => {
 });
 
 // Leads & Companies CRUD (most recent / recently updated always at the top)
+function computeLeadScore(l) {
+  let score = 20;
+  if (l.phone) score += 15;
+  if (l.email) score += 10;
+  const val = Number(l.estimatedValue) || 0;
+  if (val >= 1000000) score += 25;
+  else if (val >= 250000) score += 15;
+  else if (val > 0) score += 8;
+  if ((l.proposalsSent || 0) > 0) score += 15;
+  if ((l.followUpsSent || 0) > 0) score += 10;
+  if (Array.isArray(l.checklist)) {
+    score += Math.min(15, l.checklist.filter(Boolean).length * 4);
+  }
+  if (l.crmStatus === 'Lost') score = Math.min(score, 15);
+  return Math.min(100, score);
+}
+
 app.get('/api/leads', (req, res) => {
   const store = getStore(req);
   const leads = readJSON(store.leadsFile, []).filter(l =>
     matchesGlobalPeriod(l.updatedAt || l.lastContacted || l.createdAt, req.query)
-  );
+  ).map(l => ({ ...l, leadScore: l.leadScore ?? computeLeadScore(l), tags: l.tags || [] }));
   leads.sort((a, b) => {
     const ta = new Date(a.updatedAt || a.lastContacted || a.createdAt || 0).getTime();
     const tb = new Date(b.updatedAt || b.lastContacted || b.createdAt || 0).getTime();
@@ -1474,7 +1493,7 @@ app.put('/api/leads/:id', (req, res) => {
   const lead = leads.find(l => l.id === req.params.id);
   if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
-  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'city', 'source', 'crmStatus', 'notes', 'priority', 'paymentStatus', 'assignedFleetId', 'assignedTo', 'lostReason', 'customData', 'checklist'];
+  const fields = ['name', 'company', 'email', 'phone', 'eventType', 'vehicleInterest', 'eventDate', 'expectedCloseDate', 'city', 'source', 'crmStatus', 'notes', 'priority', 'paymentStatus', 'assignedFleetId', 'assignedTo', 'lostReason', 'customData', 'checklist', 'tags', 'leadScore'];
   fields.forEach(f => {
     if (req.body[f] !== undefined) {
       lead[f] = f === 'phone' ? normalizePhone(req.body[f]) : (f === 'email' ? String(req.body[f]).toLowerCase() : req.body[f]);
@@ -1642,6 +1661,63 @@ app.delete('/api/tasks/:id', (req, res) => {
   const next = tasks.filter(t => t.id !== req.params.id);
   if (next.length === tasks.length) return res.status(404).json({ error: 'Task not found' });
   writeJSON(store.tasksFile, next);
+  res.json({ success: true });
+});
+
+// Support Tickets & SLA Management
+app.get('/api/tickets', (req, res) => {
+  const store = getStore(req);
+  const tickets = readJSON(store.ticketsFile, []);
+  res.json({ tickets });
+});
+
+app.post('/api/tickets', (req, res) => {
+  const store = getStore(req);
+  const { leadId, leadName, subject, priority, category, description, assignee } = req.body;
+  if (!subject) return res.status(400).json({ error: 'Ticket subject is required.' });
+  const tickets = readJSON(store.ticketsFile, []);
+  const slaHours = priority === 'High' ? 4 : (priority === 'Low' ? 48 : 24);
+  const newTicket = {
+    id: `TKT-${Date.now().toString().slice(-4)}`,
+    leadId: leadId || '',
+    leadName: leadName || 'General Customer',
+    subject,
+    category: category || 'General Support',
+    priority: priority || 'Medium',
+    status: 'Open',
+    slaHours,
+    slaDueAt: new Date(Date.now() + slaHours * 3600000).toISOString(),
+    assignee: assignee || 'Anvion Admin',
+    description: description || '',
+    feedback: '',
+    createdAt: new Date().toISOString()
+  };
+  tickets.unshift(newTicket);
+  writeJSON(store.ticketsFile, tickets);
+  logAudit('Ticket Created', `${newTicket.id}: ${subject} (${newTicket.priority} SLA ${slaHours}h)`, store.industry);
+  res.json({ success: true, ticket: newTicket });
+});
+
+app.put('/api/tickets/:id', (req, res) => {
+  const store = getStore(req);
+  const tickets = readJSON(store.ticketsFile, []);
+  const t = tickets.find(x => x.id === req.params.id);
+  if (!t) return res.status(404).json({ error: 'Ticket not found' });
+  ['status', 'priority', 'assignee', 'feedback'].forEach(f => {
+    if (req.body[f] !== undefined) t[f] = req.body[f];
+  });
+  t.updatedAt = new Date().toISOString();
+  writeJSON(store.ticketsFile, tickets);
+  logAudit('Ticket Updated', `${t.id} marked ${t.status}`, store.industry);
+  res.json({ success: true, ticket: t });
+});
+
+app.delete('/api/tickets/:id', (req, res) => {
+  const store = getStore(req);
+  const tickets = readJSON(store.ticketsFile, []);
+  const next = tickets.filter(x => x.id !== req.params.id);
+  if (next.length === tickets.length) return res.status(404).json({ error: 'Ticket not found' });
+  writeJSON(store.ticketsFile, next);
   res.json({ success: true });
 });
 

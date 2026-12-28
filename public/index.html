@@ -361,6 +361,16 @@
             <span id="docs-count-badge"
               class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
+
+          <button onclick="switchTab('support')" id="tab-btn-support"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="life-buoy" class="w-4 h-4"></i>
+              <span id="nav-support-label">Support & SLA</span>
+            </span>
+            <span id="support-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+          </button>
         </nav>
 
         <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">System</p>
@@ -1695,6 +1705,49 @@
         <div id="docs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
+      <!-- ======================================================== -->
+      <!-- TAB: SUPPORT TICKETS & SLA -->
+      <!-- ======================================================== -->
+      <div id="tab-support" class="tab-content tab-animate hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-sm font-bold text-slate-900">Create Support Ticket</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Track customer complaints, SLA deadlines & feedback</p>
+            </div>
+            <div class="space-y-3 text-xs">
+              <select id="tkt-lead" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800"></select>
+              <input type="text" id="tkt-subject" placeholder="Issue / Ticket Subject *"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800">
+              <div class="grid grid-cols-2 gap-2.5">
+                <select id="tkt-priority" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
+                  <option value="High">High (4h SLA)</option>
+                  <option value="Medium" selected>Medium (24h SLA)</option>
+                  <option value="Low">Low (48h SLA)</option>
+                </select>
+                <input type="text" id="tkt-category" placeholder="Category (Billing, Service)" value="Service"
+                  class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+              </div>
+              <textarea id="tkt-desc" rows="3" placeholder="Details or complaint description..."
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800"></textarea>
+              <button onclick="createSupportTicket()"
+                class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+ Log Support Ticket</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Active Support & SLA Queue</h2>
+                <p class="text-[11px] text-slate-500">Monitor resolution status, SLA timers & customer feedback</p>
+              </div>
+              <span id="support-open-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">0 Open</span>
+            </div>
+            <div id="support-ticket-list" class="space-y-3 max-h-[32rem] overflow-y-auto custom-scrollbar"></div>
+          </div>
+        </div>
+      </div>
+
     </main>
   </div>
 
@@ -2211,6 +2264,7 @@
       tasks: { title: 'Follow-up Task Management', subtitle: 'Track automated nudges, executive callbacks & booking confirmations' },
       finance: { title: 'Invoices, Advances & Payouts', subtitle: 'Track deal value, collected advances, pending balances & payouts' },
       docs: { title: 'Documents & Compliance Vault', subtitle: 'Verify industry-specific checklists, KYC & milestone documents' },
+      support: { title: 'Support Tickets & SLA', subtitle: 'Manage customer complaints, SLA timers & resolution feedback' },
       settings: { title: 'Channel Integrations', subtitle: 'Configure WhatsApp Cloud API, Twilio & SMTP email delivery' },
       team: { title: 'Admin & Team Management', subtitle: 'Manage team roles, lead ownership, and monthly revenue targets' }
     };
@@ -2360,25 +2414,12 @@
         PAGE_HEADERS.docs.title = sbMeta.docsTitle;
         PAGE_HEADERS.docs.subtitle = sbMeta.docsSub;
 
-        const FLEET_ICONS = {
-          zepaste_ev: 'car-front',
-          loan_dsa: 'landmark',
-          logistics: 'truck',
-          solar: 'sun',
-          manufacturing: 'factory',
-          real_estate: 'home',
-          coaching: 'graduation-cap',
-          travel: 'plane',
-          recruitment: 'briefcase',
-          automobile: 'car',
-          insurance: 'shield',
-          distributor: 'package'
-        };
         const iconWrap = document.getElementById('nav-fleet-icon-wrap');
         if (iconWrap) {
-          iconWrap.innerHTML = `<i data-lucide="${FLEET_ICONS[activeIndustry] || 'car-front'}" class="w-4 h-4"></i>`;
+          iconWrap.innerHTML = `<i data-lucide="${p.icon || 'car-front'}" class="w-4 h-4"></i>`;
           lucide.createIcons();
         }
+        renderIndustryModulesBanner(p);
         const newCat = document.getElementById('new-lead-event');
         if (newCat) {
           newCat.innerHTML = p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -2423,7 +2464,7 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets()]);
       renderNotifications();
       renderDashboardDeepAnalytics();
       renderFinanceTab();
@@ -3360,6 +3401,20 @@
         }
         extrasEl.innerHTML = `
           ${conflictBanner}
+          <div class="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-0.5">Lead Score</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${(lead.leadScore || 0) >= 70 ? 'bg-zepgreen-100 text-zepgreen-800' : 'bg-amber-100 text-amber-800'}">${lead.leadScore ?? 50} / 100</span>
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-0.5">Expected Close</label>
+              <input type="date" value="${lead.expectedCloseDate || ''}" onchange="updateLeadMetaField('expectedCloseDate', this.value)" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-0.5 text-[11px] text-slate-800">
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-0.5">Tags (comma)</label>
+              <input type="text" value="${(lead.tags || []).join(', ').replace(/"/g, '&quot;')}" onchange="updateLeadMetaField('tags', this.value.split(',').map(s=>s.trim()).filter(Boolean))" placeholder="VIP, Hot..." class="w-full bg-white border border-slate-200 rounded-lg px-2 py-0.5 text-[11px] text-slate-800">
+            </div>
+          </div>
           <div class="grid grid-cols-3 gap-2">${fieldsHtml}</div>
           <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">${curProfile.checklistTitle || 'Workflow Checklist'}</span>
@@ -4588,6 +4643,127 @@
         lead.checklist = checklist;
         renderDocsTab();
       }
+    }
+
+    function renderIndustryModulesBanner(profile) {
+      let el = document.getElementById('dashboard-special-modules');
+      if (!el) {
+        const dash = document.getElementById('tab-dashboard');
+        if (!dash || !dash.children[0]) return;
+        el = document.createElement('div');
+        el.id = 'dashboard-special-modules';
+        dash.children[0].insertAdjacentElement('afterend', el);
+      }
+      const mods = profile?.specialModules || [];
+      if (!mods.length) { el.innerHTML = ''; return; }
+      el.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3';
+      el.innerHTML = mods.map((m, i) => `
+        <div class="bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-card flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-zepgreen-50 text-zepgreen-700 flex items-center justify-center shrink-0 font-mono text-[11px] font-bold">${i + 1}</div>
+          <span class="text-xs font-semibold text-slate-800 leading-snug">${m}</span>
+        </div>`).join('');
+    }
+
+    async function updateLeadMetaField(key, value) {
+      if (!currentDrawerLeadId) return;
+      await fetch(`/api/leads/${currentDrawerLeadId}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [key]: value })
+      });
+      showToast('Lead details updated', 'success');
+      fetchLeads();
+    }
+
+    // SUPPORT TICKETS & SLA
+    let allTickets = [];
+    async function fetchTickets() {
+      try {
+        const res = await fetch(`/api/tickets?industry=${activeIndustry}`);
+        const data = await res.json();
+        allTickets = data.tickets || [];
+        renderSupportTab();
+      } catch (e) { }
+    }
+
+    function renderSupportTab() {
+      const sel = document.getElementById('tkt-lead');
+      if (sel) {
+        sel.innerHTML = `<option value="">General Customer</option>` +
+          (allLeads || []).map(l => `<option value="${l.id}">${l.name} (${l.company || 'Private'})</option>`).join('');
+      }
+      const badge = document.getElementById('support-count-badge');
+      const openCount = allTickets.filter(t => t.status !== 'Resolved').length;
+      if (badge) badge.innerText = openCount;
+      const pill = document.getElementById('support-open-pill');
+      if (pill) pill.innerText = `${openCount} Open`;
+
+      const list = document.getElementById('support-ticket-list');
+      if (!list) return;
+      list.innerHTML = allTickets.length ? allTickets.map(t => {
+        const priCls = t.priority === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' : (t.priority === 'Low' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+        return `
+          <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-[11px] font-bold text-slate-900">${t.id}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${priCls}">${t.priority} • SLA ${t.slaHours}h</span>
+                <span class="text-[10px] text-slate-500">${t.category}</span>
+              </div>
+              <p class="text-xs font-bold text-slate-900">${t.subject}</p>
+              <p class="text-[11px] text-slate-500">${t.leadName}${t.description ? ' — ' + t.description : ''}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <select onchange="updateTicketStatus('${t.id}', this.value)" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800">
+                <option value="Open" ${t.status === 'Open' ? 'selected' : ''}>Open</option>
+                <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+              </select>
+              <button onclick="deleteTicket('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>`;
+      }).join('') : '<p class="text-xs text-slate-400 italic py-6 text-center">No support tickets logged yet.</p>';
+      lucide.createIcons();
+    }
+
+    async function createSupportTicket() {
+      const subject = document.getElementById('tkt-subject').value.trim();
+      if (!subject) return showToast('Enter ticket subject', 'error');
+      const leadId = document.getElementById('tkt-lead').value;
+      const lead = allLeads.find(l => l.id === leadId);
+      const res = await fetch(`/api/tickets?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          leadId,
+          leadName: lead ? lead.name : 'General Customer',
+          subject,
+          priority: document.getElementById('tkt-priority').value,
+          category: document.getElementById('tkt-category').value.trim(),
+          description: document.getElementById('tkt-desc').value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById('tkt-subject').value = '';
+        document.getElementById('tkt-desc').value = '';
+        showToast('Support ticket created!', 'success');
+        fetchTickets();
+      }
+    }
+
+    async function updateTicketStatus(id, status) {
+      await fetch(`/api/tickets/${id}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      showToast(`Ticket marked ${status}`, 'success');
+      fetchTickets();
+    }
+
+    async function deleteTicket(id) {
+      await fetch(`/api/tickets/${id}?industry=${activeIndustry}`, { method: 'DELETE' });
+      fetchTickets();
     }
 
     // THEME TOGGLE (LIGHT / DARK)

@@ -1,6 +1,7 @@
 const INDUSTRY_PROFILES = {
   zepaste_ev: {
     id: 'zepaste_ev',
+    icon: 'car-front',
     name: 'Anvion Labs EV & Fleet',
     subtitle: 'Luxury Weddings • Executive Travel • VIP Events',
     heroBadge: 'Anvion Labs Multi-Industry CRM OS',
@@ -9,7 +10,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Fleet Garage',
     scheduleLabel: 'Event Schedule',
     wonLabel: 'Confirmed Bookings',
-    stages: ['New Inquiry', 'Proposal Sent', 'Follow-up 1', 'Follow-up 2', 'Negotiation', 'Booked / Won'],
+    stages: ['Enquiry', 'Fleet requirement', 'Demo/trial', 'Quote', 'Agreement', 'Delivery', 'Service'],
+    specialModules: [
+      'Vehicle & battery master, VIN, allocation',
+      'Driver KYC, licence expiry, rental/lease billing',
+      'GPS/telematics, charging logs, battery health',
+      'Service schedule, breakdown tickets, downtime report'
+    ],
     categories: ['Wedding', 'Corporate Travel', 'Corporate Event', 'Other Event'],
     customFields: [
       { key: 'pickupCity', label: 'Pickup Hub / Venue' },
@@ -23,6 +30,7 @@ const INDUSTRY_PROFILES = {
   },
   loan_dsa: {
     id: 'loan_dsa',
+    icon: 'landmark',
     name: 'Loan & Financial Consultancy (DSA)',
     subtitle: 'Personal • Business • Home • LAP • Car Loans',
     heroBadge: 'DSA Loan Origination & Payout CRM',
@@ -31,7 +39,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Bank & NBFCs',
     scheduleLabel: 'Disbursement Schedule',
     wonLabel: 'Disbursed Volume',
-    stages: ['New Lead', 'Docs Pending', 'Bank Login', 'Under Processing', 'Sanctioned', 'Disbursed'],
+    stages: ['Lead', 'Eligibility', 'Documents', 'Bank login', 'Sanction', 'Disbursement', 'Payout'],
+    specialModules: [
+      'Eligibility, FOIR & EMI calculator',
+      'Lender-wise policy & application status',
+      'Document checklist per loan type',
+      'Sub-DSA management, commission & payout reconciliation'
+    ],
     categories: ['Personal Loan', 'Business Loan', 'Home Loan', 'Loan Against Property', 'Car Loan'],
     customFields: [
       { key: 'bankName', label: 'Selected Bank / NBFC' },
@@ -45,6 +59,7 @@ const INDUSTRY_PROFILES = {
   },
   logistics: {
     id: 'logistics',
+    icon: 'truck',
     name: 'Logistics & Transportation',
     subtitle: 'Bulk Haulage • Last-Mile • Regional Freight',
     heroBadge: 'Freight & Fleet Operations CRM',
@@ -53,7 +68,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Fleet & Routes',
     scheduleLabel: 'Dispatch Schedule',
     wonLabel: 'Delivered Freight',
-    stages: ['Freight Inquiry', 'Route Quote', 'Rate Negotiation', 'Truck Assigned', 'In Transit', 'Delivered'],
+    stages: ['Enquiry', 'Rate quote', 'Booking', 'Dispatch', 'In transit', 'POD', 'Invoice'],
+    specialModules: [
+      'Rate cards, LR/consignment, e-way bill',
+      'Vehicle & driver allocation, live tracking',
+      'Proof of delivery upload, freight billing',
+      'Fuel, toll, trip expense & profit per trip'
+    ],
     categories: ['Bulk Haulage', 'Last-Mile Delivery', 'Cold Chain', 'Container Freight'],
     customFields: [
       { key: 'routeLane', label: 'Origin → Destination' },
@@ -67,6 +88,7 @@ const INDUSTRY_PROFILES = {
   },
   solar: {
     id: 'solar',
+    icon: 'sun',
     name: 'Solar Installation & EPC',
     subtitle: 'Rooftop Solar • Commercial EPC • Net Metering',
     heroBadge: 'Solar EPC & Subsidy Pipeline CRM',
@@ -75,7 +97,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Solar Kits & Panels',
     scheduleLabel: 'Survey & Install Schedule',
     wonLabel: 'Installed Capacity Value',
-    stages: ['New Inquiry', 'Site Survey', 'kW Quote Sent', 'Subsidy / Loan', 'Installation', 'Net Metered'],
+    stages: ['Lead', 'Site survey', 'Design', 'Proposal', 'Order', 'Approvals', 'Installation', 'Commissioning', 'AMC'],
+    specialModules: [
+      'Survey app with photos, system size & ROI calculator',
+      'BOQ, material stock, vendor purchase',
+      'Subsidy & net-metering document tracking',
+      'Project milestones, warranty & AMC'
+    ],
     categories: ['Residential Rooftop', 'Commercial Solar', 'Industrial EPC', 'Solar Water Pump'],
     customFields: [
       { key: 'systemKw', label: 'System Size (kW)' },
@@ -89,6 +117,7 @@ const INDUSTRY_PROFILES = {
   },
   manufacturing: {
     id: 'manufacturing',
+    icon: 'factory',
     name: 'Small & Medium Manufacturers',
     subtitle: 'B2B RFQs • Samples • MOQ & Production',
     heroBadge: 'B2B Manufacturing & RFQ CRM',
@@ -97,7 +126,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Product Catalog',
     scheduleLabel: 'Dispatch Schedule',
     wonLabel: 'Dispatched PO Value',
-    stages: ['RFQ Received', 'Sample Sent', 'Costing / MOQ', 'PO Confirmed', 'In Production', 'Dispatched'],
+    stages: ['RFQ', 'Sample', 'Quote', 'Purchase order', 'Production', 'Dispatch', 'Payment'],
+    specialModules: [
+      'Product catalogue, price lists, BOM',
+      'Job cards, production status, quality check',
+      'Raw material & finished stock',
+      'Dealer orders, outstanding & reorder alerts'
+    ],
     categories: ['Bulk OEM Order', 'Custom Fabrication', 'Packaging Supply', 'Machinery Parts'],
     customFields: [
       { key: 'moqQty', label: 'MOQ / Order Qty' },
@@ -111,6 +146,7 @@ const INDUSTRY_PROFILES = {
   },
   real_estate: {
     id: 'real_estate',
+    icon: 'home',
     name: 'Real Estate & Builders',
     subtitle: 'Residential • Commercial • Plots • Site Visits',
     heroBadge: 'Real Estate Sales & Site Visit CRM',
@@ -119,7 +155,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Properties & Units',
     scheduleLabel: 'Site Visit Schedule',
     wonLabel: 'Registered Sales',
-    stages: ['New Enquiry', 'Site Visit Booked', 'Visit Done', 'Negotiation', 'Token Paid', 'Registered'],
+    stages: ['Lead', 'Site visit', 'Negotiation', 'Booking', 'Agreement', 'Payments', 'Possession'],
+    specialModules: [
+      'Project, tower, unit inventory map',
+      'Site visit scheduling, unit hold/block',
+      'Construction-linked payment plan & demand letters',
+      'Broker commission, RERA details'
+    ],
     categories: ['Residential Flat', 'Commercial Office', 'Villa / Plot', 'Retail Shop'],
     customFields: [
       { key: 'unitNo', label: 'Unit / Plot No.' },
@@ -133,6 +175,7 @@ const INDUSTRY_PROFILES = {
   },
   coaching: {
     id: 'coaching',
+    icon: 'graduation-cap',
     name: 'Coaching Institutes',
     subtitle: 'JEE • NEET • UPSC • IELTS • Study Abroad',
     heroBadge: 'Student Admission & Fee CRM',
@@ -141,7 +184,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Courses & Batches',
     scheduleLabel: 'Demo Class Schedule',
     wonLabel: 'Enrolled Fee Value',
-    stages: ['Enquiry', 'Demo Class', 'Counselling', 'Fee Pending', 'Enrolled', 'Batch Active'],
+    stages: ['Enquiry', 'Counselling', 'Demo class', 'Admission', 'Fees', 'Batch', 'Result'],
+    specialModules: [
+      'Course, batch & timetable',
+      'Fee instalments & due reminders',
+      'Attendance, test scores, parent updates',
+      'Student/parent portal'
+    ],
     categories: ['JEE / NEET', 'UPSC / State PSC', 'IELTS / Study Abroad', 'Foundation Batch'],
     customFields: [
       { key: 'targetExam', label: 'Target Exam / Intake' },
@@ -155,6 +204,7 @@ const INDUSTRY_PROFILES = {
   },
   travel: {
     id: 'travel',
+    icon: 'plane',
     name: 'Travel & Tour Agencies',
     subtitle: 'Domestic • International • Visa • Packages',
     heroBadge: 'Tour & Itinerary Automation CRM',
@@ -163,7 +213,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Tour Packages',
     scheduleLabel: 'Departure Schedule',
     wonLabel: 'Confirmed Bookings',
-    stages: ['Trip Enquiry', 'Itinerary Sent', 'Hotel / Visa', 'Token Paid', 'Confirmed', 'Completed'],
+    stages: ['Enquiry', 'Itinerary', 'Quote', 'Booking', 'Payment', 'Trip', 'Feedback'],
+    specialModules: [
+      'Itinerary & package builder',
+      'Flight, hotel, cab vendor bookings',
+      'Passport/visa checklist, travel date reminders',
+      'Booking-wise margin, repeat offers'
+    ],
     categories: ['International Tour', 'Domestic Holiday', 'Corporate Offsite', 'Visa & Flights'],
     customFields: [
       { key: 'paxCount', label: 'Travelers (Pax)' },
@@ -177,6 +233,7 @@ const INDUSTRY_PROFILES = {
   },
   recruitment: {
     id: 'recruitment',
+    icon: 'briefcase',
     name: 'Recruitment & Staffing',
     subtitle: 'IT Hiring • Bulk Staffing • Overseas',
     heroBadge: 'Talent Pipeline & Placement CRM',
@@ -185,7 +242,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Open Job Roles',
     scheduleLabel: 'Interview Schedule',
     wonLabel: 'Placement Billing',
-    stages: ['Sourced', 'Screened', 'Shortlisted', 'Interview', 'Offered', 'Joined'],
+    stages: ['Client requirement', 'Sourcing', 'Screening', 'Interview', 'Offer', 'Joining', 'Invoice'],
+    specialModules: [
+      'Candidate database, resume parsing, job matching',
+      'Client & candidate dual pipelines',
+      'Interview scheduling',
+      'Placement fee, replacement period, contract timesheets'
+    ],
     categories: ['IT & Tech Hiring', 'Bulk / Non-IT', 'Executive Search', 'Overseas Placement'],
     customFields: [
       { key: 'experienceYrs', label: 'Experience (Years)' },
@@ -199,6 +262,7 @@ const INDUSTRY_PROFILES = {
   },
   automobile: {
     id: 'automobile',
+    icon: 'car',
     name: 'Automobile Dealerships',
     subtitle: 'Showrooms • Used Cars • 2W / EV Dealers',
     heroBadge: 'Showroom & Test-Drive CRM',
@@ -207,7 +271,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Showroom Inventory',
     scheduleLabel: 'Test Drive & Delivery',
     wonLabel: 'Delivered Vehicles',
-    stages: ['Walk-in / Lead', 'Test Drive', 'Finance / EMI', 'Booking Paid', 'PDI / RTO', 'Delivered'],
+    stages: ['Enquiry', 'Test drive', 'Quote', 'Finance', 'Booking', 'Delivery', 'Service'],
+    specialModules: [
+      'Vehicle stock & variant pricing',
+      'Test drive booking, exchange valuation',
+      'Loan & insurance tie-up, RTO tracking',
+      'Service reminders, job cards'
+    ],
     categories: ['New Car / SUV', 'Pre-Owned Car', 'EV Two-Wheeler', 'Commercial Vehicle'],
     customFields: [
       { key: 'variantColor', label: 'Variant & Color' },
@@ -221,6 +291,7 @@ const INDUSTRY_PROFILES = {
   },
   insurance: {
     id: 'insurance',
+    icon: 'shield',
     name: 'Insurance Agencies & POSP',
     subtitle: 'Health • Motor • Term • Policy Renewals',
     heroBadge: 'Policy Sales & Renewal CRM',
@@ -229,7 +300,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'Policy Plans',
     scheduleLabel: 'Renewal Schedule',
     wonLabel: 'Premium Collected',
-    stages: ['Lead', 'Quote Shared', 'KYC / Medical', 'Policy Issued', 'Renewal Due', 'Renewed'],
+    stages: ['Lead', 'Need analysis', 'Quote', 'Proposal', 'KYC', 'Policy issued', 'Renewal', 'Claim'],
+    specialModules: [
+      'Policy register, insurer-wise products',
+      'Renewal reminders & lapsed policy campaigns',
+      'Claim tracking',
+      'POSP onboarding, training records, commission'
+    ],
     categories: ['Health Insurance', 'Motor Insurance', 'Term Life', 'Commercial / Fire'],
     customFields: [
       { key: 'sumInsured', label: 'Sum Insured (₹)' },
@@ -243,6 +320,7 @@ const INDUSTRY_PROFILES = {
   },
   distributor: {
     id: 'distributor',
+    icon: 'boxes',
     name: 'Distributors & Wholesalers',
     subtitle: 'FMCG • Pharma • Electrical • Hardware',
     heroBadge: 'Retailer & Wholesale Order CRM',
@@ -251,7 +329,13 @@ const INDUSTRY_PROFILES = {
     assetTabName: 'SKU & Stock Catalog',
     scheduleLabel: 'Delivery & Collection',
     wonLabel: 'Collected Orders',
-    stages: ['Retailer Lead', 'Catalog Shared', 'Order Placed', 'Credit Check', 'Dispatched', 'Payment Due'],
+    stages: ['Retailer onboarding', 'Order', 'Credit check', 'Picking', 'Delivery', 'Collection'],
+    specialModules: [
+      'Field sales app, beat plan, GPS check-in',
+      'Stock, batch/expiry, multiple godowns',
+      'Schemes, discounts, credit limit',
+      'Returns, outstanding ageing, collections'
+    ],
     categories: ['FMCG Wholesale', 'Pharma Supply', 'Electrical & Cables', 'Hardware & Tools'],
     customFields: [
       { key: 'beatRoute', label: 'Territory / Beat' },
