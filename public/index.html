@@ -415,16 +415,6 @@
             <span id="support-count-badge"
               class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
-
-          <button onclick="switchTab('calls')" id="tab-btn-calls"
-            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
-            <span class="flex items-center gap-3">
-              <i data-lucide="phone-call" class="w-4 h-4"></i>
-              <span>Calling & Dialer</span>
-            </span>
-            <span id="calls-count-badge"
-              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
-          </button>
         </nav>
 
         <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">System</p>
@@ -1621,51 +1611,6 @@
             </div>
           </div>
 
-          <!-- Provider-Independent Telephony & TRAI Compliance -->
-          <div class="lg:col-span-2 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                  <i data-lucide="phone-call" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h2 class="text-sm font-bold text-slate-900">Telephony & TRAI Compliance (Provider-Independent)</h2>
-                  <p class="text-[11px] text-slate-500">Connect Exotel, Ozonetel, Twilio, Knowlarity or Sandbox + enforce TRAI DND & calling hours</p>
-                </div>
-              </div>
-              <span class="text-[11px] bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-full border border-amber-200 font-semibold">Voice API</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <select id="cfg-tel-provider" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold text-slate-800">
-                <option value="sandbox">Simulated / Sandbox</option>
-                <option value="exotel">Exotel (India)</option>
-                <option value="ozonetel">Ozonetel (India)</option>
-                <option value="knowlarity">Knowlarity (India)</option>
-                <option value="twilio">Twilio Voice</option>
-              </select>
-              <input type="text" id="cfg-tel-callerid" placeholder="Virtual Caller ID (+91-80-...)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-mono">
-              <input type="text" id="cfg-tel-apikey" placeholder="Telephony API Key / SID" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-mono">
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs items-center">
-              <div>
-                <label class="text-[10px] font-semibold text-slate-400 block mb-1">TRAI Start (IST)</label>
-                <input type="time" id="cfg-tel-start" value="09:00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
-              </div>
-              <div>
-                <label class="text-[10px] font-semibold text-slate-400 block mb-1">TRAI End (IST)</label>
-                <input type="time" id="cfg-tel-end" value="21:00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
-              </div>
-              <label class="flex items-center gap-2 pt-4 cursor-pointer">
-                <input type="checkbox" id="cfg-tel-dnd" checked class="accent-zepgreen-600 w-4 h-4">
-                <span class="font-medium text-slate-700">Enforce DND Check</span>
-              </label>
-              <label class="flex items-center gap-2 pt-4 cursor-pointer">
-                <input type="checkbox" id="cfg-tel-notice" checked class="accent-zepgreen-600 w-4 h-4">
-                <span class="font-medium text-slate-700">Play Recording Notice</span>
-              </label>
-            </div>
-          </div>
-
         </div>
 
         <div class="flex justify-end">
@@ -1876,158 +1821,6 @@
         </div>
       </div>
 
-      <!-- ======================================================== -->
-      <!-- TAB: CALLING & DIALER (OUTBOUND, INBOUND IVR, AI, TRAI) -->
-      <!-- ======================================================== -->
-      <div id="tab-calls" class="tab-content tab-animate hidden space-y-5">
-        <!-- Caller Pop-up Banner (shown on Inbound Call) -->
-        <div id="inbound-caller-popup" class="hidden bg-slate-900 text-white rounded-2xl p-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-zepgreen-500 text-white flex items-center justify-center animate-pulse">
-              <i data-lucide="phone-incoming" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p id="popup-caller-title" class="text-sm font-bold">Incoming Call</p>
-              <p id="popup-caller-sub" class="text-xs text-slate-300">History & IVR Routing</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="popup-open-lead-btn" class="hidden px-3 py-1.5 rounded-lg bg-zepgreen-500 hover:bg-zepgreen-600 text-white text-xs font-semibold">Open Lead 360</button>
-            <button onclick="document.getElementById('inbound-caller-popup').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs">Dismiss</button>
-          </div>
-        </div>
-
-        <!-- Calling KPIs -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
-            <span class="text-[11px] font-semibold text-slate-500">Total Logged Calls</span>
-            <p id="call-kpi-total" class="text-xl font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
-          </div>
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
-            <span class="text-[11px] font-semibold text-slate-500">Outbound / Inbound</span>
-            <p id="call-kpi-split" class="text-xl font-extrabold text-sky-700 mt-1 tabular-nums">0 / 0</p>
-          </div>
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
-            <span class="text-[11px] font-semibold text-slate-500">Missed (Auto-WA Sent)</span>
-            <p id="call-kpi-missed" class="text-xl font-extrabold text-rose-600 mt-1 tabular-nums">0</p>
-          </div>
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
-            <span class="text-[11px] font-semibold text-slate-500">Avg. Call Duration</span>
-            <p id="call-kpi-dur" class="text-xl font-extrabold text-zepgreen-700 mt-1 tabular-nums">0s</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left: Outbound Dialer & Inbound IVR -->
-          <div class="lg:col-span-4 space-y-5">
-            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h2 class="text-sm font-bold text-slate-900">Outbound Click-to-Call</h2>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">TRAI Guarded</span>
-              </div>
-              <select id="dial-lead" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"></select>
-              <input type="text" id="dial-phone" placeholder="Or manual phone (+9198...)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
-              <div class="grid grid-cols-2 gap-2">
-                <select id="dial-agent" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-800"></select>
-                <select id="dial-disposition" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-800">
-                  <option value="Connected - Interested">Connected - Interested</option>
-                  <option value="Callback Requested">Callback Requested</option>
-                  <option value="No Answer">No Answer (Retry)</option>
-                  <option value="Busy">Busy</option>
-                  <option value="Not Interested">Not Interested</option>
-                </select>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <input type="number" id="dial-duration" placeholder="Duration (sec)" value="135" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
-                <input type="date" id="dial-callback" title="Schedule Callback" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
-              </div>
-              <textarea id="dial-notes" rows="2" placeholder="Call notes / transcript snippet..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5"></textarea>
-              <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
-                <input type="checkbox" id="dial-bypass" class="accent-zepgreen-600">
-                <span>Sandbox Test (Bypass IST 9am-9pm window)</span>
-              </label>
-              <button onclick="placeOutboundCall()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">Place & Log Outbound Call</button>
-            </div>
-
-            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs">
-              <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Inbound IVR & Missed-Call Auto-WA</h2>
-              <input type="text" id="inb-phone" placeholder="Caller phone (+91...)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
-              <div class="grid grid-cols-2 gap-2">
-                <select id="inb-ivr" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
-                  <option value="1">IVR 1: Sales Desk</option>
-                  <option value="2">IVR 2: Support & SLA</option>
-                  <option value="3">IVR 3: Billing & Accounts</option>
-                </select>
-                <select id="inb-status" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
-                  <option value="Answered">Answered</option>
-                  <option value="Missed">Missed (Auto WhatsApp)</option>
-                </select>
-              </div>
-              <button onclick="simulateInboundCall()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">Receive / Test Inbound Call</button>
-            </div>
-          </div>
-
-          <!-- Right: Call Logs & Agent Report -->
-          <div class="lg:col-span-8 space-y-5">
-            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                  <h2 class="text-sm font-bold text-slate-900">Call Logs, Recordings & AI Summaries</h2>
-                  <p class="text-[11px] text-slate-500">All inbound & outbound calls auto-logged to Customer 360 timeline</p>
-                </div>
-              </div>
-              <div id="calls-log-list" class="space-y-3 max-h-[28rem] overflow-y-auto custom-scrollbar"></div>
-            </div>
-
-            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3">
-              <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Agent-wise Calling Report</h2>
-              <div id="calls-agent-report" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
-            </div>
-
-            <!-- AI Voice Receptionist (LiveKit + Realtime Agent) -->
-            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-4 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div>
-                  <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="bot" class="w-4 h-4 text-zepgreen-600"></i>
-                    <span>AI Voice Receptionist (24/7 Auto-Answer & FAQ)</span>
-                  </h2>
-                  <p class="text-[11px] text-slate-500">Powered by AIReceptionist LiveKit engine • Auto-logs calls, FAQs & callbacks to CRM</p>
-                </div>
-                <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Webhook: /api/receptionist/webhook</span>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="space-y-2.5">
-                  <div class="grid grid-cols-2 gap-2">
-                    <select id="air-voice" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
-                      <option value="coral">Voice: Coral (Warm)</option>
-                      <option value="alloy">Voice: Alloy</option>
-                      <option value="sage">Voice: Sage</option>
-                      <option value="shimmer">Voice: Shimmer</option>
-                      <option value="marin">Voice: Marin</option>
-                    </select>
-                    <input type="text" id="air-transfer" placeholder="Transfer Phone (+91...)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
-                  </div>
-                  <input type="text" id="air-hours" placeholder="Business Hours (e.g. Mon-Sat 9AM-9PM)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                  <textarea id="air-greeting" rows="2" placeholder="AI Receptionist Greeting..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5"></textarea>
-                  <textarea id="air-faqs" rows="2" placeholder="Business FAQs / Services..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5"></textarea>
-                  <button onclick="saveReceptionistConfig()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition">Save AI Receptionist Config</button>
-                </div>
-
-                <div class="space-y-2.5 bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4">
-                  <h3 class="font-bold text-slate-900">Test AI Voice Receptionist Call</h3>
-                  <input type="text" id="air-test-phone" placeholder="Caller Phone (+9198...)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 font-mono">
-                  <textarea id="air-test-query" rows="3" placeholder="What is the caller asking? (e.g. What are your charges and availability for tomorrow?)" class="w-full bg-white border border-slate-200 rounded-xl p-2.5"></textarea>
-                  <button onclick="simulateReceptionistCall()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">Simulate AI Receptionist Call</button>
-                  <div id="air-sim-output" class="hidden p-3 rounded-xl bg-white border border-zepgreen-200 text-[11px] text-slate-700"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
     </main>
   </div>
 
@@ -2133,11 +1926,6 @@
               <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
               <span>WA</span>
             </a>
-            <button onclick="quickCallCurrentLead()"
-              class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold flex items-center gap-1.5 shadow-sm transition">
-              <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
-              <span>Call</span>
-            </button>
           </div>
         </div>
 
@@ -2811,7 +2599,7 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchCalls(), fetchInvoices(), fetchReceptionistConfig()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchInvoices()]);
       renderNotifications();
       renderDashboardDeepAnalytics();
       renderFinanceTab();
@@ -5129,159 +4917,6 @@
       fetchTickets();
     }
 
-    // CALLING & DIALER MODULE
-    let allCalls = [];
-    async function fetchCalls() {
-      try {
-        const res = await fetch(`/api/calls?industry=${activeIndustry}`);
-        const data = await res.json();
-        allCalls = data.calls || [];
-        const st = data.stats || {};
-        const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
-        set('calls-count-badge', st.total || 0);
-        set('call-kpi-total', st.total || 0);
-        set('call-kpi-split', `${st.outbound || 0} / ${st.inbound || 0}`);
-        set('call-kpi-missed', st.missed || 0);
-        set('call-kpi-dur', `${st.avgDurationSec || 0}s`);
-        renderCallsTab(st.agentReport || []);
-      } catch (e) { }
-    }
-
-    function renderCallsTab(agentReport) {
-      const leadSel = document.getElementById('dial-lead');
-      if (leadSel) {
-        leadSel.innerHTML = `<option value="">Select Lead / Contact...</option>` +
-          (allLeads || []).map(l => `<option value="${l.id}">${l.name} (${l.phone || 'No phone'})</option>`).join('');
-      }
-      const agSel = document.getElementById('dial-agent');
-      if (agSel) {
-        agSel.innerHTML = (allTeam || []).map(m => `<option value="${m.name}">${m.name}</option>`).join('') || '<option value="Anvion Admin">Anvion Admin</option>';
-      }
-
-      const list = document.getElementById('calls-log-list');
-      if (list) {
-        list.innerHTML = allCalls.length ? allCalls.map(c => {
-          const dirCls = c.direction === 'Inbound' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-zepgreen-50 text-zepgreen-700 border-zepgreen-200';
-          return `
-            <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${dirCls}">${c.direction}</span>
-                  <span class="font-bold text-slate-900">${c.leadName}</span>
-                  <span class="font-mono text-[11px] text-slate-500">${c.phone}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="font-mono text-[11px] text-slate-500">${c.durationSec}s • ${c.provider}</span>
-                  <button onclick="analyzeCallWithAI('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-semibold">AI Analyze & Task</button>
-                  <button onclick="deleteCallLog('${c.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-                <span class="font-semibold text-slate-800">${c.disposition}</span>
-                <span>• Agent: ${c.agentName}</span>
-                ${c.recordingNoticePlayed ? '<span class="text-zepgreen-700">• Recording Notice Played</span>' : ''}
-                ${c.autoWaSent ? '<span class="text-sky-700 font-semibold">• Missed-Call Auto-WA Sent</span>' : ''}
-              </div>
-              ${c.aiSummary ? `<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700"><strong>AI Summary (${c.sentiment}):</strong> ${c.aiSummary}</div>` : ''}
-            </div>`;
-        }).join('') : '<p class="text-xs text-slate-400 italic py-6 text-center">No calls logged yet. Place an outbound call or test inbound IVR.</p>';
-      }
-
-      const rep = document.getElementById('calls-agent-report');
-      if (rep) {
-        rep.innerHTML = agentReport.length ? agentReport.map(a => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-            <p class="font-bold text-slate-900">${a.agent}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${a.total} calls • ${a.connected} connected • ${a.durationSec}s talk time</p>
-          </div>`).join('') : '<p class="text-slate-400 italic">No agent stats yet.</p>';
-      }
-      lucide.createIcons();
-    }
-
-    async function placeOutboundCall() {
-      const leadId = document.getElementById('dial-lead').value;
-      const phone = document.getElementById('dial-phone').value.trim();
-      const res = await fetch(`/api/calls/outbound?industry=${activeIndustry}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          leadId,
-          phone,
-          agentName: document.getElementById('dial-agent').value,
-          disposition: document.getElementById('dial-disposition').value,
-          durationSec: document.getElementById('dial-duration').value,
-          callbackAt: document.getElementById('dial-callback').value,
-          notes: document.getElementById('dial-notes').value.trim(),
-          bypassCompliance: document.getElementById('dial-bypass').checked
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return showToast(data.error || 'Call blocked', 'error');
-      document.getElementById('dial-notes').value = '';
-      showToast(`Outbound call logged (${data.call.id})`, 'success');
-      refreshAllData();
-    }
-
-    async function simulateInboundCall() {
-      const from = document.getElementById('inb-phone').value.trim();
-      if (!from) return showToast('Enter caller phone number', 'error');
-      const res = await fetch(`/api/calls/inbound?industry=${activeIndustry}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from,
-          ivrChoice: document.getElementById('inb-ivr').value,
-          status: document.getElementById('inb-status').value
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return showToast(data.error || 'Inbound failed', 'error');
-      const pop = document.getElementById('inbound-caller-popup');
-      const pTitle = document.getElementById('popup-caller-title');
-      const pSub = document.getElementById('popup-caller-sub');
-      const pBtn = document.getElementById('popup-open-lead-btn');
-      if (pop && data.callerPopup) {
-        pop.classList.remove('hidden');
-        if (data.callerPopup.matched && data.callerPopup.lead) {
-          const l = data.callerPopup.lead;
-          pTitle.innerText = `Incoming Call: ${l.name} (${l.company || 'Private'})`;
-          pSub.innerText = `Routed to ${data.callerPopup.routedDept} • Stage: ${l.crmStatus} • ₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')} (${l.timelineCount} timeline events)`;
-          pBtn.classList.remove('hidden');
-          pBtn.onclick = () => openLeadDrawer(l.id);
-        } else {
-          pTitle.innerText = `Incoming Call: ${from}`;
-          pSub.innerText = `Routed to ${data.callerPopup.routedDept} • New Unknown Caller`;
-          pBtn.classList.add('hidden');
-        }
-      }
-      showToast('Inbound call processed & logged!', 'success');
-      refreshAllData();
-    }
-
-    async function analyzeCallWithAI(callId) {
-      const res = await fetch(`/api/calls/${callId}/ai-analyze?industry=${activeIndustry}`, { method: 'POST' });
-      if (res.ok) {
-        showToast('AI summary generated & follow-up task created!', 'success');
-        refreshAllData();
-      }
-    }
-
-    async function deleteCallLog(id) {
-      await fetch(`/api/calls/${id}?industry=${activeIndustry}`, { method: 'DELETE' });
-      fetchCalls();
-    }
-
-    function quickCallCurrentLead() {
-      if (!currentDrawerLeadId) return;
-      const lead = allLeads.find(l => l.id === currentDrawerLeadId);
-      closeLeadDrawer();
-      switchTab('calls');
-      if (lead) {
-        document.getElementById('dial-lead').value = lead.id;
-        document.getElementById('dial-phone').value = lead.phone || '';
-      }
-    }
-
     // WORKFLOWS, APPROVALS, GST INVOICES & BACKUP
     let allWorkflows = [];
     let allInvoices = [];
@@ -5430,56 +5065,6 @@
 
     function downloadCrmBackup() {
       window.open(`/api/backup?industry=${activeIndustry}`, '_blank');
-    }
-
-    // AI VOICE RECEPTIONIST
-    async function fetchReceptionistConfig() {
-      try {
-        const res = await fetch(`/api/receptionist/config?industry=${activeIndustry}`);
-        const data = await res.json();
-        const c = data.config || {};
-        if (document.getElementById('air-voice')) document.getElementById('air-voice').value = c.voiceId || 'coral';
-        if (document.getElementById('air-transfer')) document.getElementById('air-transfer').value = c.transferNumber || '';
-        if (document.getElementById('air-hours')) document.getElementById('air-hours').value = c.hours || '';
-        if (document.getElementById('air-greeting')) document.getElementById('air-greeting').value = c.greeting || '';
-        if (document.getElementById('air-faqs')) document.getElementById('air-faqs').value = c.faqs || '';
-      } catch (e) { }
-    }
-
-    async function saveReceptionistConfig() {
-      const res = await fetch(`/api/receptionist/config?industry=${activeIndustry}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          voiceId: document.getElementById('air-voice').value,
-          transferNumber: document.getElementById('air-transfer').value,
-          hours: document.getElementById('air-hours').value,
-          greeting: document.getElementById('air-greeting').value,
-          faqs: document.getElementById('air-faqs').value
-        })
-      });
-      if (res.ok) showToast('AI Voice Receptionist config saved!', 'success');
-    }
-
-    async function simulateReceptionistCall() {
-      const from = document.getElementById('air-test-phone').value.trim();
-      const query = document.getElementById('air-test-query').value.trim();
-      if (!query) return showToast('Enter caller query to test', 'error');
-      const res = await fetch(`/api/receptionist/simulate?industry=${activeIndustry}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, query })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        const out = document.getElementById('air-sim-output');
-        if (out) {
-          out.classList.remove('hidden');
-          out.innerHTML = `<strong class="text-zepgreen-700">${data.action}:</strong> ${data.reply}`;
-        }
-        showToast('AI Receptionist handled & logged call!', 'success');
-        refreshAllData();
-      }
     }
 
     // THEME TOGGLE (LIGHT / DARK)
