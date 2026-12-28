@@ -312,7 +312,7 @@
           <button onclick="switchTab('fleet')" id="tab-btn-fleet"
             class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
-              <i data-lucide="car-front" class="w-4 h-4"></i>
+              <span id="nav-fleet-icon-wrap" class="inline-flex"><i data-lucide="car-front" class="w-4 h-4"></i></span>
               <span id="nav-fleet-label">Fleet Garage</span>
             </span>
             <span id="fleet-count-badge"
@@ -2359,6 +2359,26 @@
         PAGE_HEADERS.finance.subtitle = sbMeta.financeSub;
         PAGE_HEADERS.docs.title = sbMeta.docsTitle;
         PAGE_HEADERS.docs.subtitle = sbMeta.docsSub;
+
+        const FLEET_ICONS = {
+          zepaste_ev: 'car-front',
+          loan_dsa: 'landmark',
+          logistics: 'truck',
+          solar: 'sun',
+          manufacturing: 'factory',
+          real_estate: 'home',
+          coaching: 'graduation-cap',
+          travel: 'plane',
+          recruitment: 'briefcase',
+          automobile: 'car',
+          insurance: 'shield',
+          distributor: 'package'
+        };
+        const iconWrap = document.getElementById('nav-fleet-icon-wrap');
+        if (iconWrap) {
+          iconWrap.innerHTML = `<i data-lucide="${FLEET_ICONS[activeIndustry] || 'car-front'}" class="w-4 h-4"></i>`;
+          lucide.createIcons();
+        }
         const newCat = document.getElementById('new-lead-event');
         if (newCat) {
           newCat.innerHTML = p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
