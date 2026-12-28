@@ -1831,28 +1831,148 @@
       </div>
 
       <!-- ======================================================== -->
-      <!-- TAB: EMBEDDED AI RECEPTIONIST CRM (PORT 3001) -->
+      <!-- TAB: NATIVE AI RECEPTIONIST WORKSPACE (PORT 3000) -->
       <!-- ======================================================== -->
-      <div id="tab-receptionist" class="tab-content tab-animate hidden space-y-3">
-        <div class="bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-card flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-zepgreen-50 text-zepgreen-700 flex items-center justify-center">
+      <div id="tab-receptionist" class="tab-content tab-animate hidden space-y-5">
+        <!-- Horizontal Sub-Navigation Header -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl brand-gradient text-white flex items-center justify-center shrink-0 shadow-sm">
               <i data-lucide="bot" class="w-4 h-4"></i>
             </div>
             <div>
-              <h2 class="text-sm font-bold text-slate-900">AI Receptionist CRM</h2>
-              <p class="text-[11px] text-slate-500">Direct workspace without login (http://localhost:3001/dashboard)</p>
+              <h2 class="text-sm font-bold text-slate-900">AI Voice Receptionist</h2>
+              <p class="text-[11px] text-slate-500">24/7 AI call answering, appointment booking & FAQ automation</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 text-xs">
-            <button onclick="document.getElementById('receptionist-iframe').src='http://localhost:3001/dashboard'"
-              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">Reload</button>
-            <a href="http://localhost:3001/dashboard" target="_blank"
-              class="px-3 py-1.5 rounded-lg brand-gradient text-white font-semibold shadow-sm hover:opacity-95 transition">Open Fullscreen ↗</a>
+
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+            <button onclick="setReceptionistView('overview')" id="rec-nav-overview"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition">Overview</button>
+            <button onclick="setReceptionistView('agents')" id="rec-nav-agents"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">AI Agents</button>
+            <button onclick="setReceptionistView('calls')" id="rec-nav-calls"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Call Logs</button>
+            <button onclick="setReceptionistView('appointments')" id="rec-nav-appointments"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Appointments</button>
+            <button onclick="setReceptionistView('settings')" id="rec-nav-settings"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Hours & FAQs</button>
           </div>
         </div>
-        <iframe id="receptionist-iframe" src="http://localhost:3001/dashboard"
-          class="w-full h-[calc(100vh-12rem)] min-h-[640px] rounded-2xl border border-slate-200 bg-white shadow-card"></iframe>
+
+        <!-- View 1: Overview -->
+        <div id="rec-view-overview" class="space-y-5">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+              <span class="text-[11px] font-semibold text-slate-500">Active AI Agents</span>
+              <p id="rec-kpi-agents" class="text-2xl font-extrabold text-slate-900 mt-1.5 tabular-nums">0</p>
+            </div>
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+              <span class="text-[11px] font-semibold text-slate-500">Calls Answered</span>
+              <p id="rec-kpi-calls" class="text-2xl font-extrabold text-sky-700 mt-1.5 tabular-nums">0</p>
+            </div>
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+              <span class="text-[11px] font-semibold text-slate-500">Booked Appointments</span>
+              <p id="rec-kpi-apts" class="text-2xl font-extrabold text-zepgreen-700 mt-1.5 tabular-nums">0</p>
+            </div>
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+              <span class="text-[11px] font-semibold text-slate-500">Avg. Call Duration</span>
+              <p id="rec-kpi-dur" class="text-2xl font-extrabold text-slate-900 mt-1.5 tabular-nums">0m 0s</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="text-sm font-bold text-slate-900">Recent AI Receptionist Calls</h3>
+                <button onclick="setReceptionistView('calls')" class="text-[11px] font-semibold text-zepgreen-700 hover:underline">View All →</button>
+              </div>
+              <div id="rec-overview-calls" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs">
+              <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Simulate Inbound AI Call</h3>
+              <input type="text" id="rec-sim-name" placeholder="Caller Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              <input type="text" id="rec-sim-phone" placeholder="Phone (+9198...)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
+              <select id="rec-sim-outcome" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold">
+                <option value="Appointment Booked">Appointment Booked</option>
+                <option value="FAQ Answered">FAQ Answered</option>
+                <option value="Message Taken">Message Taken</option>
+              </select>
+              <textarea id="rec-sim-summary" rows="2" placeholder="AI call summary..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5"></textarea>
+              <button onclick="simulateReceptionistCall()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">Log AI Call</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: AI Agents -->
+        <div id="rec-view-agents" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs h-fit">
+            <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Create AI Voice Agent</h3>
+            <input type="text" id="rec-agt-name" placeholder="Agent Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="rec-agt-voice" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold">
+                <option value="marin">Voice: Marin</option>
+                <option value="alloy">Voice: Alloy</option>
+                <option value="echo">Voice: Echo</option>
+                <option value="shimmer">Voice: Shimmer</option>
+              </select>
+              <input type="text" id="rec-agt-phone" placeholder="+91-80-..." class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-mono">
+            </div>
+            <input type="text" id="rec-agt-greeting" placeholder="Greeting message..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <input type="text" id="rec-agt-personality" placeholder="Personality (e.g. Warm & concise)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <button onclick="createReceptionistAgent()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+ Add AI Agent</button>
+          </div>
+          <div id="rec-agents-grid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 h-fit"></div>
+        </div>
+
+        <!-- View 3: Call Logs -->
+        <div id="rec-view-calls" class="hidden bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3">
+          <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">AI Receptionist Call Logs & Transcripts</h3>
+          <div id="rec-calls-list" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- View 4: Appointments -->
+        <div id="rec-view-appointments" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-3 text-xs h-fit">
+            <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Book Appointment</h3>
+            <input type="text" id="rec-apt-name" placeholder="Customer Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <input type="text" id="rec-apt-phone" placeholder="Phone (+91...)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="date" id="rec-apt-date" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+              <input type="time" id="rec-apt-time" value="11:00" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+            </div>
+            <input type="text" id="rec-apt-service" placeholder="Service / Purpose" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <button onclick="bookReceptionistAppointment()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+ Book Slot</button>
+          </div>
+          <div id="rec-apts-list" class="lg:col-span-8 space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- View 5: Business Hours & FAQs -->
+        <div id="rec-view-settings" class="hidden bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4 text-xs">
+          <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">Business Hours, Call Transfer & FAQ Knowledge Base</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1">Business Hours</label>
+              <input type="text" id="rec-set-hours" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1">Human Transfer Number</label>
+              <input type="text" id="rec-set-transfer" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500 block mb-1">After-Hours Voice Message</label>
+            <input type="text" id="rec-set-after" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500 block mb-1">FAQ Knowledge Base (Q & A)</label>
+            <textarea id="rec-set-faqs" rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="saveReceptionistSettings()" class="px-5 py-2 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">Save Voice Settings</button>
+          </div>
+        </div>
       </div>
 
     </main>
@@ -2632,7 +2752,7 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchInvoices()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchInvoices(), fetchReceptionist()]);
       renderNotifications();
       renderDashboardDeepAnalytics();
       renderFinanceTab();
@@ -5098,6 +5218,207 @@
 
     function downloadCrmBackup() {
       window.open(`/api/backup?industry=${activeIndustry}`, '_blank');
+    }
+
+    // NATIVE AI RECEPTIONIST WORKSPACE (PORT 3000)
+    let recData = { agents: [], calls: [], appointments: [], settings: {}, stats: {} };
+    function setReceptionistView(view) {
+      ['overview', 'agents', 'calls', 'appointments', 'settings'].forEach(v => {
+        document.getElementById(`rec-view-${v}`)?.classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`rec-nav-${v}`);
+        if (btn) btn.className = v === view
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
+    async function fetchReceptionist() {
+      try {
+        const res = await fetch(`/api/receptionist?industry=${activeIndustry}`);
+        recData = await res.json();
+        renderReceptionist();
+      } catch (e) { }
+    }
+
+    function renderReceptionist() {
+      const st = recData.stats || {};
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
+      set('rec-kpi-agents', st.activeAgents ?? 0);
+      set('rec-kpi-calls', st.totalCalls ?? 0);
+      set('rec-kpi-apts', st.bookedAppointments ?? 0);
+      set('rec-kpi-dur', st.avgDuration || '0m 0s');
+
+      const renderCallCard = c => `
+        <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-slate-900">${c.callerName}</span>
+              <span class="font-mono text-[11px] text-slate-500">${c.phone}</span>
+              <span class="px-2 py-0.5 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 text-[10px] font-semibold">${c.outcome}</span>
+            </div>
+            <p class="text-[11px] text-slate-600">${c.summary}</p>
+            <p class="text-[10px] text-slate-400">Agent: ${c.agentName} • ${c.durationSec}s • Sentiment: ${c.sentiment}</p>
+          </div>
+          <button onclick="convertRecCallToLead('${c.callerName.replace(/'/g, "\\'")}', '${c.phone}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold shrink-0">+ Add to CRM</button>
+        </div>`;
+
+      const ovCalls = document.getElementById('rec-overview-calls');
+      if (ovCalls) ovCalls.innerHTML = (recData.calls || []).slice(0, 4).map(renderCallCard).join('') || '<p class="text-slate-400 italic">No calls yet.</p>';
+      const allCallsEl = document.getElementById('rec-calls-list');
+      if (allCallsEl) allCallsEl.innerHTML = (recData.calls || []).map(renderCallCard).join('') || '<p class="text-slate-400 italic">No calls yet.</p>';
+
+      const agGrid = document.getElementById('rec-agents-grid');
+      if (agGrid) {
+        agGrid.innerHTML = (recData.agents || []).map(a => `
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-slate-900">${a.name}</h4>
+                <p class="text-[11px] text-slate-500 font-mono">${a.phone} • Voice: ${a.voice}</p>
+              </div>
+              <button onclick="toggleReceptionistAgent('${a.id}')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${a.status === 'Active' ? 'bg-zepgreen-100 text-zepgreen-800' : 'bg-slate-200 text-slate-600'}">${a.status}</button>
+            </div>
+            <p class="text-[11px] text-slate-600 italic">"${a.greeting}"</p>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+              <span class="text-slate-500">${a.callsHandled || 0} calls handled</span>
+              <button onclick="deleteReceptionistAgent('${a.id}')" class="text-rose-600 hover:underline font-semibold">Remove</button>
+            </div>
+          </div>`).join('') || '<p class="text-slate-400 italic">No AI agents yet.</p>';
+      }
+
+      const aptList = document.getElementById('rec-apts-list');
+      if (aptList) {
+        aptList.innerHTML = (recData.appointments || []).map(ap => `
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-900">${ap.customerName} <span class="font-mono font-normal text-slate-500 ml-1">${ap.phone}</span></p>
+              <p class="text-[11px] text-slate-500">${ap.date} at ${ap.time} • ${ap.service}</p>
+            </div>
+            <select onchange="updateReceptionistAptStatus('${ap.id}', this.value)" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold">
+              <option value="Confirmed" ${ap.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+              <option value="Completed" ${ap.status === 'Completed' ? 'selected' : ''}>Completed</option>
+              <option value="Cancelled" ${ap.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+          </div>`).join('') || '<p class="text-slate-400 italic">No appointments booked yet.</p>';
+      }
+
+      const s = recData.settings || {};
+      if (document.getElementById('rec-set-hours')) {
+        document.getElementById('rec-set-hours').value = s.businessHours || '';
+        document.getElementById('rec-set-transfer').value = s.transferNumber || '';
+        document.getElementById('rec-set-after').value = s.afterHoursMessage || '';
+        document.getElementById('rec-set-faqs').value = s.faqs || '';
+      }
+      lucide.createIcons();
+    }
+
+    async function simulateReceptionistCall() {
+      const callerName = document.getElementById('rec-sim-name').value.trim();
+      if (!callerName) return showToast('Enter caller name', 'error');
+      const res = await fetch(`/api/receptionist/calls?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          callerName,
+          phone: document.getElementById('rec-sim-phone').value.trim(),
+          outcome: document.getElementById('rec-sim-outcome').value,
+          summary: document.getElementById('rec-sim-summary').value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById('rec-sim-name').value = '';
+        document.getElementById('rec-sim-summary').value = '';
+        showToast('AI Receptionist call logged!', 'success');
+        fetchReceptionist();
+      }
+    }
+
+    async function createReceptionistAgent() {
+      const name = document.getElementById('rec-agt-name').value.trim();
+      if (!name) return showToast('Enter agent name', 'error');
+      const res = await fetch(`/api/receptionist/agents?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          voice: document.getElementById('rec-agt-voice').value,
+          phone: document.getElementById('rec-agt-phone').value.trim(),
+          greeting: document.getElementById('rec-agt-greeting').value.trim(),
+          personality: document.getElementById('rec-agt-personality').value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById('rec-agt-name').value = '';
+        showToast('AI Voice Agent created!', 'success');
+        fetchReceptionist();
+      }
+    }
+
+    async function toggleReceptionistAgent(id) {
+      await fetch(`/api/receptionist/agents/${id}/toggle?industry=${activeIndustry}`, { method: 'POST' });
+      fetchReceptionist();
+    }
+
+    async function deleteReceptionistAgent(id) {
+      await fetch(`/api/receptionist/agents/${id}?industry=${activeIndustry}`, { method: 'DELETE' });
+      fetchReceptionist();
+    }
+
+    async function bookReceptionistAppointment() {
+      const customerName = document.getElementById('rec-apt-name').value.trim();
+      if (!customerName) return showToast('Enter customer name', 'error');
+      const res = await fetch(`/api/receptionist/appointments?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName,
+          phone: document.getElementById('rec-apt-phone').value.trim(),
+          date: document.getElementById('rec-apt-date').value,
+          time: document.getElementById('rec-apt-time').value,
+          service: document.getElementById('rec-apt-service').value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById('rec-apt-name').value = '';
+        showToast('Appointment booked!', 'success');
+        fetchReceptionist();
+      }
+    }
+
+    async function updateReceptionistAptStatus(id, status) {
+      await fetch(`/api/receptionist/appointments/${id}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      showToast(`Appointment ${status}`, 'success');
+      fetchReceptionist();
+    }
+
+    async function saveReceptionistSettings() {
+      await fetch(`/api/receptionist/settings?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessHours: document.getElementById('rec-set-hours').value,
+          transferNumber: document.getElementById('rec-set-transfer').value,
+          afterHoursMessage: document.getElementById('rec-set-after').value,
+          faqs: document.getElementById('rec-set-faqs').value
+        })
+      });
+      showToast('Voice & FAQ settings saved!', 'success');
+    }
+
+    async function convertRecCallToLead(name, phone) {
+      const res = await fetch(`/api/leads?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, source: 'AI Receptionist', estimatedValue: 150000 })
+      });
+      if (res.ok) {
+        showToast(`${name} added to CRM Pipeline!`, 'success');
+        refreshAllData();
+      }
     }
 
     // THEME TOGGLE (LIGHT / DARK)

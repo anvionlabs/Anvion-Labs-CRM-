@@ -2241,174 +2241,229 @@ app.get('/api/backup', (req, res) => {
 });
 
 // ============================================================================
-// AI VOICE RECEPTIONIST (LIVEKIT + REALTIME VOICE AGENT INTEGRATION)
+// NATIVE AI RECEPTIONIST WORKSPACE API (NO PORT 3001 REQUIRED)
 // ============================================================================
-function getReceptionistConfig(store) {
-  let cfg = readJSON(store.receptionistFile, null);
-  if (!cfg) {
-    cfg = {
-      enabled: true,
-      voiceId: 'coral',
-      model: 'gpt-realtime-mini',
-      greeting: `Hello! Thank you for calling ${store.profile.name}. I am your AI Voice Receptionist. How may I assist you today?`,
-      hours: 'Mon-Sat 09:00 AM - 09:00 PM IST',
-      transferNumber: '+91-9811001001',
-      faqs: `Services: ${store.profile.subtitle}\nLocation: Pan India\nSupport: Instant WhatsApp & Callback available`
+function getReceptionistData(store) {
+  let data = readJSON(store.receptionistFile, null);
+  if (!data || !Array.isArray(data.agents)) {
+    const now = Date.now();
+    data = {
+      agents: [
+        {
+          id: `agt_${store.industry}_1`,
+          name: `${store.profile.name.split(' ')[0]} Front Desk AI`,
+          voice: 'marin',
+          model: 'gpt-realtime-mini',
+          phone: '+91-80-4568-1001',
+          greeting: `Hello! Thank you for calling ${store.profile.name}. How may I assist you today?`,
+          personality: 'Warm, concise & booking-focused',
+          status: 'Active',
+          callsHandled: 42
+        },
+        {
+          id: `agt_${store.industry}_2`,
+          name: 'After-Hours & VIP Concierge',
+          voice: 'alloy',
+          model: 'gpt-realtime-mini',
+          phone: '+91-80-4568-1002',
+          greeting: `You have reached ${store.profile.name} after-hours desk. I can answer FAQs or book a priority callback.`,
+          personality: 'Polite, reassuring & detail-oriented',
+          status: 'Active',
+          callsHandled: 19
+        }
+      ],
+      calls: [
+        {
+          id: `rc_${now}_1`,
+          callerName: 'Aarav Sharma',
+          phone: '+919811223344',
+          agentName: `${store.profile.name.split(' ')[0]} Front Desk AI`,
+          durationSec: 148,
+          sentiment: 'Positive',
+          outcome: 'Appointment Booked',
+          summary: 'Asked about pricing & availability; booked a consultation slot for tomorrow at 11:00 AM.',
+          transcript: 'AI: Hello, thank you for calling! Caller: Hi, I want to check availability and book a slot...',
+          timestamp: new Date(now - 3600000).toISOString()
+        },
+        {
+          id: `rc_${now}_2`,
+          callerName: 'Neha Verma',
+          phone: '+919820445566',
+          agentName: `${store.profile.name.split(' ')[0]} Front Desk AI`,
+          durationSec: 94,
+          sentiment: 'Positive',
+          outcome: 'FAQ Answered',
+          summary: 'Inquired about business hours and required documents; details sent on WhatsApp.',
+          transcript: 'AI: Sure! We are open Mon-Sat 9 AM to 7 PM...',
+          timestamp: new Date(now - 7200000).toISOString()
+        },
+        {
+          id: `rc_${now}_3`,
+          callerName: 'Rohan Malhotra',
+          phone: '+919845778899',
+          agentName: 'After-Hours & VIP Concierge',
+          durationSec: 65,
+          sentiment: 'Neutral',
+          outcome: 'Message Taken',
+          summary: 'Requested a callback from senior manager regarding bulk pricing.',
+          transcript: 'AI: I have noted your callback request for our senior team...',
+          timestamp: new Date(now - 14400000).toISOString()
+        }
+      ],
+      appointments: [
+        {
+          id: `apt_${now}_1`,
+          customerName: 'Aarav Sharma',
+          phone: '+919811223344',
+          date: new Date(now + 86400000).toISOString().split('T')[0],
+          time: '11:00',
+          service: store.profile.categories?.[0] || 'Consultation',
+          status: 'Confirmed',
+          bookedBy: 'AI Voice Agent'
+        },
+        {
+          id: `apt_${now}_2`,
+          customerName: 'Priya Nair',
+          phone: '+919847112233',
+          date: new Date(now + 172800000).toISOString().split('T')[0],
+          time: '15:30',
+          service: store.profile.categories?.[1] || 'Discovery Call',
+          status: 'Confirmed',
+          bookedBy: 'AI Voice Agent'
+        }
+      ],
+      settings: {
+        businessHours: 'Mon–Sat: 09:00 AM – 07:00 PM IST',
+        afterHoursMessage: `We are currently closed. Our AI Receptionist has logged your request and our team will call you back at 09:00 AM.`,
+        transferNumber: '+91-98110-00000',
+        faqs: `Q: What are your working hours? A: Mon-Sat 9 AM to 7 PM.\nQ: How can I get a quote? A: Share your requirement and our team sends a proposal within 15 minutes.`
+      }
     };
-    writeJSON(store.receptionistFile, cfg);
+    writeJSON(store.receptionistFile, data);
   }
-  return cfg;
+  return data;
 }
 
-app.get('/api/receptionist/config', (req, res) => {
+app.get('/api/receptionist', (req, res) => {
   const store = getStore(req);
-  res.json({ config: getReceptionistConfig(store) });
-});
-
-app.post('/api/receptionist/config', (req, res) => {
-  const store = getStore(req);
-  const current = getReceptionistConfig(store);
-  const updated = { ...current };
-  ['enabled', 'voiceId', 'model', 'greeting', 'hours', 'transferNumber', 'faqs'].forEach(k => {
-    if (req.body[k] !== undefined) updated[k] = req.body[k];
+  const data = getReceptionistData(store);
+  const activeAgents = data.agents.filter(a => a.status === 'Active').length;
+  const totalCalls = data.calls.length;
+  const bookedAppointments = data.appointments.filter(a => a.status !== 'Cancelled').length;
+  const avgSec = totalCalls ? Math.round(data.calls.reduce((s, c) => s + (Number(c.durationSec) || 0), 0) / totalCalls) : 0;
+  res.json({
+    ...data,
+    stats: {
+      activeAgents,
+      totalCalls,
+      bookedAppointments,
+      avgDuration: `${Math.floor(avgSec / 60)}m ${avgSec % 60}s`
+    }
   });
-  writeJSON(store.receptionistFile, updated);
-  logAudit('AI Receptionist Updated', `Voice: ${updated.voiceId}, Hours: ${updated.hours}`, store.industry);
-  res.json({ success: true, config: updated });
 });
 
-// Webhook for AIReceptionist-main (LiveKit Python agent)
-app.post('/api/receptionist/webhook', (req, res) => {
+app.post('/api/receptionist/agents', (req, res) => {
   const store = getStore(req);
-  const { caller_phone, caller_name, summary, transcript, intent, transferred } = req.body || {};
-  const phone = normalizePhone(caller_phone || '');
-  const leads = readJSON(store.leadsFile, []);
-  const lead = phone ? leads.find(l => normalizePhone(l.phone) === phone) : null;
+  const data = getReceptionistData(store);
+  const { name, voice, model, phone, greeting, personality } = req.body;
+  if (!name) return res.status(400).json({ error: 'Agent name is required' });
+  const agent = {
+    id: `agt_${Date.now()}`,
+    name,
+    voice: voice || 'marin',
+    model: model || 'gpt-realtime-mini',
+    phone: phone || '+91-80-4568-1099',
+    greeting: greeting || `Hello! Thank you for calling ${store.profile.name}.`,
+    personality: personality || 'Helpful & professional',
+    status: 'Active',
+    callsHandled: 0
+  };
+  data.agents.unshift(agent);
+  writeJSON(store.receptionistFile, data);
+  logAudit('AI Agent Created', `${name} (${agent.voice})`, store.industry);
+  res.json({ success: true, agent });
+});
 
-  const callRecord = {
-    id: `AIR-${Date.now().toString().slice(-6)}`,
-    direction: 'Inbound',
-    provider: 'AI Voice Receptionist',
-    leadId: lead?.id || '',
-    leadName: lead?.name || caller_name || 'AI Caller',
-    company: lead?.company || '',
-    phone: phone || 'Voice WebRTC',
-    agentName: 'AI Voice Receptionist',
-    disposition: transferred ? 'Transferred to Agent' : (intent || 'AI Handled / Message Taken'),
-    status: 'Answered',
-    durationSec: 95,
-    recordingNoticePlayed: true,
-    transcript: transcript || summary || 'Handled by AI Voice Receptionist.',
-    aiSummary: summary || 'AI Receptionist answered caller query and logged message.',
-    sentiment: 'Positive',
+app.post('/api/receptionist/agents/:id/toggle', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  const agt = data.agents.find(a => a.id === req.params.id);
+  if (!agt) return res.status(404).json({ error: 'Agent not found' });
+  agt.status = agt.status === 'Active' ? 'Paused' : 'Active';
+  writeJSON(store.receptionistFile, data);
+  res.json({ success: true, agent: agt });
+});
+
+app.delete('/api/receptionist/agents/:id', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  data.agents = data.agents.filter(a => a.id !== req.params.id);
+  writeJSON(store.receptionistFile, data);
+  res.json({ success: true });
+});
+
+app.post('/api/receptionist/calls', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  const { callerName, phone, agentName, durationSec, sentiment, outcome, summary } = req.body;
+  const call = {
+    id: `rc_${Date.now()}`,
+    callerName: callerName || 'Inbound Caller',
+    phone: normalizePhone(phone || '+919800000000'),
+    agentName: agentName || data.agents[0]?.name || 'Front Desk AI',
+    durationSec: parseInt(durationSec, 10) || 110,
+    sentiment: sentiment || 'Positive',
+    outcome: outcome || 'Answered & Logged',
+    summary: summary || 'AI Receptionist answered inquiry and captured caller details.',
+    transcript: `AI: Hello ${callerName || 'there'}, thank you for calling ${store.profile.name}!`,
     timestamp: new Date().toISOString()
   };
-
-  const calls = readJSON(store.callsFile, []);
-  calls.unshift(callRecord);
-  writeJSON(store.callsFile, calls);
-
-  if (lead) {
-    lead.updatedAt = callRecord.timestamp;
-    appendTimeline(lead, {
-      type: 'call',
-      channel: 'AI Receptionist',
-      title: `AI Voice Call (${callRecord.disposition})`,
-      detail: callRecord.aiSummary
-    });
-    writeJSON(store.leadsFile, leads);
-  }
-
-  const tasks = readJSON(store.tasksFile, []);
-  tasks.unshift({
-    id: `task_air_${Date.now()}`,
-    leadId: lead?.id || '',
-    leadName: callRecord.leadName,
-    company: callRecord.company,
-    title: `AI Receptionist Follow-up: ${summary || callRecord.disposition}`.slice(0, 90),
-    dueDate: new Date().toISOString().split('T')[0],
-    channel: 'Phone Call',
-    priority: 'High',
-    completed: false,
-    automated: true
-  });
-  writeJSON(store.tasksFile, tasks);
-
-  logAudit('AI Receptionist Call', `${callRecord.leadName} (${callRecord.disposition})`, store.industry);
-  res.json({ success: true, call: callRecord });
+  data.calls.unshift(call);
+  const agt = data.agents.find(a => a.name === call.agentName);
+  if (agt) agt.callsHandled = (agt.callsHandled || 0) + 1;
+  writeJSON(store.receptionistFile, data);
+  logAudit('AI Receptionist Call', `${call.callerName} (${call.outcome})`, store.industry);
+  res.json({ success: true, call });
 });
 
-app.post('/api/receptionist/simulate', async (req, res) => {
+app.post('/api/receptionist/appointments', (req, res) => {
   const store = getStore(req);
-  const rCfg = getReceptionistConfig(store);
-  const cfg = getConfig();
-  const { from, query } = req.body || {};
-  if (!query) return res.status(400).json({ error: 'Caller query is required.' });
-
-  const callerPhone = normalizePhone(from || '+919811001122');
-  const leads = readJSON(store.leadsFile, []);
-  const lead = leads.find(l => normalizePhone(l.phone) === callerPhone);
-
-  let aiReply = `Thank you for calling ${store.profile.name}. Based on our ${rCfg.hours} schedule, I have noted your request ("${query}") and our specialist will reach out shortly, or I can transfer you to ${rCfg.transferNumber}.`;
-  let actionTaken = 'Message Taken';
-
-  const groqKey = cfg.groqApiKey || process.env.GROQ_API_KEY;
-  if (groqKey) {
-    try {
-      const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
-        body: JSON.stringify({
-          model: cfg.groqModel || 'llama-3.3-70b-versatile',
-          messages: [
-            { role: 'system', content: `You are the AI Voice Receptionist for ${store.profile.name}. Hours: ${rCfg.hours}. FAQs:\n${rCfg.faqs}\nTransfer: ${rCfg.transferNumber}. Reply concisely in 2 sentences as a polite phone receptionist and return JSON: {"reply":"...","action":"FAQ Answered|Message Taken|Transferred"}` },
-            { role: 'user', content: query }
-          ],
-          temperature: 0.4
-        })
-      });
-      const gData = await gRes.json();
-      const raw = gData?.choices?.[0]?.message?.content || '';
-      const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
-      if (parsed.reply) aiReply = parsed.reply;
-      if (parsed.action) actionTaken = parsed.action;
-    } catch (e) { }
-  }
-
-  const callRecord = {
-    id: `AIR-${Date.now().toString().slice(-6)}`,
-    direction: 'Inbound',
-    provider: `AI Receptionist (${rCfg.voiceId})`,
-    leadId: lead?.id || '',
-    leadName: lead?.name || 'Inbound Caller',
-    company: lead?.company || '',
-    phone: callerPhone,
-    agentName: `AI Voice (${rCfg.voiceId})`,
-    disposition: actionTaken,
-    status: 'Answered',
-    durationSec: 68,
-    recordingNoticePlayed: true,
-    transcript: `Caller: ${query}\nAI Receptionist: ${aiReply}`,
-    aiSummary: `${actionTaken}: ${query}`,
-    sentiment: 'Positive',
-    timestamp: new Date().toISOString()
+  const data = getReceptionistData(store);
+  const { customerName, phone, date, time, service } = req.body;
+  if (!customerName) return res.status(400).json({ error: 'Customer name is required' });
+  const apt = {
+    id: `apt_${Date.now()}`,
+    customerName,
+    phone: normalizePhone(phone || ''),
+    date: date || new Date().toISOString().split('T')[0],
+    time: time || '11:00',
+    service: service || store.profile.categories?.[0] || 'Consultation',
+    status: 'Confirmed',
+    bookedBy: 'AI Receptionist'
   };
+  data.appointments.unshift(apt);
+  writeJSON(store.receptionistFile, data);
+  logAudit('Appointment Booked', `${customerName} on ${apt.date} ${apt.time}`, store.industry);
+  res.json({ success: true, appointment: apt });
+});
 
-  const calls = readJSON(store.callsFile, []);
-  calls.unshift(callRecord);
-  writeJSON(store.callsFile, calls);
+app.put('/api/receptionist/appointments/:id', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  const apt = data.appointments.find(a => a.id === req.params.id);
+  if (!apt) return res.status(404).json({ error: 'Appointment not found' });
+  if (req.body.status) apt.status = req.body.status;
+  writeJSON(store.receptionistFile, data);
+  res.json({ success: true, appointment: apt });
+});
 
-  if (lead) {
-    appendTimeline(lead, {
-      type: 'call',
-      channel: 'AI Voice Receptionist',
-      title: `AI Call (${actionTaken})`,
-      detail: `Q: ${query} | AI: ${aiReply}`
-    });
-    writeJSON(store.leadsFile, leads);
-  }
-
-  res.json({ success: true, reply: aiReply, action: actionTaken, call: callRecord });
+app.post('/api/receptionist/settings', (req, res) => {
+  const store = getStore(req);
+  const data = getReceptionistData(store);
+  data.settings = { ...data.settings, ...req.body };
+  writeJSON(store.receptionistFile, data);
+  logAudit('Receptionist Settings', 'Updated business hours, transfer & FAQs', store.industry);
+  res.json({ success: true, settings: data.settings });
 });
 
 // Config & Test Endpoints
