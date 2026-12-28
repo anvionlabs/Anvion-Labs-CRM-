@@ -770,6 +770,23 @@ app.get('/api/industries', (req, res) => {
   res.json({ industries: Object.values(INDUSTRY_PROFILES) });
 });
 
+// Auth Login Endpoint
+app.post('/api/auth/login', (req, res) => {
+  const { email, password, industry } = req.body || {};
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (cleanEmail === 'admin@anvionlab.com' && password === 'Anvion@2003') {
+    const chosen = INDUSTRY_PROFILES[industry] ? industry : 'zepaste_ev';
+    logAudit('User Login', `Admin@Anvionlab.com signed in (${INDUSTRY_PROFILES[chosen].name})`, chosen);
+    return res.json({
+      success: true,
+      token: `anvion_${Date.now()}`,
+      industry: chosen,
+      user: { name: 'Anvion Admin', email: 'Admin@Anvionlab.com', role: 'Admin' }
+    });
+  }
+  return res.status(401).json({ error: 'Invalid email or password. Please check your credentials.' });
+});
+
 // Dashboard & Sales Analytics
 app.get('/api/dashboard', (req, res) => {
   const store = getStore(req);

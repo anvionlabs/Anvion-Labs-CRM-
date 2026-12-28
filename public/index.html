@@ -246,6 +246,50 @@
   <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()"
     class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
+  <!-- LOGIN & CRM WORKSPACE SELECTOR OVERLAY -->
+  <div id="login-overlay" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-7 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <img src="/anvion-logo.png" alt="Anvion Labs" class="h-9 w-auto object-contain">
+          <div>
+            <h1 class="text-base font-extrabold text-slate-900">Anvion Labs CRM OS</h1>
+            <p class="text-[11px] text-slate-500">Sign in & select your business CRM</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">PRO CRM</span>
+      </div>
+
+      <form onsubmit="submitCrmLogin(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600 block mb-1">Admin Email</label>
+          <input type="email" id="login-email" required placeholder="Admin@Anvionlab.com"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-zepgreen-500">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600 block mb-1">Password</label>
+          <input type="password" id="login-password" required placeholder="Enter password"
+            class="w-full bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-zepgreen-500">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600 block mb-1">Switch / Select Business CRM</label>
+          <select id="login-industry-select"
+            class="w-full bg-zepgreen-50/70 border border-zepgreen-300 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 focus:outline-none focus:border-zepgreen-600 cursor-pointer">
+            <option value="zepaste_ev">Anvion Labs EV & Fleet</option>
+          </select>
+        </div>
+
+        <p id="login-error-msg" class="hidden text-rose-600 text-[11px] font-semibold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl brand-gradient text-white font-bold text-sm shadow-glow-green hover:opacity-95 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Sign In & Launch CRM</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- LEFT SIDEBAR NAVIGATION -->
   <aside id="left-sidebar"
     class="hidden lg:flex fixed lg:sticky top-0 left-0 h-screen w-68 lg:w-[268px] sidebar-rail text-slate-300 border-r border-slate-800/80 flex-col justify-between shrink-0 z-40 transition-transform">
@@ -452,6 +496,10 @@
         <button onclick="switchTab('team')" title="Manage Admin & Team"
           class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
           <i data-lucide="users-round" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="logoutCrm()" title="Sign Out & Switch CRM"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition shrink-0">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
         </button>
       </div>
     </div>
@@ -2567,7 +2615,21 @@
       initCurveDropdowns();
       loadPreset('wedding');
       await loadIndustries();
-      refreshAllData();
+
+      const savedToken = localStorage.getItem('anvion_auth_token');
+      const savedIndustry = localStorage.getItem('anvion_auth_industry');
+      if (savedToken) {
+        document.getElementById('login-overlay')?.classList.add('hidden');
+        if (savedIndustry) {
+          const sel = document.getElementById('crm-industry-switcher');
+          if (sel) sel.value = savedIndustry;
+          await switchCrmIndustry(savedIndustry);
+        } else {
+          refreshAllData();
+        }
+      } else {
+        document.getElementById('login-overlay')?.classList.remove('hidden');
+      }
       setInterval(pollCampaignStatus, 2000);
     });
 
@@ -2576,12 +2638,58 @@
         const res = await fetch('/api/industries');
         const data = await res.json();
         industryProfiles = data.industries || [];
+        const opts = industryProfiles.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
         const sel = document.getElementById('crm-industry-switcher');
         if (sel && industryProfiles.length) {
-          sel.innerHTML = industryProfiles.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+          sel.innerHTML = opts;
           sel.value = activeIndustry;
         }
+        const loginSel = document.getElementById('login-industry-select');
+        if (loginSel && industryProfiles.length) {
+          loginSel.innerHTML = opts;
+          loginSel.value = localStorage.getItem('anvion_auth_industry') || activeIndustry;
+        }
       } catch (e) { }
+    }
+
+    async function submitCrmLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const industry = document.getElementById('login-industry-select').value || 'zepaste_ev';
+      const errEl = document.getElementById('login-error-msg');
+      errEl?.classList.add('hidden');
+
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, industry })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (errEl) {
+          errEl.innerText = data.error || 'Invalid email or password';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      localStorage.setItem('anvion_auth_token', data.token);
+      localStorage.setItem('anvion_auth_industry', data.industry);
+      document.getElementById('login-overlay')?.classList.add('hidden');
+      const sel = document.getElementById('crm-industry-switcher');
+      if (sel) sel.value = data.industry;
+      await switchCrmIndustry(data.industry);
+      showToast(`Welcome ${data.user.name}!`, 'success');
+    }
+
+    function logoutCrm() {
+      localStorage.removeItem('anvion_auth_token');
+      const loginSel = document.getElementById('login-industry-select');
+      if (loginSel) loginSel.value = activeIndustry;
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-error-msg')?.classList.add('hidden');
+      document.getElementById('login-overlay')?.classList.remove('hidden');
     }
 
     async function switchCrmIndustry(key) {
