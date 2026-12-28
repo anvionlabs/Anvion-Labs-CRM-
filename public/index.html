@@ -285,7 +285,7 @@
             class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="kanban" class="w-4 h-4"></i>
-              <span>Leads & Pipeline</span>
+              <span id="nav-pipeline-label">Leads & Pipeline</span>
             </span>
             <span id="leads-count-badge"
               class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
@@ -327,7 +327,7 @@
             class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="send" class="w-4 h-4"></i>
-              <span>Proposals & Outreach</span>
+              <span id="nav-proposals-label">Proposals & Outreach</span>
             </span>
             <span id="active-pulse" class="hidden w-2 h-2 rounded-full bg-zeporange-500 animate-pulse"></span>
           </button>
@@ -336,9 +336,29 @@
             class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
             <span class="flex items-center gap-3">
               <i data-lucide="check-square" class="w-4 h-4"></i>
-              <span>Follow-up Tasks</span>
+              <span id="nav-tasks-label">Follow-up Tasks</span>
             </span>
             <span id="tasks-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+          </button>
+
+          <button onclick="switchTab('finance')" id="tab-btn-finance"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+              <span id="nav-finance-label">Invoices & Advances</span>
+            </span>
+            <span id="finance-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+          </button>
+
+          <button onclick="switchTab('docs')" id="tab-btn-docs"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="folder-check" class="w-4 h-4"></i>
+              <span id="nav-docs-label">Docs & Compliance</span>
+            </span>
+            <span id="docs-count-badge"
               class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
         </nav>
@@ -458,9 +478,11 @@
           <button onclick="toggleNotifications()" id="notification-bell-btn" title="Notifications & Due Tasks"
             class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition relative">
             <i data-lucide="bell" class="w-4 h-4"></i>
-            <span id="notification-count" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+            <span id="notification-count"
+              class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
           </button>
-          <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+          <div id="notification-dropdown"
+            class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
             <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
               <span class="text-xs font-bold text-slate-900">Action Alerts</span>
               <span class="text-[10px] text-slate-400">Tasks & Events</span>
@@ -980,7 +1002,8 @@
           class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 id="accounts-tab-title" class="text-base font-bold text-slate-900">Client Accounts & Organizations</h2>
-            <p id="accounts-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Aggregated view of corporate clients, wedding planners, and event
+            <p id="accounts-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Aggregated view of corporate clients,
+              wedding planners, and event
               agencies</p>
           </div>
           <div class="relative">
@@ -1315,7 +1338,8 @@
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
               <span class="text-[11px] font-semibold text-slate-500">Progress</span>
               <p class="text-lg font-extrabold text-slate-900 font-mono mt-0.5"><span id="monitor-percent">0%</span>
-                <span id="monitor-ratio" class="text-xs font-medium text-slate-500">(0/0)</span></p>
+                <span id="monitor-ratio" class="text-xs font-medium text-slate-500">(0/0)</span>
+              </p>
             </div>
             <div class="bg-zepgreen-50/70 border border-zepgreen-200 rounded-xl p-3.5">
               <span class="text-[11px] font-semibold text-zepgreen-700">Proposals Sent</span>
@@ -1328,7 +1352,8 @@
             <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5">
               <span class="text-[11px] font-semibold text-sky-700">WhatsApp / Email</span>
               <p class="text-lg font-extrabold text-sky-900 font-mono mt-0.5"><span id="monitor-sent-wa">0</span> /
-                <span id="monitor-sent-email">0</span></p>
+                <span id="monitor-sent-email">0</span>
+              </p>
             </div>
           </div>
 
@@ -1597,10 +1622,77 @@
               <h2 class="text-sm font-bold text-slate-900">System Audit Log</h2>
               <p class="text-[11px] text-slate-500">Live trail of lead stage changes, merges, and WhatsApp replies</p>
             </div>
-            <button onclick="fetchAuditLogs()" class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 transition">Refresh Log</button>
+            <button onclick="fetchAuditLogs()"
+              class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 transition">Refresh
+              Log</button>
           </div>
           <div id="audit-log-list" class="max-h-64 overflow-y-auto custom-scrollbar space-y-2 text-xs"></div>
         </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB: INVOICES, PAYMENTS & COMMISSION PAYOUTS -->
+      <!-- ======================================================== -->
+      <div id="tab-finance" class="tab-content tab-animate hidden space-y-5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 id="finance-tab-title" class="text-base font-bold text-slate-900">Invoices, Advances & Payouts</h2>
+            <p id="finance-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Track deal value, collected advances, pending balances & payouts</p>
+          </div>
+          <input type="text" id="finance-search" oninput="renderFinanceTab()" placeholder="Filter by client or company..."
+            class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500 w-60">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+            <span class="text-[11px] font-semibold text-slate-500">Total Deal Value</span>
+            <p id="fin-total-val" class="text-xl font-extrabold text-slate-900 mt-1.5 tabular-nums">₹0</p>
+          </div>
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+            <span class="text-[11px] font-semibold text-slate-500">Collected / Advance</span>
+            <p id="fin-collected-val" class="text-xl font-extrabold text-zepgreen-700 mt-1.5 tabular-nums">₹0</p>
+          </div>
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+            <span class="text-[11px] font-semibold text-slate-500">Pending Balance</span>
+            <p id="fin-pending-val" class="text-xl font-extrabold text-amber-600 mt-1.5 tabular-nums">₹0</p>
+          </div>
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card">
+            <span id="fin-comm-label" class="text-[11px] font-semibold text-slate-500">Est. Payout / Margin</span>
+            <p id="fin-comm-val" class="text-xl font-extrabold text-sky-700 mt-1.5 tabular-nums">₹0</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3">Client & Company</th>
+                <th class="px-4 py-3">Stage</th>
+                <th class="px-4 py-3">Deal Value</th>
+                <th class="px-4 py-3">Paid / Advance</th>
+                <th class="px-4 py-3">Balance Due</th>
+                <th class="px-4 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="finance-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB: DOCUMENTS & COMPLIANCE CHECKLIST VAULT -->
+      <!-- ======================================================== -->
+      <div id="tab-docs" class="tab-content tab-animate hidden space-y-5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 id="docs-tab-title" class="text-base font-bold text-slate-900">Documents & Compliance Vault</h2>
+            <p id="docs-tab-subtitle" class="text-xs text-slate-500 mt-0.5">Verify industry-specific checklists, KYC & milestone documents per deal</p>
+          </div>
+          <input type="text" id="docs-search" oninput="renderDocsTab()" placeholder="Filter deals or companies..."
+            class="bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-zepgreen-500 w-60">
+        </div>
+
+        <div id="docs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
     </main>
@@ -1770,7 +1862,8 @@
         <button onclick="setDrawerTab('timeline')" id="dtab-btn-timeline"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition shrink-0">Timeline</button>
         <button onclick="setDrawerTab('send')" id="dtab-btn-send"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition shrink-0">1-on-1 Quick
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition shrink-0">1-on-1
+          Quick
           Send</button>
         <button onclick="setDrawerTab('task')" id="dtab-btn-task"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition shrink-0">Schedule
@@ -1841,8 +1934,8 @@
 
       <!-- Drawer Tab 4: Industry Calculator -->
       <div id="dtab-calc" class="hidden flex-1 py-4 space-y-3 overflow-y-auto custom-scrollbar text-xs"></div>
-      </div>
     </div>
+  </div>
   </div>
 
   <!-- ADD / EDIT LEAD MODAL -->
@@ -2116,6 +2209,8 @@
       fleet: { title: 'Fleet Garage & Dispatch Master', subtitle: 'Manage luxury & EV vehicles, daily rates, and chauffeur assignments' },
       proposals: { title: 'Proposals & Follow-up Automation', subtitle: 'Extract spreadsheets and orchestrate multi-channel Email & WhatsApp quotes' },
       tasks: { title: 'Follow-up Task Management', subtitle: 'Track automated nudges, executive callbacks & booking confirmations' },
+      finance: { title: 'Invoices, Advances & Payouts', subtitle: 'Track deal value, collected advances, pending balances & payouts' },
+      docs: { title: 'Documents & Compliance Vault', subtitle: 'Verify industry-specific checklists, KYC & milestone documents' },
       settings: { title: 'Channel Integrations', subtitle: 'Configure WhatsApp Cloud API, Twilio & SMTP email delivery' },
       team: { title: 'Admin & Team Management', subtitle: 'Manage team roles, lead ownership, and monthly revenue targets' }
     };
@@ -2245,6 +2340,25 @@
           document.getElementById('header-page-title').innerText = accMeta.title;
           document.getElementById('header-page-subtitle').innerText = accMeta.subtitle;
         }
+
+        const sbMeta = SIDEBAR_CRM_META[activeIndustry] || SIDEBAR_CRM_META.zepaste_ev;
+        const setTxt = (id, v) => { const e = document.getElementById(id); if (e && v) e.innerText = v; };
+        setTxt('nav-pipeline-label', sbMeta.pipeline);
+        setTxt('nav-proposals-label', sbMeta.proposals);
+        setTxt('nav-tasks-label', sbMeta.tasks);
+        setTxt('nav-finance-label', sbMeta.finance);
+        setTxt('nav-docs-label', sbMeta.docs);
+        setTxt('finance-tab-title', sbMeta.financeTitle);
+        setTxt('finance-tab-subtitle', sbMeta.financeSub);
+        setTxt('docs-tab-title', sbMeta.docsTitle);
+        setTxt('docs-tab-subtitle', sbMeta.docsSub);
+        PAGE_HEADERS.pipeline.title = sbMeta.pipeline;
+        PAGE_HEADERS.proposals.title = sbMeta.proposals;
+        PAGE_HEADERS.tasks.title = sbMeta.tasks;
+        PAGE_HEADERS.finance.title = sbMeta.financeTitle;
+        PAGE_HEADERS.finance.subtitle = sbMeta.financeSub;
+        PAGE_HEADERS.docs.title = sbMeta.docsTitle;
+        PAGE_HEADERS.docs.subtitle = sbMeta.docsSub;
         const newCat = document.getElementById('new-lead-event');
         if (newCat) {
           newCat.innerHTML = p.categories.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -2292,6 +2406,8 @@
       await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs()]);
       renderNotifications();
       renderDashboardDeepAnalytics();
+      renderFinanceTab();
+      renderDocsTab();
     }
 
     function switchTab(tabId) {
@@ -4323,6 +4439,134 @@
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Lost Deal Reasons (${lostLeads.length})</span>
             ${lossHtml || '<p class="text-[11px] text-slate-400 italic">0 lost deals in this period</p>'}
           </div>`;
+      }
+    }
+
+    const SIDEBAR_CRM_META = {
+      zepaste_ev: { pipeline: 'Leads & Pipeline', proposals: 'Proposals & Outreach', tasks: 'Follow-up Tasks', finance: 'Invoices & Advances', financeTitle: 'Invoices, Advances & Fleet Billing', financeSub: 'Track booking values, advance deposits & pending balances', docs: 'Dispatch Docs Vault', docsTitle: 'Fleet Dispatch & Checklist Vault', docsSub: 'Verify route sheets, chauffeur assignments & pre-dispatch checks' },
+      loan_dsa: { pipeline: 'Loan Applications', proposals: 'Sanction & WA Desk', tasks: 'KYC & Doc Follow-ups', finance: 'Commission & Payouts', financeTitle: 'DSA Commission & Disbursement Ledger', financeSub: 'Track loan value, disbursed amount & expected DSA payout', docs: 'KYC & Loan Docs Vault', docsTitle: 'Borrower KYC & Bank Login Vault', docsSub: 'Track PAN, Aadhaar, 6M Bank Statements & ITR verification' },
+      logistics: { pipeline: 'Freight & Inquiries', proposals: 'Route Quotes & WA', tasks: 'POD & Dispatch Tasks', finance: 'Freight Billing & POD', financeTitle: 'Freight Invoices & Trip Settlements', financeSub: 'Track freight quotes, advance payments & POD settlements', docs: 'LR & E-Way Bill Vault', docsTitle: 'LR, E-Way Bill & POD Checklist', docsSub: 'Verify rate sheets, E-Way bills & signed POD uploads' },
+      solar: { pipeline: 'Solar Enquiries', proposals: 'kW Quotes & ROI', tasks: 'Site Visit Tasks', finance: 'Subsidy & Milestones', financeTitle: 'Solar EPC Payments & Subsidy Tracker', financeSub: 'Track EPC value, milestone advances & PM Surya Ghar balances', docs: 'DISCOM & Survey Docs', docsTitle: 'Rooftop Survey & Net-Metering Vault', docsSub: 'Track electricity bills, 3D shadow analysis & DISCOM approvals' },
+      manufacturing: { pipeline: 'B2B RFQ & Orders', proposals: 'Quotations & PI', tasks: 'Dispatch Follow-ups', finance: 'PO & GST Billing', financeTitle: 'B2B Order & Proforma Ledger', financeSub: 'Track PO values, advance deposits & pending dispatch balances', docs: 'QC & Dispatch Docs', docsTitle: 'Production QC & Compliance Vault', docsSub: 'Verify sample approval, PO receipt, QC & dispatch challans' },
+      real_estate: { pipeline: 'Property Leads', proposals: 'Brochures & Offers', tasks: 'Site Visit Follow-ups', finance: 'Booking & Registry', financeTitle: 'Property Booking & Payment Schedule', financeSub: 'Track unit values, token advances & registry balance due', docs: 'RERA & Registry Docs', docsTitle: 'RERA, Allotment & Registry Vault', docsSub: 'Track site visits, token receipts, stamp duty & agreements' },
+      coaching: { pipeline: 'Admissions & Leads', proposals: 'Fee Quotes & WA', tasks: 'Counsellor Follow-ups', finance: 'Fee & Installments', financeTitle: 'Student Fee & Installment Ledger', financeSub: 'Track total course fees, paid installments & pending dues', docs: 'Student Docs & IDs', docsTitle: 'Admission & Enrollment Checklist', docsSub: 'Verify demo class, fee receipt, ID docs & batch allocation' },
+      travel: { pipeline: 'Tour Enquiries', proposals: 'Itineraries & Quotes', tasks: 'Visa & Booking Tasks', finance: 'Booking & Payments', financeTitle: 'Tour Package Payments & Invoices', financeSub: 'Track package values, booking advances & departure balances', docs: 'Passport & Visa Vault', docsTitle: 'Passport, Visa & Voucher Checklist', docsSub: 'Verify passports, visa filing, flight tickets & hotel vouchers' },
+      recruitment: { pipeline: 'Candidates & Roles', proposals: 'JD & Offer Outreach', tasks: 'Interview Follow-ups', finance: 'Placement Invoices', financeTitle: 'Recruitment Fee & Invoice Tracker', financeSub: 'Track placement fees, retainer advances & joining settlements', docs: 'CV & Offer Vault', docsTitle: 'Candidate Screening & Offer Vault', docsSub: 'Verify CV screening, interviews, offer release & joining' },
+      automobile: { pipeline: 'Showroom Leads', proposals: 'On-Road Quotes & WA', tasks: 'Test Drive & Finance', finance: 'Finance & Delivery', financeTitle: 'Vehicle Booking & Finance Ledger', financeSub: 'Track on-road price, booking advance & loan disbursement', docs: 'RC, Insurance & KYC', docsTitle: 'Delivery, RC & Insurance Checklist', docsSub: 'Verify test drive, loan sanction, insurance & RTO registration' },
+      insurance: { pipeline: 'Policy Leads', proposals: 'Policy Quotes & WA', tasks: 'Renewal Reminders', finance: 'Premium & POSP Payout', financeTitle: 'Premium Collection & POSP Commission', financeSub: 'Track policy premiums, collected amounts & agent commissions', docs: 'Proposal & KYC Docs', docsTitle: 'Policy KYC & Underwriting Vault', docsSub: 'Verify quote, KYC, medical/inspection & policy issuance' },
+      distributor: { pipeline: 'Retailer Orders', proposals: 'Stockist Rates & WA', tasks: 'Collection Follow-ups', finance: 'Credit & Outstanding', financeTitle: 'Retailer Credit & Outstanding Ledger', financeSub: 'Track order values, payments received & overdue balances', docs: 'GST & Outlet KYC', docsTitle: 'Distributor Order & GST Checklist', docsSub: 'Verify GSTIN, credit check, dispatch & POD/payment receipt' }
+    };
+
+    function renderFinanceTab() {
+      const tbody = document.getElementById('finance-table-body');
+      if (!tbody) return;
+      const q = (document.getElementById('finance-search')?.value || '').toLowerCase();
+      const leads = (allLeads || []).filter(l =>
+        (l.name || '').toLowerCase().includes(q) || (l.company || '').toLowerCase().includes(q)
+      );
+      const totalVal = leads.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0);
+      const collected = leads.reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
+      const pending = Math.max(0, totalVal - collected);
+      const commRate = activeIndustry === 'loan_dsa' ? 0.015 : (activeIndustry === 'insurance' ? 0.15 : (activeIndustry === 'real_estate' ? 0.02 : 0.12));
+      const estComm = Math.round(totalVal * commRate);
+
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
+      set('fin-total-val', `₹${totalVal.toLocaleString('en-IN')}`);
+      set('fin-collected-val', `₹${collected.toLocaleString('en-IN')}`);
+      set('fin-pending-val', `₹${pending.toLocaleString('en-IN')}`);
+      set('fin-comm-val', `₹${estComm.toLocaleString('en-IN')}`);
+      set('finance-count-badge', leads.length);
+
+      tbody.innerHTML = leads.length ? leads.map(l => {
+        const val = Number(l.estimatedValue) || 0;
+        const paid = Number(l.advancePaid) || 0;
+        const bal = Math.max(0, val - paid);
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="px-4 py-3 cursor-pointer" onclick="openLeadDrawer('${l.id}')">
+              <div class="font-bold text-slate-900">${l.name}</div>
+              <div class="text-[11px] text-slate-500">${l.company || 'Private'}</div>
+            </td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[10px]">${l.crmStatus || 'New'}</span></td>
+            <td class="px-4 py-3 font-mono font-bold text-slate-900">₹${val.toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 font-mono font-bold text-zepgreen-700">₹${paid.toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 font-mono font-bold ${bal > 0 ? 'text-amber-600' : 'text-slate-400'}">₹${bal.toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 text-right">
+              <button onclick="recordLeadPayment('${l.id}', ${paid})" class="px-2.5 py-1 rounded-lg bg-zepgreen-50 hover:bg-zepgreen-100 text-zepgreen-700 border border-zepgreen-200 text-[11px] font-semibold transition">+ Record Payment</button>
+            </td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400 italic">No financial records found.</td></tr>';
+    }
+
+    async function recordLeadPayment(leadId, currentPaid) {
+      const amtStr = prompt('Enter payment / advance amount received (₹):', '25000');
+      if (amtStr === null) return;
+      const amt = Number(amtStr);
+      if (isNaN(amt) || amt <= 0) return showToast('Enter a valid amount', 'error');
+      const res = await fetch(`/api/leads/${leadId}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ advancePaid: (Number(currentPaid) || 0) + amt })
+      });
+      if (res.ok) {
+        showToast(`Recorded ₹${amt.toLocaleString('en-IN')} payment!`, 'success');
+        refreshAllData();
+      }
+    }
+
+    function renderDocsTab() {
+      const grid = document.getElementById('docs-grid');
+      if (!grid) return;
+      const q = (document.getElementById('docs-search')?.value || '').toLowerCase();
+      const curProfile = industryProfiles.find(x => x.id === activeIndustry);
+      const items = curProfile?.checklistItems || ['Document 1', 'Document 2', 'Document 3', 'Document 4'];
+      const leads = (allLeads || []).filter(l =>
+        (l.name || '').toLowerCase().includes(q) || (l.company || '').toLowerCase().includes(q)
+      );
+      const badge = document.getElementById('docs-count-badge');
+      if (badge) badge.innerText = leads.length;
+
+      grid.innerHTML = leads.length ? leads.map(l => {
+        const cList = l.checklist || [];
+        const doneCount = items.filter((_, i) => cList[i]).length;
+        const pct = Math.round((doneCount / items.length) * 100);
+        return `
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 cursor-pointer" onclick="openLeadDrawer('${l.id}')">
+                <h3 class="text-xs font-bold text-slate-900 truncate hover:text-zepgreen-700">${l.name}</h3>
+                <p class="text-[11px] text-slate-500 truncate">${l.company || 'Private'}</p>
+              </div>
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${pct === 100 ? 'bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${doneCount}/${items.length}</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+              <div class="brand-gradient h-1.5 rounded-full" style="width:${pct}%"></div>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              ${items.map((item, idx) => `
+                <label class="flex items-center gap-2 text-[11px] text-slate-700 cursor-pointer">
+                  <input type="checkbox" ${cList[idx] ? 'checked' : ''} onchange="toggleDocChecklistItem('${l.id}', ${idx}, this.checked)" class="w-3.5 h-3.5 accent-zepgreen-600 rounded">
+                  <span class="${cList[idx] ? 'line-through text-slate-400' : ''}">${item}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>`;
+      }).join('') : '<div class="col-span-full py-10 text-center text-xs text-slate-400 italic">No deals found.</div>';
+    }
+
+    async function toggleDocChecklistItem(leadId, idx, checked) {
+      const lead = allLeads.find(l => l.id === leadId);
+      if (!lead) return;
+      const checklist = Array.isArray(lead.checklist) ? [...lead.checklist] : [];
+      checklist[idx] = checked;
+      const res = await fetch(`/api/leads/${leadId}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checklist })
+      });
+      if (res.ok) {
+        lead.checklist = checklist;
+        renderDocsTab();
       }
     }
 
