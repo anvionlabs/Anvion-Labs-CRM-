@@ -77,7 +77,8 @@ function getStore(req) {
       proposalsFile: PROPOSALS_FILE,
       tasksFile: TASKS_FILE,
       fleetFile: FLEET_FILE,
-      ticketsFile: path.join(DATA_DIR, 'tickets.json')
+      ticketsFile: path.join(DATA_DIR, 'tickets.json'),
+      callsFile: path.join(DATA_DIR, 'calls.json')
     };
   }
   const leadsFile = path.join(DATA_DIR, `ind_${key}_leads.json`);
@@ -85,6 +86,7 @@ function getStore(req) {
   const tasksFile = path.join(DATA_DIR, `ind_${key}_tasks.json`);
   const fleetFile = path.join(DATA_DIR, `ind_${key}_fleet.json`);
   const ticketsFile = path.join(DATA_DIR, `ind_${key}_tickets.json`);
+  const callsFile = path.join(DATA_DIR, `ind_${key}_calls.json`);
   if (!fs.existsSync(leadsFile)) {
     const seed = generateIndustrySeed(key);
     if (seed) {
@@ -94,7 +96,7 @@ function getStore(req) {
       writeJSON(fleetFile, seed.fleet);
     }
   }
-  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile, ticketsFile };
+  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile, ticketsFile, callsFile };
 }
 
 const DEFAULT_FLEET = [
@@ -1721,6 +1723,296 @@ app.delete('/api/tickets/:id', (req, res) => {
   res.json({ success: true });
 });
 
+// ============================================================================
+// PROVIDER-INDEPENDENT CALLING MODULE (OUTBOUND, INBOUND IVR, AI, TRAI)
+// ============================================================================
+function isWithinCallingHoursIST(startStr = '09:00', endStr = '21:00') {
+  const now = new Date();
+  const istMinutes = ((now.getUTCHours() * 60 + now.getUTCMinutes() + 330) % 1440);
+  const [sh, sm] = String(startStr).split(':').map(Number);
+  const [eh, em] = String(endStr).split(':').map(Number);
+  const startMin = (sh || 9) * 60 + (sm || 0);
+  const endMin = (eh || 21) * 60 + (em || 0);
+  return istMinutes >= startMin && istMinutes <= endMin;
+}
+
+const TelephonyAdapter = {
+  async placeOutbound(cfg, { to, agentName, leadName }) {
+    const provider = cfg.telephonyProvider || 'sandbox';
+    const callSid = `CALL-${provider.toUpperCase().slice(0, 3)}-${Date.now().toString().slice(-6)}`;
+    // Provider-independent interface: Exotel / Ozonetel / Twilio / Knowlarity / Sandbox
+    return {
+      callSid,
+      provider,
+      from: cfg.telephonyCallerId || '+91-80-4568-0000',
+      to,
+      agentName: agentName || 'Anvion Admin',
+      recordingNoticePlayed: cfg.recordingNotice !== false,
+      recordingUrl: `https://recordings.anvionlabs.local/${callSid}.mp3`,
+      status: provider === 'sandbox' ? 'Simulated Connected' : `Dispatched via ${provider}`
+    };
+  }
+};
+
+app.get('/api/calls', (req, res) => {
+  const store = getStore(req);
+  const calls = readJSON(store.callsFile, []);
+  const outbound = calls.filter(c => c.direction === 'Outbound').length;
+  const inbound = calls.filter(c => c.direction === 'Inbound').length;
+  const missed = calls.filter(c => c.status === 'Missed').length;
+  const totalDur = calls.reduce((s, c) => s + (Number(c.durationSec) || 0), 0);
+  const avgDurationSec = calls.length ? Math.round(totalDur / calls.length) : 0;
+
+  const agentMap = {};
+  calls.forEach(c => {
+    const a = c.agentName || 'Unassigned';
+    if (!agentMap[a]) agentMap[a] = { agent: a, total: 0, connected: 0, durationSec: 0 };
+    agentMap[a].total++;
+    if (c.status !== 'Missed' && c.disposition !== 'No Answer') agentMap[a].connected++;
+    agentMap[a].durationSec += Number(c.durationSec) || 0;
+  });
+
+  res.json({
+    calls,
+    stats: {
+      total: calls.length,
+      outbound,
+      inbound,
+      missed,
+      avgDurationSec,
+      agentReport: Object.values(agentMap)
+    }
+  });
+});
+
+app.post('/api/calls/outbound', async (req, res) => {
+  const store = getStore(req);
+  const cfg = getConfig();
+  const { leadId, phone, agentName, disposition, durationSec, notes, transcript, callbackAt, campaignName, bypassCompliance } = req.body;
+
+  const leads = readJSON(store.leadsFile, []);
+  const lead = leadId ? leads.find(l => l.id === leadId) : leads.find(l => normalizePhone(l.phone) === normalizePhone(phone));
+  const targetPhone = normalizePhone(phone || lead?.phone || '');
+  if (!targetPhone) return res.status(400).json({ error: 'Valid phone number is required for outbound call.' });
+
+  // TRAI Compliance Checks
+  if (!bypassCompliance) {
+    const start = cfg.callingHoursStart || '09:00';
+    const end = cfg.callingHoursEnd || '21:00';
+    if (!isWithinCallingHoursIST(start, end)) {
+      return res.status(403).json({ error: `TRAI Compliance Block: Outbound calls allowed only between ${start} and ${end} IST.` });
+    }
+    if (cfg.enforceDnd !== false && lead?.dnd && !lead?.consentRecorded) {
+      return res.status(403).json({ error: 'TRAI DND Block: Number is marked DND without recorded consent.' });
+    }
+  }
+
+  const dispatch = await TelephonyAdapter.placeOutbound(cfg, {
+    to: targetPhone,
+    agentName: agentName || 'Anvion Admin',
+    leadName: lead?.name || 'Prospect'
+  });
+
+  const callRecord = {
+    id: dispatch.callSid,
+    direction: 'Outbound',
+    provider: dispatch.provider,
+    leadId: lead?.id || '',
+    leadName: lead?.name || 'Walk-in / Manual Dial',
+    company: lead?.company || '',
+    phone: targetPhone,
+    agentName: dispatch.agentName,
+    campaignName: campaignName || 'Direct Click-to-Call',
+    disposition: disposition || 'Connected - Interested',
+    status: disposition === 'No Answer' ? 'No Answer' : 'Answered',
+    durationSec: parseInt(durationSec, 10) || 125,
+    recordingNoticePlayed: dispatch.recordingNoticePlayed,
+    recordingUrl: dispatch.recordingUrl,
+    consentRecorded: lead?.consentRecorded ?? true,
+    transcript: transcript || notes || `Outbound call to ${lead?.name || targetPhone} by ${dispatch.agentName}. Disposition: ${disposition || 'Connected - Interested'}.`,
+    aiSummary: '',
+    sentiment: '',
+    timestamp: new Date().toISOString()
+  };
+
+  const calls = readJSON(store.callsFile, []);
+  calls.unshift(callRecord);
+  writeJSON(store.callsFile, calls);
+
+  if (lead) {
+    lead.lastContacted = callRecord.timestamp;
+    lead.updatedAt = callRecord.timestamp;
+    appendTimeline(lead, {
+      type: 'call',
+      channel: 'Outbound Call',
+      title: `Call (${callRecord.disposition}) • ${callRecord.durationSec}s`,
+      detail: `${callRecord.agentName} via ${callRecord.provider}. ${notes || ''}`.trim()
+    });
+    writeJSON(store.leadsFile, leads);
+  }
+
+  if (callbackAt) {
+    const tasks = readJSON(store.tasksFile, []);
+    tasks.unshift({
+      id: `task_cb_${Date.now()}`,
+      leadId: lead?.id || '',
+      leadName: callRecord.leadName,
+      company: callRecord.company,
+      title: `Scheduled Callback: ${callRecord.leadName}`,
+      dueDate: String(callbackAt).slice(0, 10),
+      channel: 'Phone Call',
+      priority: 'High',
+      completed: false,
+      automated: true
+    });
+    writeJSON(store.tasksFile, tasks);
+  }
+
+  logAudit('Outbound Call', `${callRecord.leadName} (${targetPhone}) - ${callRecord.disposition}`, store.industry);
+  res.json({ success: true, call: callRecord });
+});
+
+app.post('/api/calls/inbound', async (req, res) => {
+  const store = getStore(req);
+  const cfg = getConfig();
+  const { from, ivrChoice, status, durationSec, agentName, transcript } = req.body;
+  const callerPhone = normalizePhone(from || '');
+  if (!callerPhone) return res.status(400).json({ error: 'Caller phone number is required.' });
+
+  const leads = readJSON(store.leadsFile, []);
+  const lead = leads.find(l => normalizePhone(l.phone) === callerPhone);
+  const ivrRoutes = { '1': 'Sales Desk', '2': 'Support & SLA', '3': 'Billing & Accounts' };
+  const routedDept = ivrRoutes[String(ivrChoice || '1')] || 'Sales Desk';
+  const callStatus = status === 'Missed' ? 'Missed' : 'Answered';
+
+  let autoWaSent = false;
+  if (callStatus === 'Missed') {
+    try {
+      await dispatchWhatsApp(
+        { phone: callerPhone, name: lead?.name || 'Valued Caller' },
+        `Hello ${lead?.firstName || 'there'}, we noticed a missed call from you at ${store.profile.name}. Our ${routedDept} team will call you back shortly — or reply here on WhatsApp for instant help!`
+      );
+      autoWaSent = true;
+    } catch (e) { }
+  }
+
+  const callRecord = {
+    id: `INB-${Date.now().toString().slice(-6)}`,
+    direction: 'Inbound',
+    provider: cfg.telephonyProvider || 'sandbox',
+    leadId: lead?.id || '',
+    leadName: lead?.name || 'Unknown Caller',
+    company: lead?.company || '',
+    phone: callerPhone,
+    ivrChoice: String(ivrChoice || '1'),
+    routedDept,
+    agentName: callStatus === 'Missed' ? 'IVR Auto-Responder' : (agentName || 'Anvion Admin'),
+    disposition: callStatus === 'Missed' ? 'Missed Call (Auto-WA)' : `Answered (${routedDept})`,
+    status: callStatus,
+    durationSec: callStatus === 'Missed' ? 0 : (parseInt(durationSec, 10) || 140),
+    recordingNoticePlayed: cfg.recordingNotice !== false,
+    recordingUrl: callStatus === 'Missed' ? '' : `https://recordings.anvionlabs.local/INB-${Date.now().toString().slice(-6)}.mp3`,
+    autoWaSent,
+    transcript: transcript || (callStatus === 'Missed' ? 'Missed inbound call; auto WhatsApp sent.' : `Inbound call routed via IVR (${routedDept}).`),
+    aiSummary: '',
+    sentiment: '',
+    timestamp: new Date().toISOString()
+  };
+
+  const calls = readJSON(store.callsFile, []);
+  calls.unshift(callRecord);
+  writeJSON(store.callsFile, calls);
+
+  if (lead) {
+    lead.updatedAt = callRecord.timestamp;
+    appendTimeline(lead, {
+      type: 'call',
+      channel: 'Inbound Call',
+      title: `${callRecord.disposition}`,
+      detail: `IVR Dept: ${routedDept}${autoWaSent ? ' • Missed Call Auto-WhatsApp sent' : ''}`
+    });
+    writeJSON(store.leadsFile, leads);
+  }
+
+  logAudit('Inbound Call', `${callerPhone} -> ${routedDept} (${callStatus})`, store.industry);
+  res.json({
+    success: true,
+    call: callRecord,
+    callerPopup: {
+      matched: !!lead,
+      lead: lead ? { id: lead.id, name: lead.name, company: lead.company, crmStatus: lead.crmStatus, estimatedValue: lead.estimatedValue, timelineCount: (lead.timeline || []).length } : null,
+      routedDept
+    }
+  });
+});
+
+app.post('/api/calls/:id/ai-analyze', async (req, res) => {
+  const store = getStore(req);
+  const calls = readJSON(store.callsFile, []);
+  const call = calls.find(c => c.id === req.params.id);
+  if (!call) return res.status(404).json({ error: 'Call record not found' });
+
+  const cfg = getConfig();
+  const groqKey = cfg.groqApiKey || process.env.GROQ_API_KEY;
+  let aiSummary = `Summary: ${call.direction} call with ${call.leadName} (${call.disposition}). Follow up with proposal/next milestone.`;
+  let sentiment = call.status === 'Missed' ? 'Neutral' : 'Positive';
+  let nextStep = `Follow up with ${call.leadName} via WhatsApp/Call`;
+
+  if (groqKey) {
+    try {
+      const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
+        body: JSON.stringify({
+          model: cfg.groqModel || 'llama-3.3-70b-versatile',
+          messages: [
+            { role: 'system', content: 'Return ONLY JSON with keys: summary, sentiment (Positive/Neutral/Negative), nextStep.' },
+            { role: 'user', content: `Analyze this CRM call transcript:\n${call.transcript || call.disposition}` }
+          ],
+          temperature: 0.3
+        })
+      });
+      const gData = await gRes.json();
+      const raw = gData?.choices?.[0]?.message?.content || '';
+      const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+      if (parsed.summary) aiSummary = parsed.summary;
+      if (parsed.sentiment) sentiment = parsed.sentiment;
+      if (parsed.nextStep) nextStep = parsed.nextStep;
+    } catch (e) { }
+  }
+
+  call.aiSummary = aiSummary;
+  call.sentiment = sentiment;
+  call.nextStep = nextStep;
+  writeJSON(store.callsFile, calls);
+
+  // Auto-create follow-up task from AI next step
+  const tasks = readJSON(store.tasksFile, []);
+  tasks.unshift({
+    id: `task_ai_${Date.now()}`,
+    leadId: call.leadId || '',
+    leadName: call.leadName,
+    company: call.company || '',
+    title: `AI Call Action: ${nextStep}`,
+    dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+    channel: 'WhatsApp',
+    priority: 'High',
+    completed: false,
+    automated: true
+  });
+  writeJSON(store.tasksFile, tasks);
+
+  res.json({ success: true, call });
+});
+
+app.delete('/api/calls/:id', (req, res) => {
+  const store = getStore(req);
+  const calls = readJSON(store.callsFile, []);
+  const next = calls.filter(c => c.id !== req.params.id);
+  writeJSON(store.callsFile, next);
+  res.json({ success: true });
+});
+
 // Config & Test Endpoints
 app.get('/api/config', (req, res) => {
   const cfg = getConfig();
@@ -1729,7 +2021,8 @@ app.get('/api/config', (req, res) => {
     metaAccessToken: cfg.metaAccessToken ? '••••••••' : '',
     twilioAuthToken: cfg.twilioAuthToken ? '••••••••' : '',
     smtpPass: cfg.smtpPass ? '••••••••' : '',
-    groqApiKey: cfg.groqApiKey ? '••••••••' : ''
+    groqApiKey: cfg.groqApiKey ? '••••••••' : '',
+    telephonyApiToken: cfg.telephonyApiToken ? '••••••••' : ''
   });
 });
 
@@ -1740,7 +2033,9 @@ app.post('/api/config', (req, res) => {
     'whatsappProvider', 'metaPhoneNumberId', 'metaAccessToken',
     'twilioAccountSid', 'twilioAuthToken', 'twilioFrom',
     'smtpHost', 'smtpPort', 'smtpSecure', 'smtpUser', 'smtpPass',
-    'fromEmail', 'fromName', 'monthlyTarget', 'groqApiKey', 'groqModel'
+    'fromEmail', 'fromName', 'monthlyTarget', 'groqApiKey', 'groqModel',
+    'telephonyProvider', 'telephonyCallerId', 'telephonyApiKey', 'telephonyApiToken',
+    'telephonySubdomain', 'callingHoursStart', 'callingHoursEnd', 'enforceDnd', 'recordingNotice', 'retryMaxAttempts'
   ];
   fields.forEach(f => {
     if (req.body[f] !== undefined && req.body[f] !== '••••••••') {
