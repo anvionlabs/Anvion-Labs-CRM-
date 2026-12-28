@@ -80,7 +80,8 @@ function getStore(req) {
       ticketsFile: path.join(DATA_DIR, 'tickets.json'),
       callsFile: path.join(DATA_DIR, 'calls.json'),
       workflowsFile: path.join(DATA_DIR, 'workflows.json'),
-      invoicesFile: path.join(DATA_DIR, 'invoices.json')
+      invoicesFile: path.join(DATA_DIR, 'invoices.json'),
+      receptionistFile: path.join(DATA_DIR, 'receptionist.json')
     };
   }
   const leadsFile = path.join(DATA_DIR, `ind_${key}_leads.json`);
@@ -91,6 +92,7 @@ function getStore(req) {
   const callsFile = path.join(DATA_DIR, `ind_${key}_calls.json`);
   const workflowsFile = path.join(DATA_DIR, `ind_${key}_workflows.json`);
   const invoicesFile = path.join(DATA_DIR, `ind_${key}_invoices.json`);
+  const receptionistFile = path.join(DATA_DIR, `ind_${key}_receptionist.json`);
   if (!fs.existsSync(leadsFile)) {
     const seed = generateIndustrySeed(key);
     if (seed) {
@@ -100,7 +102,7 @@ function getStore(req) {
       writeJSON(fleetFile, seed.fleet);
     }
   }
-  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile, ticketsFile, callsFile, workflowsFile, invoicesFile };
+  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile, ticketsFile, callsFile, workflowsFile, invoicesFile, receptionistFile };
 }
 
 const DEFAULT_FLEET = [
@@ -2236,6 +2238,177 @@ app.get('/api/backup', (req, res) => {
   };
   res.setHeader('Content-Disposition', `attachment; filename="anvion-crm-backup-${store.industry}.json"`);
   res.json(snapshot);
+});
+
+// ============================================================================
+// AI VOICE RECEPTIONIST (LIVEKIT + REALTIME VOICE AGENT INTEGRATION)
+// ============================================================================
+function getReceptionistConfig(store) {
+  let cfg = readJSON(store.receptionistFile, null);
+  if (!cfg) {
+    cfg = {
+      enabled: true,
+      voiceId: 'coral',
+      model: 'gpt-realtime-mini',
+      greeting: `Hello! Thank you for calling ${store.profile.name}. I am your AI Voice Receptionist. How may I assist you today?`,
+      hours: 'Mon-Sat 09:00 AM - 09:00 PM IST',
+      transferNumber: '+91-9811001001',
+      faqs: `Services: ${store.profile.subtitle}\nLocation: Pan India\nSupport: Instant WhatsApp & Callback available`
+    };
+    writeJSON(store.receptionistFile, cfg);
+  }
+  return cfg;
+}
+
+app.get('/api/receptionist/config', (req, res) => {
+  const store = getStore(req);
+  res.json({ config: getReceptionistConfig(store) });
+});
+
+app.post('/api/receptionist/config', (req, res) => {
+  const store = getStore(req);
+  const current = getReceptionistConfig(store);
+  const updated = { ...current };
+  ['enabled', 'voiceId', 'model', 'greeting', 'hours', 'transferNumber', 'faqs'].forEach(k => {
+    if (req.body[k] !== undefined) updated[k] = req.body[k];
+  });
+  writeJSON(store.receptionistFile, updated);
+  logAudit('AI Receptionist Updated', `Voice: ${updated.voiceId}, Hours: ${updated.hours}`, store.industry);
+  res.json({ success: true, config: updated });
+});
+
+// Webhook for AIReceptionist-main (LiveKit Python agent)
+app.post('/api/receptionist/webhook', (req, res) => {
+  const store = getStore(req);
+  const { caller_phone, caller_name, summary, transcript, intent, transferred } = req.body || {};
+  const phone = normalizePhone(caller_phone || '');
+  const leads = readJSON(store.leadsFile, []);
+  const lead = phone ? leads.find(l => normalizePhone(l.phone) === phone) : null;
+
+  const callRecord = {
+    id: `AIR-${Date.now().toString().slice(-6)}`,
+    direction: 'Inbound',
+    provider: 'AI Voice Receptionist',
+    leadId: lead?.id || '',
+    leadName: lead?.name || caller_name || 'AI Caller',
+    company: lead?.company || '',
+    phone: phone || 'Voice WebRTC',
+    agentName: 'AI Voice Receptionist',
+    disposition: transferred ? 'Transferred to Agent' : (intent || 'AI Handled / Message Taken'),
+    status: 'Answered',
+    durationSec: 95,
+    recordingNoticePlayed: true,
+    transcript: transcript || summary || 'Handled by AI Voice Receptionist.',
+    aiSummary: summary || 'AI Receptionist answered caller query and logged message.',
+    sentiment: 'Positive',
+    timestamp: new Date().toISOString()
+  };
+
+  const calls = readJSON(store.callsFile, []);
+  calls.unshift(callRecord);
+  writeJSON(store.callsFile, calls);
+
+  if (lead) {
+    lead.updatedAt = callRecord.timestamp;
+    appendTimeline(lead, {
+      type: 'call',
+      channel: 'AI Receptionist',
+      title: `AI Voice Call (${callRecord.disposition})`,
+      detail: callRecord.aiSummary
+    });
+    writeJSON(store.leadsFile, leads);
+  }
+
+  const tasks = readJSON(store.tasksFile, []);
+  tasks.unshift({
+    id: `task_air_${Date.now()}`,
+    leadId: lead?.id || '',
+    leadName: callRecord.leadName,
+    company: callRecord.company,
+    title: `AI Receptionist Follow-up: ${summary || callRecord.disposition}`.slice(0, 90),
+    dueDate: new Date().toISOString().split('T')[0],
+    channel: 'Phone Call',
+    priority: 'High',
+    completed: false,
+    automated: true
+  });
+  writeJSON(store.tasksFile, tasks);
+
+  logAudit('AI Receptionist Call', `${callRecord.leadName} (${callRecord.disposition})`, store.industry);
+  res.json({ success: true, call: callRecord });
+});
+
+app.post('/api/receptionist/simulate', async (req, res) => {
+  const store = getStore(req);
+  const rCfg = getReceptionistConfig(store);
+  const cfg = getConfig();
+  const { from, query } = req.body || {};
+  if (!query) return res.status(400).json({ error: 'Caller query is required.' });
+
+  const callerPhone = normalizePhone(from || '+919811001122');
+  const leads = readJSON(store.leadsFile, []);
+  const lead = leads.find(l => normalizePhone(l.phone) === callerPhone);
+
+  let aiReply = `Thank you for calling ${store.profile.name}. Based on our ${rCfg.hours} schedule, I have noted your request ("${query}") and our specialist will reach out shortly, or I can transfer you to ${rCfg.transferNumber}.`;
+  let actionTaken = 'Message Taken';
+
+  const groqKey = cfg.groqApiKey || process.env.GROQ_API_KEY;
+  if (groqKey) {
+    try {
+      const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
+        body: JSON.stringify({
+          model: cfg.groqModel || 'llama-3.3-70b-versatile',
+          messages: [
+            { role: 'system', content: `You are the AI Voice Receptionist for ${store.profile.name}. Hours: ${rCfg.hours}. FAQs:\n${rCfg.faqs}\nTransfer: ${rCfg.transferNumber}. Reply concisely in 2 sentences as a polite phone receptionist and return JSON: {"reply":"...","action":"FAQ Answered|Message Taken|Transferred"}` },
+            { role: 'user', content: query }
+          ],
+          temperature: 0.4
+        })
+      });
+      const gData = await gRes.json();
+      const raw = gData?.choices?.[0]?.message?.content || '';
+      const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+      if (parsed.reply) aiReply = parsed.reply;
+      if (parsed.action) actionTaken = parsed.action;
+    } catch (e) { }
+  }
+
+  const callRecord = {
+    id: `AIR-${Date.now().toString().slice(-6)}`,
+    direction: 'Inbound',
+    provider: `AI Receptionist (${rCfg.voiceId})`,
+    leadId: lead?.id || '',
+    leadName: lead?.name || 'Inbound Caller',
+    company: lead?.company || '',
+    phone: callerPhone,
+    agentName: `AI Voice (${rCfg.voiceId})`,
+    disposition: actionTaken,
+    status: 'Answered',
+    durationSec: 68,
+    recordingNoticePlayed: true,
+    transcript: `Caller: ${query}\nAI Receptionist: ${aiReply}`,
+    aiSummary: `${actionTaken}: ${query}`,
+    sentiment: 'Positive',
+    timestamp: new Date().toISOString()
+  };
+
+  const calls = readJSON(store.callsFile, []);
+  calls.unshift(callRecord);
+  writeJSON(store.callsFile, calls);
+
+  if (lead) {
+    appendTimeline(lead, {
+      type: 'call',
+      channel: 'AI Voice Receptionist',
+      title: `AI Call (${actionTaken})`,
+      detail: `Q: ${query} | AI: ${aiReply}`
+    });
+    writeJSON(store.leadsFile, leads);
+  }
+
+  res.json({ success: true, reply: aiReply, action: actionTaken, call: callRecord });
 });
 
 // Config & Test Endpoints

@@ -1983,6 +1983,47 @@
               <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Agent-wise Calling Report</h2>
               <div id="calls-agent-report" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
             </div>
+
+            <!-- AI Voice Receptionist (LiveKit + Realtime Agent) -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="bot" class="w-4 h-4 text-zepgreen-600"></i>
+                    <span>AI Voice Receptionist (24/7 Auto-Answer & FAQ)</span>
+                  </h2>
+                  <p class="text-[11px] text-slate-500">Powered by AIReceptionist LiveKit engine • Auto-logs calls, FAQs & callbacks to CRM</p>
+                </div>
+                <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200">Webhook: /api/receptionist/webhook</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2.5">
+                  <div class="grid grid-cols-2 gap-2">
+                    <select id="air-voice" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
+                      <option value="coral">Voice: Coral (Warm)</option>
+                      <option value="alloy">Voice: Alloy</option>
+                      <option value="sage">Voice: Sage</option>
+                      <option value="shimmer">Voice: Shimmer</option>
+                      <option value="marin">Voice: Marin</option>
+                    </select>
+                    <input type="text" id="air-transfer" placeholder="Transfer Phone (+91...)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
+                  </div>
+                  <input type="text" id="air-hours" placeholder="Business Hours (e.g. Mon-Sat 9AM-9PM)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                  <textarea id="air-greeting" rows="2" placeholder="AI Receptionist Greeting..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5"></textarea>
+                  <textarea id="air-faqs" rows="2" placeholder="Business FAQs / Services..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5"></textarea>
+                  <button onclick="saveReceptionistConfig()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition">Save AI Receptionist Config</button>
+                </div>
+
+                <div class="space-y-2.5 bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4">
+                  <h3 class="font-bold text-slate-900">Test AI Voice Receptionist Call</h3>
+                  <input type="text" id="air-test-phone" placeholder="Caller Phone (+9198...)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 font-mono">
+                  <textarea id="air-test-query" rows="3" placeholder="What is the caller asking? (e.g. What are your charges and availability for tomorrow?)" class="w-full bg-white border border-slate-200 rounded-xl p-2.5"></textarea>
+                  <button onclick="simulateReceptionistCall()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">Simulate AI Receptionist Call</button>
+                  <div id="air-sim-output" class="hidden p-3 rounded-xl bg-white border border-zepgreen-200 text-[11px] text-slate-700"></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2770,7 +2811,7 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchCalls(), fetchInvoices()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchCalls(), fetchInvoices(), fetchReceptionistConfig()]);
       renderNotifications();
       renderDashboardDeepAnalytics();
       renderFinanceTab();
@@ -5389,6 +5430,56 @@
 
     function downloadCrmBackup() {
       window.open(`/api/backup?industry=${activeIndustry}`, '_blank');
+    }
+
+    // AI VOICE RECEPTIONIST
+    async function fetchReceptionistConfig() {
+      try {
+        const res = await fetch(`/api/receptionist/config?industry=${activeIndustry}`);
+        const data = await res.json();
+        const c = data.config || {};
+        if (document.getElementById('air-voice')) document.getElementById('air-voice').value = c.voiceId || 'coral';
+        if (document.getElementById('air-transfer')) document.getElementById('air-transfer').value = c.transferNumber || '';
+        if (document.getElementById('air-hours')) document.getElementById('air-hours').value = c.hours || '';
+        if (document.getElementById('air-greeting')) document.getElementById('air-greeting').value = c.greeting || '';
+        if (document.getElementById('air-faqs')) document.getElementById('air-faqs').value = c.faqs || '';
+      } catch (e) { }
+    }
+
+    async function saveReceptionistConfig() {
+      const res = await fetch(`/api/receptionist/config?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          voiceId: document.getElementById('air-voice').value,
+          transferNumber: document.getElementById('air-transfer').value,
+          hours: document.getElementById('air-hours').value,
+          greeting: document.getElementById('air-greeting').value,
+          faqs: document.getElementById('air-faqs').value
+        })
+      });
+      if (res.ok) showToast('AI Voice Receptionist config saved!', 'success');
+    }
+
+    async function simulateReceptionistCall() {
+      const from = document.getElementById('air-test-phone').value.trim();
+      const query = document.getElementById('air-test-query').value.trim();
+      if (!query) return showToast('Enter caller query to test', 'error');
+      const res = await fetch(`/api/receptionist/simulate?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, query })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const out = document.getElementById('air-sim-output');
+        if (out) {
+          out.classList.remove('hidden');
+          out.innerHTML = `<strong class="text-zepgreen-700">${data.action}:</strong> ${data.reply}`;
+        }
+        showToast('AI Receptionist handled & logged call!', 'success');
+        refreshAllData();
+      }
     }
 
     // THEME TOGGLE (LIGHT / DARK)
