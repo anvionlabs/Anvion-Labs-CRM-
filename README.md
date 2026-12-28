@@ -1,5 +1,7 @@
 # Aperture — Open Agency OS
 
+
+
 **An open-source alternative to GoHighLevel, assembled from software that already exists.**
 
 We are not cloning a closed product. We are integrating mature, already-available, but disconnected open-source systems into one self-hosted agency operating system.
