@@ -78,7 +78,9 @@ function getStore(req) {
       tasksFile: TASKS_FILE,
       fleetFile: FLEET_FILE,
       ticketsFile: path.join(DATA_DIR, 'tickets.json'),
-      callsFile: path.join(DATA_DIR, 'calls.json')
+      callsFile: path.join(DATA_DIR, 'calls.json'),
+      workflowsFile: path.join(DATA_DIR, 'workflows.json'),
+      invoicesFile: path.join(DATA_DIR, 'invoices.json')
     };
   }
   const leadsFile = path.join(DATA_DIR, `ind_${key}_leads.json`);
@@ -87,6 +89,8 @@ function getStore(req) {
   const fleetFile = path.join(DATA_DIR, `ind_${key}_fleet.json`);
   const ticketsFile = path.join(DATA_DIR, `ind_${key}_tickets.json`);
   const callsFile = path.join(DATA_DIR, `ind_${key}_calls.json`);
+  const workflowsFile = path.join(DATA_DIR, `ind_${key}_workflows.json`);
+  const invoicesFile = path.join(DATA_DIR, `ind_${key}_invoices.json`);
   if (!fs.existsSync(leadsFile)) {
     const seed = generateIndustrySeed(key);
     if (seed) {
@@ -96,7 +100,7 @@ function getStore(req) {
       writeJSON(fleetFile, seed.fleet);
     }
   }
-  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile, ticketsFile, callsFile };
+  return { industry: key, profile, leadsFile, proposalsFile, tasksFile, fleetFile, ticketsFile, callsFile, workflowsFile, invoicesFile };
 }
 
 const DEFAULT_FLEET = [
@@ -1406,6 +1410,8 @@ app.post('/api/leads', (req, res) => {
   };
   leads.unshift(newLead);
   writeJSON(store.leadsFile, leads);
+  runWorkflowsForEvent(store, 'lead_created', newLead);
+  if ((newLead.estimatedValue || 0) >= 1000000) runWorkflowsForEvent(store, 'high_value_deal', newLead);
   res.json({ success: true, lead: newLead });
 });
 
@@ -1426,6 +1432,7 @@ app.post('/api/leads/update-status', (req, res) => {
       detail: lostReason ? `Deal marked Lost (${lostReason}).` : `Deal stage updated in sales pipeline.`
     });
     logAudit('Stage Updated', `${lead.name} → ${crmStatus}${lostReason ? ` (${lostReason})` : ''}`, store.industry);
+    runWorkflowsForEvent(store, 'stage_changed', lead);
   }
   if (notes !== undefined) lead.notes = notes;
   lead.updatedAt = new Date().toISOString();
@@ -2011,6 +2018,207 @@ app.delete('/api/calls/:id', (req, res) => {
   const next = calls.filter(c => c.id !== req.params.id);
   writeJSON(store.callsFile, next);
   res.json({ success: true });
+});
+
+// ============================================================================
+// TRIGGER-BASED WORKFLOW AUTOMATION, APPROVALS, GST INVOICES & BACKUP
+// ============================================================================
+function getWorkflows(store) {
+  let rules = readJSON(store.workflowsFile, null);
+  if (!Array.isArray(rules)) {
+    rules = [
+      { id: 'wf_1', name: 'New Lead Instant Follow-up Task', triggerEvent: 'lead_created', conditionValue: '', actionType: 'create_task', enabled: true },
+      { id: 'wf_2', name: 'High-Value Deal (≥ ₹10L) Manager Approval', triggerEvent: 'high_value_deal', conditionValue: '1000000', actionType: 'require_approval', enabled: true },
+      { id: 'wf_3', name: 'Stage Progression Follow-up Nudge', triggerEvent: 'stage_changed', conditionValue: '', actionType: 'create_task', enabled: true }
+    ];
+    writeJSON(store.workflowsFile, rules);
+  }
+  return rules;
+}
+
+function runWorkflowsForEvent(store, eventName, lead) {
+  const rules = getWorkflows(store).filter(r => r.enabled && r.triggerEvent === eventName);
+  if (!rules.length) return;
+  const tasks = readJSON(store.tasksFile, []);
+  let tasksChanged = false;
+  rules.forEach(r => {
+    if (r.actionType === 'create_task') {
+      tasks.unshift({
+        id: `task_wf_${Date.now()}_${Math.floor(Math.random() * 100)}`,
+        leadId: lead.id,
+        leadName: lead.name,
+        company: lead.company || '',
+        title: `[Auto: ${r.name}] Follow up with ${lead.name}`,
+        dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+        channel: 'WhatsApp',
+        priority: 'High',
+        completed: false,
+        automated: true
+      });
+      tasksChanged = true;
+    } else if (r.actionType === 'require_approval') {
+      lead.approvalStatus = 'Pending Approval';
+      const leads = readJSON(store.leadsFile, []);
+      const idx = leads.findIndex(x => x.id === lead.id);
+      if (idx >= 0) {
+        leads[idx].approvalStatus = 'Pending Approval';
+        writeJSON(store.leadsFile, leads);
+      }
+      logAudit('Approval Required', `${lead.name} (₹${Number(lead.estimatedValue || 0).toLocaleString('en-IN')}) flagged by "${r.name}"`, store.industry);
+    }
+  });
+  if (tasksChanged) writeJSON(store.tasksFile, tasks);
+}
+
+app.get('/api/workflows', (req, res) => {
+  const store = getStore(req);
+  res.json({ workflows: getWorkflows(store) });
+});
+
+app.post('/api/workflows', (req, res) => {
+  const store = getStore(req);
+  const { name, triggerEvent, conditionValue, actionType } = req.body;
+  if (!name) return res.status(400).json({ error: 'Workflow name required' });
+  const rules = getWorkflows(store);
+  const newRule = {
+    id: `wf_${Date.now()}`,
+    name,
+    triggerEvent: triggerEvent || 'lead_created',
+    conditionValue: conditionValue || '',
+    actionType: actionType || 'create_task',
+    enabled: true
+  };
+  rules.unshift(newRule);
+  writeJSON(store.workflowsFile, rules);
+  logAudit('Workflow Created', `${name} (${newRule.triggerEvent} -> ${newRule.actionType})`, store.industry);
+  res.json({ success: true, workflow: newRule });
+});
+
+app.post('/api/workflows/:id/toggle', (req, res) => {
+  const store = getStore(req);
+  const rules = getWorkflows(store);
+  const r = rules.find(x => x.id === req.params.id);
+  if (!r) return res.status(404).json({ error: 'Workflow not found' });
+  r.enabled = !r.enabled;
+  writeJSON(store.workflowsFile, rules);
+  res.json({ success: true, workflow: r });
+});
+
+app.delete('/api/workflows/:id', (req, res) => {
+  const store = getStore(req);
+  const rules = getWorkflows(store).filter(x => x.id !== req.params.id);
+  writeJSON(store.workflowsFile, rules);
+  res.json({ success: true });
+});
+
+app.post('/api/leads/:id/approve', (req, res) => {
+  const store = getStore(req);
+  const { decision } = req.body;
+  const leads = readJSON(store.leadsFile, []);
+  const lead = leads.find(l => l.id === req.params.id);
+  if (!lead) return res.status(404).json({ error: 'Lead not found' });
+  lead.approvalStatus = decision === 'Rejected' ? 'Rejected' : 'Approved';
+  appendTimeline(lead, {
+    type: 'approval',
+    channel: 'Admin Approval',
+    title: `Deal ${lead.approvalStatus}`,
+    detail: `Manager marked deal as ${lead.approvalStatus}.`
+  });
+  writeJSON(store.leadsFile, leads);
+  logAudit('Manager Approval', `${lead.name} -> ${lead.approvalStatus}`, store.industry);
+  res.json({ success: true, lead });
+});
+
+// Quotation, Proforma & GST Invoice + Payment Link
+app.get('/api/invoices', (req, res) => {
+  const store = getStore(req);
+  res.json({ invoices: readJSON(store.invoicesFile, []) });
+});
+
+app.post('/api/invoices', (req, res) => {
+  const store = getStore(req);
+  const { leadId, docType, baseAmount, gstRate, dueDate } = req.body;
+  const leads = readJSON(store.leadsFile, []);
+  const lead = leads.find(l => l.id === leadId);
+  const base = Number(baseAmount ?? lead?.estimatedValue ?? 0);
+  if (!base || base <= 0) return res.status(400).json({ error: 'Valid base amount is required.' });
+  const gstPct = Number(gstRate ?? 18);
+  const gstAmt = Math.round(base * (gstPct / 100));
+  const totalAmt = base + gstAmt;
+  const prefix = docType === 'Proforma' ? 'PI' : (docType === 'Quotation' ? 'QT' : 'INV');
+  const id = `${prefix}-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`;
+
+  const inv = {
+    id,
+    docType: docType || 'GST Invoice',
+    leadId: lead?.id || '',
+    leadName: lead?.name || 'Walk-in Client',
+    company: lead?.company || 'Private',
+    phone: lead?.phone || '',
+    baseAmount: base,
+    gstRate: gstPct,
+    gstAmount: gstAmt,
+    totalAmount: totalAmt,
+    paymentLink: `https://pay.anvionlabs.in/${id}?amt=${totalAmt}`,
+    dueDate: dueDate || new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
+    status: 'Unpaid',
+    createdAt: new Date().toISOString()
+  };
+
+  const invoices = readJSON(store.invoicesFile, []);
+  invoices.unshift(inv);
+  writeJSON(store.invoicesFile, invoices);
+
+  if (lead) {
+    appendTimeline(lead, {
+      type: 'invoice',
+      channel: 'Billing',
+      title: `${inv.docType} ${inv.id} Generated`,
+      detail: `Base ₹${base.toLocaleString('en-IN')} + ${gstPct}% GST = ₹${totalAmt.toLocaleString('en-IN')} | Link: ${inv.paymentLink}`
+    });
+    writeJSON(store.leadsFile, leads);
+  }
+  logAudit('Invoice Generated', `${inv.id} (${inv.docType}) ₹${totalAmt.toLocaleString('en-IN')} for ${inv.leadName}`, store.industry);
+  res.json({ success: true, invoice: inv });
+});
+
+app.put('/api/invoices/:id', (req, res) => {
+  const store = getStore(req);
+  const invoices = readJSON(store.invoicesFile, []);
+  const inv = invoices.find(x => x.id === req.params.id);
+  if (!inv) return res.status(404).json({ error: 'Invoice not found' });
+  inv.status = req.body.status || 'Paid';
+  inv.updatedAt = new Date().toISOString();
+  writeJSON(store.invoicesFile, invoices);
+
+  if (inv.status === 'Paid' && inv.leadId) {
+    const leads = readJSON(store.leadsFile, []);
+    const lead = leads.find(l => l.id === inv.leadId);
+    if (lead) {
+      lead.advancePaid = (Number(lead.advancePaid) || 0) + inv.totalAmount;
+      lead.paymentStatus = 'Paid';
+      writeJSON(store.leadsFile, leads);
+    }
+  }
+  res.json({ success: true, invoice: inv });
+});
+
+app.get('/api/backup', (req, res) => {
+  const store = getStore(req);
+  const snapshot = {
+    exportedAt: new Date().toISOString(),
+    industry: store.industry,
+    leads: readJSON(store.leadsFile, []),
+    proposals: readJSON(store.proposalsFile, []),
+    tasks: readJSON(store.tasksFile, []),
+    assets: readJSON(store.fleetFile, []),
+    tickets: readJSON(store.ticketsFile, []),
+    calls: readJSON(store.callsFile, []),
+    workflows: getWorkflows(store),
+    invoices: readJSON(store.invoicesFile, [])
+  };
+  res.setHeader('Content-Disposition', `attachment; filename="anvion-crm-backup-${store.industry}.json"`);
+  res.json(snapshot);
 });
 
 // Config & Test Endpoints

@@ -381,6 +381,16 @@
             <span id="calls-count-badge"
               class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
           </button>
+
+          <button onclick="switchTab('workflows')" id="tab-btn-workflows"
+            class="tab-button w-full px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all flex items-center justify-between text-slate-400 hover:text-white hover:bg-white/5">
+            <span class="flex items-center gap-3">
+              <i data-lucide="workflow" class="w-4 h-4"></i>
+              <span>Workflows & Approvals</span>
+            </span>
+            <span id="approvals-count-badge"
+              class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono font-semibold">0</span>
+          </button>
         </nav>
 
         <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">System</p>
@@ -1687,9 +1697,13 @@
               <h2 class="text-sm font-bold text-slate-900">System Audit Log</h2>
               <p class="text-[11px] text-slate-500">Live trail of lead stage changes, merges, and WhatsApp replies</p>
             </div>
-            <button onclick="fetchAuditLogs()"
-              class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 transition">Refresh
-              Log</button>
+            <div class="flex items-center gap-2">
+              <button onclick="downloadCrmBackup()"
+                class="px-3 py-1.5 rounded-lg bg-zepgreen-50 hover:bg-zepgreen-100 border border-zepgreen-200 text-[11px] font-semibold text-zepgreen-800 transition">Download Backup (JSON)</button>
+              <button onclick="fetchAuditLogs()"
+                class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 transition">Refresh
+                Log</button>
+            </div>
           </div>
           <div id="audit-log-list" class="max-h-64 overflow-y-auto custom-scrollbar space-y-2 text-xs"></div>
         </div>
@@ -1741,6 +1755,27 @@
             </thead>
             <tbody id="finance-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
+        </div>
+
+        <!-- GST Invoice / Proforma & Payment Link Generator -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Quotation, Proforma & GST Invoice Generator</h3>
+              <p class="text-[11px] text-slate-500">Generate 18% GST invoices with instant payment links & WhatsApp share</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+            <select id="inv-lead" class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"></select>
+            <select id="inv-type" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
+              <option value="GST Invoice">GST Invoice</option>
+              <option value="Proforma">Proforma Invoice</option>
+              <option value="Quotation">Quotation</option>
+            </select>
+            <input type="number" id="inv-gst" value="18" placeholder="GST %" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono">
+            <button onclick="generateGstInvoice()" class="py-2 px-4 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+ Generate & Link</button>
+          </div>
+          <div id="invoices-list" class="space-y-2 text-xs"></div>
         </div>
       </div>
 
@@ -1910,6 +1945,48 @@
               <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Agent-wise Calling Report</h2>
               <div id="calls-agent-report" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB: AUTOMATION WORKFLOWS & MANAGER APPROVALS -->
+      <!-- ======================================================== -->
+      <div id="tab-workflows" class="tab-content tab-animate hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4 text-xs">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-sm font-bold text-slate-900">Create Trigger Workflow</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Automate tasks & manager approvals on CRM events</p>
+            </div>
+            <input type="text" id="wf-name" placeholder="Rule Name (e.g. Auto-Task on High Value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800">
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="wf-trigger" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
+                <option value="lead_created">On Lead Created</option>
+                <option value="stage_changed">On Stage Changed</option>
+                <option value="high_value_deal">High-Value Deal (≥ ₹10L)</option>
+              </select>
+              <select id="wf-action" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800">
+                <option value="create_task">Auto-Create Follow-up Task</option>
+                <option value="require_approval">Flag for Manager Approval</option>
+              </select>
+            </div>
+            <button onclick="createWorkflowRule()" class="w-full py-2.5 rounded-xl brand-gradient text-white font-bold shadow-sm hover:opacity-95 transition">+ Add Automation Rule</button>
+
+            <div class="pt-4 border-t border-slate-100 space-y-2.5">
+              <h3 class="font-bold text-slate-900">Active Trigger Rules</h3>
+              <div id="workflows-list" class="space-y-2 max-h-64 overflow-y-auto custom-scrollbar"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Pending Manager Approvals</h2>
+                <p class="text-[11px] text-slate-500">Deals flagged by automation rules for discount/credit/value approval</p>
+              </div>
+            </div>
+            <div id="approvals-queue" class="space-y-3 text-xs"></div>
           </div>
         </div>
       </div>
@@ -2437,6 +2514,7 @@
       docs: { title: 'Documents & Compliance Vault', subtitle: 'Verify industry-specific checklists, KYC & milestone documents' },
       support: { title: 'Support Tickets & SLA', subtitle: 'Manage customer complaints, SLA timers & resolution feedback' },
       calls: { title: 'Calling & Voice AI Dialer', subtitle: 'Provider-independent outbound/inbound calls, IVR, AI summaries & TRAI compliance' },
+      workflows: { title: 'Automation Workflows & Approvals', subtitle: 'Trigger-based rules, automated tasks & manager deal approvals' },
       settings: { title: 'Channel Integrations', subtitle: 'Configure WhatsApp Cloud API, Twilio & SMTP email delivery' },
       team: { title: 'Admin & Team Management', subtitle: 'Manage team roles, lead ownership, and monthly revenue targets' }
     };
@@ -2636,11 +2714,12 @@
     }
 
     async function refreshAllData() {
-      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchCalls()]);
+      await Promise.all([fetchDashboard(), fetchLeads(), fetchProposals(), fetchTasks(), fetchFleet(), fetchTeam(), fetchConfig(), fetchAuditLogs(), fetchTickets(), fetchCalls(), fetchWorkflows(), fetchInvoices()]);
       renderNotifications();
       renderDashboardDeepAnalytics();
       renderFinanceTab();
       renderDocsTab();
+      renderApprovalsQueue();
     }
 
     function switchTab(tabId) {
@@ -5105,6 +5184,156 @@
         document.getElementById('dial-lead').value = lead.id;
         document.getElementById('dial-phone').value = lead.phone || '';
       }
+    }
+
+    // WORKFLOWS, APPROVALS, GST INVOICES & BACKUP
+    let allWorkflows = [];
+    let allInvoices = [];
+    async function fetchWorkflows() {
+      try {
+        const res = await fetch(`/api/workflows?industry=${activeIndustry}`);
+        const data = await res.json();
+        allWorkflows = data.workflows || [];
+        renderWorkflowsList();
+      } catch (e) { }
+    }
+
+    function renderWorkflowsList() {
+      const box = document.getElementById('workflows-list');
+      if (!box) return;
+      box.innerHTML = allWorkflows.length ? allWorkflows.map(w => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-bold text-slate-900 truncate">${w.name}</p>
+            <p class="text-[10px] text-slate-500">${w.triggerEvent} → ${w.actionType}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleWorkflowRule('${w.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold ${w.enabled ? 'bg-zepgreen-100 text-zepgreen-800' : 'bg-slate-200 text-slate-600'}">${w.enabled ? 'ON' : 'OFF'}</button>
+            <button onclick="deleteWorkflowRule('${w.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>`).join('') : '<p class="text-slate-400 italic">No rules configured.</p>';
+      lucide.createIcons();
+    }
+
+    async function createWorkflowRule() {
+      const name = document.getElementById('wf-name').value.trim();
+      if (!name) return showToast('Enter rule name', 'error');
+      const res = await fetch(`/api/workflows?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          triggerEvent: document.getElementById('wf-trigger').value,
+          actionType: document.getElementById('wf-action').value
+        })
+      });
+      if (res.ok) {
+        document.getElementById('wf-name').value = '';
+        showToast('Automation rule added!', 'success');
+        fetchWorkflows();
+      }
+    }
+
+    async function toggleWorkflowRule(id) {
+      await fetch(`/api/workflows/${id}/toggle?industry=${activeIndustry}`, { method: 'POST' });
+      fetchWorkflows();
+    }
+
+    async function deleteWorkflowRule(id) {
+      await fetch(`/api/workflows/${id}?industry=${activeIndustry}`, { method: 'DELETE' });
+      fetchWorkflows();
+    }
+
+    function renderApprovalsQueue() {
+      const pending = (allLeads || []).filter(l => l.approvalStatus === 'Pending Approval' || ((Number(l.estimatedValue) || 0) >= 1000000 && !l.approvalStatus));
+      const badge = document.getElementById('approvals-count-badge');
+      if (badge) badge.innerText = pending.length;
+      const box = document.getElementById('approvals-queue');
+      if (!box) return;
+      box.innerHTML = pending.length ? pending.map(l => `
+        <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-900">${l.name} (${l.company || 'Private'})</p>
+            <p class="text-[11px] text-slate-600">Value: <strong class="font-mono">₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')}</strong> • Stage: ${l.crmStatus}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="decideDealApproval('${l.id}', 'Approved')" class="px-3 py-1.5 rounded-lg bg-zepgreen-600 hover:bg-zepgreen-700 text-white font-semibold">Approve</button>
+            <button onclick="decideDealApproval('${l.id}', 'Rejected')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Reject</button>
+          </div>
+        </div>`).join('') : '<p class="text-slate-400 italic py-6 text-center">No deals pending manager approval.</p>';
+    }
+
+    async function decideDealApproval(leadId, decision) {
+      await fetch(`/api/leads/${leadId}/approve?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision })
+      });
+      showToast(`Deal ${decision}`, decision === 'Approved' ? 'success' : 'info');
+      refreshAllData();
+    }
+
+    async function fetchInvoices() {
+      try {
+        const res = await fetch(`/api/invoices?industry=${activeIndustry}`);
+        const data = await res.json();
+        allInvoices = data.invoices || [];
+        renderInvoicesList();
+      } catch (e) { }
+    }
+
+    function renderInvoicesList() {
+      const sel = document.getElementById('inv-lead');
+      if (sel) {
+        sel.innerHTML = (allLeads || []).map(l => `<option value="${l.id}">${l.name} — ₹${Number(l.estimatedValue || 0).toLocaleString('en-IN')}</option>`).join('');
+      }
+      const box = document.getElementById('invoices-list');
+      if (!box) return;
+      box.innerHTML = allInvoices.length ? allInvoices.map(inv => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-mono font-bold text-slate-900">${inv.id}</span>
+            <span class="text-slate-600 ml-1.5">${inv.docType} • ${inv.leadName}</span>
+            <span class="font-mono font-bold text-zepgreen-700 ml-2">₹${inv.totalAmount.toLocaleString('en-IN')}</span>
+            <span class="text-[10px] text-slate-400 ml-1">(incl. ${inv.gstRate}% GST)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="https://wa.me/${(inv.phone || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello ${inv.leadName}, your ${inv.docType} ${inv.id} for ₹${inv.totalAmount.toLocaleString('en-IN')} is ready. Pay securely: ${inv.paymentLink}`)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-zepgreen-50 text-zepgreen-700 border border-zepgreen-200 font-semibold">Share WA Link</a>
+            ${inv.status === 'Paid' ? '<span class="px-2 py-0.5 rounded-full bg-zepgreen-100 text-zepgreen-800 font-bold text-[10px]">PAID</span>' : `<button onclick="markInvoicePaid('${inv.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Mark Paid</button>`}
+          </div>
+        </div>`).join('') : '<p class="text-slate-400 italic">No GST invoices generated yet.</p>';
+    }
+
+    async function generateGstInvoice() {
+      const leadId = document.getElementById('inv-lead')?.value;
+      const docType = document.getElementById('inv-type')?.value || 'GST Invoice';
+      const gstRate = document.getElementById('inv-gst')?.value || 18;
+      const res = await fetch(`/api/invoices?industry=${activeIndustry}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadId, docType, gstRate })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(`${data.invoice.id} generated (₹${data.invoice.totalAmount.toLocaleString('en-IN')})`, 'success');
+        refreshAllData();
+      } else {
+        showToast(data.error || 'Failed to generate invoice', 'error');
+      }
+    }
+
+    async function markInvoicePaid(id) {
+      await fetch(`/api/invoices/${id}?industry=${activeIndustry}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Paid' })
+      });
+      showToast('Invoice marked Paid & ledger updated!', 'success');
+      refreshAllData();
+    }
+
+    function downloadCrmBackup() {
+      window.open(`/api/backup?industry=${activeIndustry}`, '_blank');
     }
 
     // THEME TOGGLE (LIGHT / DARK)
